@@ -52,6 +52,7 @@ const LinkNinja = React.lazy(() => import('./pages/LinkNinja'));
 const ProfitAnalyst = React.lazy(() => import('./pages/ProfitAnalyst'));
 const TheNextStage = React.lazy(() => import('./pages/TheNextStage'));
 const Offer = React.lazy(() => import('./pages/Offer'));
+const LockIn = React.lazy(() => import('./pages/LockIn'));
 const Workshops = React.lazy(() => import('./pages/Workshops'));
 const Geronimo = React.lazy(() => import('./pages/Geronimo'));
 
@@ -133,6 +134,7 @@ export default function App() {
           <Route path="/theprofitanalyst" element={<ProfitAnalyst />} />
           <Route path="/thenextstage" element={<TheNextStage />} />
           <Route path="/offer" element={<Offer />} />
+          <Route path="/lock-in" element={<LockIn />} />
           <Route path="/workshops" element={<Workshops />} />
           <Route path="/geronimo" element={<Geronimo />} />
         </Routes>
