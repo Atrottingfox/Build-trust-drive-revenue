@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx tsc --noEmit *)",
+      "Bash(npx tsc *)",
+      "Bash(./node_modules/.bin/tsc *)",
+      "Bash(npm run build)",
+      "Bash(npm run dev)",
+      "Bash(npm run typecheck)",
+      "Bash(npm run lint)",
+      "Bash(npx vite build *)",
+      "Bash(npx vite preview *)",
+      "Bash(npx netlify api getSite *)",
+      "Bash(npx netlify api listSiteDeploys *)",
+      "Bash(npx netlify status *)",
+      "Bash(bash scripts/verify-overlay.sh)",
+      "Read(//Users/sean/authority-site/**)"
+    ]
+  }
+}

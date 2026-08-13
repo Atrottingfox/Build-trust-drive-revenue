@@ -322,7 +322,6 @@ export default function UndeniableNextSteps() {
                   { to: '/undeniablenextsteps/hooks', label: 'Hook Bank', sub: 'Around 90 hooks, organised by mechanic.' },
                   { to: '/undeniablenextsteps/ad-gold', label: 'Ad Gold', sub: 'Verbatim money lines, stories, and frames.' },
                   { to: '/undeniablenextsteps/shoot-card', label: 'Next Shoot', sub: 'The on the day tool. 4 buckets aligned with the 4 formats.' },
-                  { to: '/undeniablenextsteps/content-system', label: 'Content System', sub: 'The original content operating notes.' },
                 ].map((card) => (
                   <a key={card.to} href={card.to} className="group flex items-center justify-between rounded-xl border border-zinc-800 bg-elevated/40 hover:border-blue-500/40 hover:bg-blue-500/[0.04] transition-colors px-5 py-4">
                     <div>

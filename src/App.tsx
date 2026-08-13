@@ -1,5 +1,5 @@
 import React, { Suspense, useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 const Home = React.lazy(() => import('./pages/Home'));
 const DFY = React.lazy(() => import('./pages/DFY'));
 const Accelerator = React.lazy(() => import('./pages/Accelerator'));
@@ -30,9 +30,10 @@ const Apply = React.lazy(() => import('./pages/Apply'));
 const Calvin = React.lazy(() => import('./pages/Calvin'));
 const CalvinOriginal = React.lazy(() => import('./pages/CalvinOriginal'));
 const Undeniable = React.lazy(() => import('./pages/Undeniable'));
+const ClientHub = React.lazy(() => import('./pages/client/ClientHub'));
 const UndeniableNotes = React.lazy(() => import('./pages/UndeniableNotes'));
 const UndeniableNextSteps = React.lazy(() => import('./pages/UndeniableNextSteps'));
-const UndeniableContentSystem = React.lazy(() => import('./pages/UndeniableContentSystem'));
+const TestTemplate = React.lazy(() => import('./pages/TestTemplate'));
 const UndeniableHooks = React.lazy(() => import('./pages/UndeniableHooks'));
 const UndeniableAdGold = React.lazy(() => import('./pages/UndeniableAdGold'));
 const UndeniableShootCard = React.lazy(() => import('./pages/UndeniableShootCard'));
@@ -51,6 +52,7 @@ const LinkNinja = React.lazy(() => import('./pages/LinkNinja'));
 const ProfitAnalyst = React.lazy(() => import('./pages/ProfitAnalyst'));
 const TheNextStage = React.lazy(() => import('./pages/TheNextStage'));
 const Offer = React.lazy(() => import('./pages/Offer'));
+const Workshops = React.lazy(() => import('./pages/Workshops'));
 const Geronimo = React.lazy(() => import('./pages/Geronimo'));
 
 
@@ -106,9 +108,11 @@ export default function App() {
           <Route path="/brandin48hours" element={<Calvin />} />
           <Route path="/calvincoyles" element={<CalvinOriginal />} />
           <Route path="/undeniable" element={<Undeniable />} />
+          <Route path="/c/:slug" element={<ClientHub />} />
           <Route path="/undeniable-notes" element={<UndeniableNotes />} />
           <Route path="/undeniablenextsteps" element={<UndeniableNextSteps />} />
-          <Route path="/undeniablenextsteps/content-system" element={<UndeniableContentSystem />} />
+          <Route path="/testtemplate" element={<TestTemplate />} />
+          <Route path="/undeniablenextsteps/content-system" element={<Navigate to="/undeniablenextsteps/content" replace />} />
           <Route path="/undeniablenextsteps/hooks" element={<UndeniableHooks />} />
           <Route path="/undeniablenextsteps/ad-gold" element={<UndeniableAdGold />} />
           <Route path="/undeniablenextsteps/shoot-card" element={<UndeniableShootCard />} />
@@ -129,6 +133,7 @@ export default function App() {
           <Route path="/theprofitanalyst" element={<ProfitAnalyst />} />
           <Route path="/thenextstage" element={<TheNextStage />} />
           <Route path="/offer" element={<Offer />} />
+          <Route path="/workshops" element={<Workshops />} />
           <Route path="/geronimo" element={<Geronimo />} />
         </Routes>
       </Suspense>
