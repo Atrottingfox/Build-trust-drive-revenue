@@ -837,3 +837,78 @@ describe("The delivery app is watched too", () => {
     expect(fn("_health.ts")).toContain("badCreds");
   });
 });
+
+describe("The Slack answering machine refuses anybody it cannot verify", () => {
+  /*
+    /ae answers with a list of clients, what each has paid and what they have
+    not. Unsigned, the URL alone would be enough for anybody to ask, and
+    Netlify function URLs are guessable by design.
+  */
+  const sign = async (body: string, ts: string, secret: string) => {
+    const { createHmac } = await import("node:crypto");
+    return `v0=${createHmac("sha256", secret).update(`v0:${ts}:${body}`).digest("hex")}`;
+  };
+
+  const call = async (headers: Record<string, string>, body: string) => {
+    process.env.SLACK_SIGNING_SECRET = "test-secret";
+    const { handler } = await import("../netlify/functions/ae-slack");
+    return (handler as any)({ httpMethod: "POST", headers, body, isBase64Encoded: false }, {} as any);
+  };
+
+  it("turns away a forged signature without saying anything", async () => {
+    const ts = String(Math.floor(Date.now() / 1000));
+    const res = await call(
+      { "x-slack-request-timestamp": ts, "x-slack-signature": "v0=deadbeef" },
+      "text=who"
+    );
+    expect(res.statusCode).toBe(401);
+    expect(res.body).toBe("");
+  });
+
+  it("turns away a signature that is correct but old, so a captured request cannot be replayed", async () => {
+    const stale = String(Math.floor(Date.now() / 1000) - 3600);
+    const body = "text=who";
+    const res = await call(
+      { "x-slack-request-timestamp": stale, "x-slack-signature": await sign(body, stale, "test-secret") },
+      body
+    );
+    expect(res.statusCode).toBe(401);
+  });
+
+  it("answers a correctly signed request", async () => {
+    const ts = String(Math.floor(Date.now() / 1000));
+    const body = "text=help";
+    const res = await call(
+      { "x-slack-request-timestamp": ts, "x-slack-signature": await sign(body, ts, "test-secret") },
+      body
+    );
+    expect(res.statusCode).toBe(200);
+    expect(res.body).toContain("/ae who");
+  });
+
+  /*
+    Read only is the whole reason this can be handed to an operator on their
+    first day. A future edit that adds a tag or fires an email turns a question
+    box into something that can quietly charge somebody.
+  */
+  it("can only ever read, never tag, charge or email", () => {
+    const src = codeOf(fn("ae-slack.ts"));
+    expect(src).not.toMatch(/\baddTags\s*\(/);
+    expect(src).not.toMatch(/\bremoveTags\s*\(/);
+    expect(src).not.toMatch(/\bsendEmail\s*\(/);
+    expect(src).not.toMatch(/\bcreateEvent\s*\(/);
+    expect(src).not.toMatch(/\bdeleteEvent\s*\(/);
+    expect(src).not.toMatch(/method:\s*"DELETE"/);
+    /* The only POSTs are GHL's search endpoint, which reads, and Slack's own
+       response_url, which is how the answer gets back. */
+    const posts = src.match(/method:\s*"POST"/g) || [];
+    expect(posts.length).toBeLessThanOrEqual(2);
+    expect(src).not.toMatch(/api\.stripe\.com[^"`]*",\s*\{\s*method:\s*"POST"/);
+  });
+
+  it("refuses to work at all rather than answering openly when the secret is missing", () => {
+    const src = codeOf(fn("ae-slack.ts"));
+    expect(src).toContain("SLACK_SIGNING_SECRET");
+    expect(src).toMatch(/if \(!signing\)/);
+  });
+});
