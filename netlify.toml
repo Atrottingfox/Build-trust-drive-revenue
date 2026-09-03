@@ -98,6 +98,15 @@
 [functions."assets-chase"]
   schedule = "0 22 * * *"
 
+# Mirror GoHighLevel into the Notion CRM replica page. Read only against GHL.
+# Every three hours rather than hourly because nothing downstream reads it in
+# real time: it is the screen somebody opens to answer a question, and a three
+# hour old answer is still the right answer. Machine owned columns are
+# overwritten, hand written commentary is never touched, nothing is deleted.
+# Silent unless something was created, went missing, or failed.
+[functions."ghl-notion-sync"]
+  schedule = "0 */3 * * *"
+
 # Internal offer ladder. Gated at the edge so neither the route nor its
 # JavaScript chunk is served without credentials.
 [[edge_functions]]
