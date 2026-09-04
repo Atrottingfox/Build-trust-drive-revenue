@@ -41,6 +41,7 @@ const DB = {
   tags: "15ed8f22-2912-4e0c-8ca0-b2896d7ece2d",
   workflows: "4cf839e6-222e-4fa5-a5bd-9dc5f3dd80c6",
   customFields: "e0f6d4ad-58a7-4196-83ba-d7aa4acb89b0",
+  applications: "d210b2eb-6dfb-82b6-9533-87eb1a256857",
 };
 
 const ghlHeaders = () => ({
@@ -201,8 +202,8 @@ export const handler: Handler = async () => {
     return { statusCode: 500, body: "not-configured" };
   }
 
-  const created = { contacts: 0, opps: 0, tags: 0, workflows: 0, fields: 0 };
-  const updated = { contacts: 0, opps: 0, workflows: 0, fields: 0 };
+  const created = { contacts: 0, opps: 0, tags: 0, workflows: 0, fields: 0, applications: 0 };
+  const updated = { contacts: 0, opps: 0, workflows: 0, fields: 0, applications: 0 };
   const problems: string[] = [];
 
   try {
@@ -416,6 +417,78 @@ export const handler: Handler = async () => {
       }
     }
 
+    /*
+      Applications · the seventeen questions the /builder form asks, and nothing
+      else. A column here that never fills is a bug, not a question nobody
+      answered, which is the whole point of mirroring the form exactly.
+
+      Status, Decline Reason and Client Record are Sean's triage. Status is set
+      to New once on creation and never written again, otherwise a row he has
+      already reviewed would silently reset itself every three hours.
+    */
+    const isApplicant = (c: any) =>
+      (c.tags || []).some((t: string) => t === "application-received" || t === "applied");
+
+    const appRows = await allRows(DB.applications);
+    const appRowByGhlId: Record<string, string> = {};
+    for (const r of appRows) {
+      const gid = plain(r.properties["GHL Contact ID"]);
+      if (gid) appRowByGhlId[gid] = r.id;
+    }
+
+    for (const c of people.filter(isApplicant)) {
+      const cf: Record<string, any> = {};
+      for (const f of c.customFields || []) {
+        const fname = fieldName[f.id];
+        if (fname) cf[fname] = f.value;
+      }
+      const name =
+        [c.firstNameRaw || c.firstName, c.lastNameRaw || c.lastName].filter(Boolean).join(" ") ||
+        c.contactName ||
+        c.email;
+
+      /* GHL stores the channel checkboxes as one comma separated string. */
+      const channels = String(cf["Channels active"] || "")
+        .split(",")
+        .map((x) => x.trim())
+        .filter(Boolean);
+
+      const props: any = {
+        Name: title(name),
+        Email: email(c.email),
+        Company: text(c.companyName),
+        Website: url(c.website),
+        Mobile: phone(c.phone),
+        Based: text(cf["Location city"]),
+        "Annual Revenue": select(cf["Annual revenue"]),
+        "Primary Offer": text(cf["Primary offer"]),
+        "Active Channels": { multi_select: channels.map((n) => ({ name: n.slice(0, 100) })) },
+        "Audience Size": text(cf["Audience size"]),
+        "Most Broken": select(cf["Whats broken"]),
+        "Thing To Fix": text(cf["One thing to fix"]),
+        "Content Ops Person": select(cf["Operator status"]),
+        "Operator Name": text(cf["Operator name"]),
+        "Operator Role": text(cf["Ops person role"]),
+        "Can Commit A Day": select(cf["Can commit 30 days"]),
+        "How Did You Hear": text(cf["How did you hear"]),
+        Applied: date(c.dateAdded),
+        "GHL Contact ID": text(c.id),
+        "Open in GHL": url(
+          `https://app.gohighlevel.com/v2/location/${loc}/contacts/detail/${c.id}`
+        ),
+      };
+
+      const existingApp = appRowByGhlId[c.id];
+      if (!existingApp) props.Status = select("New");
+
+      try {
+        await upsert(DB.applications, existingApp, props);
+        existingApp ? updated.applications++ : created.applications++;
+      } catch (e: any) {
+        problems.push(`application ${name}: ${e.message}`);
+      }
+    }
+
     // ── opportunities · fully machine owned ─────────────────────────────
     const oppRows = await allRows(DB.opportunities);
     const oppRowByGhlId: Record<string, string> = {};
@@ -464,12 +537,13 @@ export const handler: Handler = async () => {
     */
     const newsworthy =
       created.contacts || created.opps || created.tags || created.workflows ||
-      created.fields || orphans.length || problems.length;
+      created.fields || created.applications || orphans.length || problems.length;
 
     if (newsworthy) {
       const lines = [`*GHL to Notion sync* · ${((Date.now() - started) / 1000).toFixed(1)}s`];
       if (created.contacts) lines.push(`• ${created.contacts} new contact(s)`);
       if (created.opps) lines.push(`• ${created.opps} new opportunity(s)`);
+      if (created.applications) lines.push(`• ${created.applications} new application(s) to triage`);
       if (created.tags) lines.push(`• ${created.tags} new tag(s), commentary is blank and wants a line`);
       if (created.workflows) lines.push(`• ${created.workflows} new workflow(s)`);
       if (created.fields) lines.push(`• ${created.fields} new custom field(s)`);
