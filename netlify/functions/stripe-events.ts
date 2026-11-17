@@ -1,6 +1,7 @@
 import type { Handler } from "@netlify/functions";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { GHL_API, GHL_VERSION, getContact, addTags, contactUrl } from "./_ghl";
+import { CONCIERGE, raiseConciergeInstalment } from "./_instalments";
 
 /*
   What Stripe tells us when no browser is involved.
@@ -138,6 +139,56 @@ const handler: Handler = async (event) => {
   switch (evt.type) {
     /* The second instalment cleared. Quiet good news, but news. */
     case "invoice.paid": {
+      /*
+        The Concierge. Day 31 paid raises day 61, on the date it was always due
+        (stamped on this invoice when it was raised), or tomorrow if that date
+        has somehow already gone. Day 61 paid is paid in full.
+      */
+      const conciergeN = obj?.metadata?.concierge_instalment;
+      if (conciergeN === "2" || conciergeN === "3") {
+        if (conciergeN === "3") {
+          await tag(contactId, ["concierge-payment-3-paid"]);
+          await slack(
+            [
+              `:heavy_dollar_sign: *${who} paid the Concierge third instalment.*`,
+              `${money(obj?.amount_paid ?? 0, obj?.currency)} cleared. Paid in full, nothing further is owed.${link}`,
+            ].join("\n")
+          );
+          break;
+        }
+
+        await tag(contactId, ["concierge-payment-2-paid"]);
+        const stripeKey = process.env.STRIPE_SECRET_KEY || process.env.STRIPE_API_KEY || "";
+        const due = Number(obj?.metadata?.concierge_3_due) || 0;
+        const tomorrow = Math.floor(Date.now() / 1000) + 86400;
+        const third =
+          stripeKey && obj?.customer
+            ? await raiseConciergeInstalment({
+                stripeKey,
+                customerId: String(obj.customer),
+                contactId: contactId || null,
+                n: 3,
+                finalizeAt: Math.max(due, tomorrow),
+                guardKey: "concierge_3_for",
+                guardValue: String(obj.id),
+              })
+            : null;
+
+        await slack(
+          [
+            `:heavy_dollar_sign: *${who} paid the Concierge second instalment.*`,
+            `${money(obj?.amount_paid ?? 0, obj?.currency)} cleared.`,
+            third
+              ? `Day 61 instalment raised, charges ${new Date(Math.max(due, tomorrow) * 1000).toLocaleDateString("en-AU", { day: "numeric", month: "long" })}.`
+              : `:rotating_light: *The day 61 instalment was NOT raised.* Raise it in Stripe by hand.`,
+            link,
+          ]
+            .filter(Boolean)
+            .join("\n")
+        );
+        break;
+      }
+
       const isSecond = String(obj?.description || "").toLowerCase().includes("second instalment");
       if (!isSecond) {
         return { statusCode: 200, body: JSON.stringify({ received: true, ignored: "not the second instalment" }) };
@@ -166,7 +217,7 @@ const handler: Handler = async (event) => {
           })
         : null;
 
-      await tag(contactId, [TAG_SECOND_FAILED]);
+      await tag(contactId, [obj?.metadata?.concierge_instalment ? "concierge-payment-failed" : TAG_SECOND_FAILED]);
       await slack(
         [
           `:rotating_light: *${who}'s payment failed.*`,
@@ -219,6 +270,57 @@ const handler: Handler = async (event) => {
             `:moneybag: *${who} paid Operator Intensive payment 1, and the page never confirmed it.*`,
             `${money(obj?.amount_total ?? 0, obj?.currency)} received. They probably closed the tab before picking their Media Strategy Day date.`,
             `Tagged intensive-paid. Send them their /lock-in-intensive link to book.${link}`,
+          ].join("\n")
+        );
+        break;
+      }
+
+      /*
+        Concierge payment 1 with the tab closed before verify-payment ran.
+        That would mean no tag and, worse, no day 31 invoice. So this one does
+        the money part itself: the instalment guard is the session id, so if
+        verify-payment did run after all, nothing is raised twice.
+      */
+      if (kind === "concierge-1") {
+        const token = process.env.GHL_TOKEN;
+        let handled = false;
+        if (token && contactId) {
+          try {
+            const res = await fetch(`${GHL_API}/contacts/${encodeURIComponent(contactId)}`, {
+              headers: { Authorization: `Bearer ${token}`, Version: GHL_VERSION, Accept: "application/json" },
+            });
+            if (res.ok) handled = ((await res.json())?.contact?.tags || []).includes("concierge-paid");
+          } catch {
+            /* Assume not handled. */
+          }
+        }
+        if (handled) {
+          return { statusCode: 200, body: JSON.stringify({ received: true, alreadyHandled: true }) };
+        }
+
+        await tag(contactId, ["concierge-paid", "concierge-payment-1-paid"]);
+        const stripeKey = process.env.STRIPE_SECRET_KEY || process.env.STRIPE_API_KEY || "";
+        const paidAt = Number(obj?.created) || Math.floor(Date.now() / 1000);
+        const second =
+          stripeKey && obj?.customer
+            ? await raiseConciergeInstalment({
+                stripeKey,
+                customerId: String(obj.customer),
+                contactId: contactId || null,
+                n: 2,
+                finalizeAt: paidAt + CONCIERGE.payment2Days() * 86400,
+                guardKey: "concierge_2_session",
+                guardValue: String(obj.id),
+                extraMetadata: { concierge_3_due: String(paidAt + CONCIERGE.payment3Days() * 86400) },
+              })
+            : null;
+
+        await slack(
+          [
+            `:warning: *${who} paid Concierge payment 1 and the page never confirmed it.*`,
+            `${money(obj?.amount_total ?? 0, obj?.currency)} received. Tagged concierge-paid.`,
+            second ? `Day 31 instalment raised.` : `:rotating_light: *Day 31 instalment NOT raised.* Raise it in Stripe by hand.`,
+            `They have not had their booking email. Send them https://authorityengine.com.au/slot?c=${encodeURIComponent(contactId)}${link}`,
           ].join("\n")
         );
         break;

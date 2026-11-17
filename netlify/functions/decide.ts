@@ -58,6 +58,17 @@ const ACTIONS: Record<string, { tag: string; label: string; done: string }> = {
     judgement made in the room, and an invitation that arrives without it is
     just billing on autopilot.
   */
+  /*
+    The Concierge upsell after a Brand Day (Sean, 2026-10-15). Its own tag,
+    never `concierge`: that one belongs to the application intake above and
+    means something else. A GHL workflow on `concierge-invited` sends the email;
+    until it exists, the done page hands Sean the link to send by hand.
+  */
+  "concierge-invite": {
+    tag: "concierge-invited",
+    label: "Send the Concierge link",
+    done: "Tagged concierge-invited.",
+  },
   "install-invite": {
     tag: "install-invited",
     label: "Send the 90 Day link",
@@ -235,7 +246,15 @@ const handler: Handler = async (event) => {
 
   return html(
     ok
-      ? page("Done", `<h1>${action.label}d</h1><p>${action.done}</p><p class="sub">${who}</p>`, "ok")
+      ? page(
+          "Done",
+          `<h1>${action.label}d</h1><p>${action.done}</p>${
+            action.tag === "concierge-invited"
+              ? `<p>Their link, if the GHL email is not set up yet:<br><b>https://authorityengine.com.au/concierge?c=${encodeURIComponent(contactId)}</b></p>`
+              : ""
+          }<p class="sub">${who}</p>`,
+          "ok"
+        )
       : page("Failed", `<h1>Did not save</h1><p>GoHighLevel refused the tag. Open the contact and add <b>${action.tag}</b> by hand.</p>`, "bad")
   );
 };

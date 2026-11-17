@@ -9,6 +9,8 @@ import {
   TZ,
   callDates,
   boardCallDates,
+  conciergeCallDates,
+  conciergeReleaseDate,
   firstCallDate,
   slotReleaseDate,
   toUtcIso,
@@ -180,7 +182,14 @@ const handler: Handler = async (event) => {
     on holding the link. Somebody who guesses a contact id still cannot take an
     hour off the grid.
   */
-  if (!tags.includes(REQUIRED_TAG)) {
+  /*
+    The Concierge books here too, on its own rhythm: one Wednesday hour, weekly
+    for twelve weeks, no board call row (Sean, 2026-10-15). Someone holding both
+    signatures is treated as the 90 Day, which is the conservative reading.
+  */
+  const concierge = tags.includes("concierge-signed") && !tags.includes(REQUIRED_TAG);
+
+  if (!tags.includes(REQUIRED_TAG) && !concierge) {
     return html(
       "<h1>Not ready yet</h1><p>Your slot opens once the agreement is signed. If you have signed and are seeing this, tell Sean.</p>",
       403
@@ -296,8 +305,8 @@ const handler: Handler = async (event) => {
   /* ------------------------------------------------------ booking */
 
   const start = firstCallDate(new Date());
-  const dates = callDates(start);
-  const releases = slotReleaseDate(start);
+  const dates = concierge ? conciergeCallDates(start) : callDates(start);
+  const releases = concierge ? conciergeReleaseDate(start) : slotReleaseDate(start);
 
   /* Look far enough ahead to cover the last board call in any week of the
      month, whichever they end up choosing. */
@@ -319,8 +328,55 @@ const handler: Handler = async (event) => {
 
   /* Board calls are every four weeks from the first one, so the dates are
      fixed the moment the Wednesday is known. Only the hour is a choice. */
-  const boards = boardCallDates(start);
-  const boardHours = BOARD_HOURS.filter((h) => clearOn(boards, h));
+  const boards = concierge ? [] : boardCallDates(start);
+  const boardHours = concierge ? [] : BOARD_HOURS.filter((h) => clearOn(boards, h));
+
+  /* One row, one choice. Same calendar checks as the 90 Day picker. */
+  const conciergePicker = (err?: string) => `
+    <h1>Lock your Wednesday, ${esc(name)}</h1>
+    <p>One choice and you are done. That hour is yours every Wednesday for the 90 days, and every call goes straight into the calendar.</p>
+    <form method="POST">
+      ${operatorFields(err)}
+      <hr class="rule">
+      <label>Your weekly call, every Wednesday from ${dayLabel(start)}</label>
+      <div class="grid" id="wed">
+        ${available.map((h) => `<button type="button" data-hour="${h}" aria-pressed="false">${hourLabel(h)}</button>`).join("")}
+      </div>
+      <input type="hidden" name="hour" id="hourField">
+      <button class="wide" type="submit" id="go" disabled>Pick your weekly hour</button>
+    </form>
+    <p class="sub">${dates.length} calls, one every Wednesday. Sixty minutes each.</p>
+    <script>
+      var go = document.getElementById("go");
+      var field = document.getElementById("hourField");
+      function label(h) { h = Number(h); return h === 12 ? "12pm" : h < 12 ? h + "am" : (h - 12) + "pm"; }
+      function pick(hour) {
+        Array.prototype.forEach.call(document.querySelectorAll("#wed button"), function (b) {
+          b.setAttribute("aria-pressed", b.dataset.hour === String(hour) ? "true" : "false");
+        });
+        field.value = hour;
+        go.disabled = !hour;
+        go.textContent = hour ? "Lock in Wednesdays at " + label(hour) : "Pick your weekly hour";
+      }
+      document.getElementById("wed").addEventListener("click", function (e) {
+        var b = e.target.closest("button");
+        if (b) pick(b.dataset.hour);
+      });
+      setInterval(function () {
+        fetch(location.pathname + location.search + "&availability=1", { cache: "no-store" })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (free) {
+            if (!free) return;
+            Array.prototype.forEach.call(document.querySelectorAll("#wed button"), function (b) {
+              var gone = free.weekly.indexOf(Number(b.dataset.hour)) === -1;
+              b.disabled = gone;
+              b.title = gone ? "Just taken" : "";
+              if (gone && b.getAttribute("aria-pressed") === "true") pick("");
+            });
+          })
+          .catch(function () {});
+      }, 45000);
+    <\/script>`;
 
   const picker = (err?: string) => `
     <h1>Set your rhythm, ${esc(name)}</h1>
@@ -426,7 +482,7 @@ const handler: Handler = async (event) => {
   }
 
   if (event.httpMethod !== "POST") {
-    if (!available.length || !boardHours.length) {
+    if (!available.length || (!concierge && !boardHours.length)) {
       await slack(
         `:red_circle: *No Wednesday hours left.* ${esc(name)} opened their slot link and had nothing to pick. <${contactUrl(contactId)}|Open in GHL>`
       );
@@ -435,8 +491,10 @@ const handler: Handler = async (event) => {
          <p>Every hour is taken for this run. Sean has been told and will come back to you today.</p>`
       );
     }
-    return html(picker());
+    return html(concierge ? conciergePicker() : picker());
   }
+
+  const repick = (err: string) => (concierge ? conciergePicker(err) : picker(err));
 
   const chosen = Number(params.get("hour"));
   if (!SLOT_HOURS.includes(chosen)) {
@@ -449,8 +507,8 @@ const handler: Handler = async (event) => {
     being told to "pick your board time as well" when they already did reads as
     the page being broken.
   */
-  const boardHour = Number(params.get("boardHour"));
-  if (!boardHours.includes(boardHour)) {
+  const boardHour = concierge ? 0 : Number(params.get("boardHour"));
+  if (!concierge && !boardHours.includes(boardHour)) {
     return html(
       picker(
         params.get("boardHour")
@@ -464,12 +522,12 @@ const handler: Handler = async (event) => {
   /* Blank is allowed, wrong is not. Somebody mid-hire should not be blocked,
      but a typo that silently sends every invitation nowhere should be. */
   if (operatorEmail && !EMAIL.test(operatorEmail)) {
-    return html(picker("That email does not look right. Check it and pick your hour again."), 400);
+    return html(repick("That email does not look right. Check it and pick your hour again."), 400);
   }
 
   if (operatorEmail && !(await domainAcceptsMail(operatorEmail))) {
     return html(
-      picker(`Nothing can receive mail at ${esc(operatorEmail.split("@")[1])}. Check the spelling.`),
+      repick(`Nothing can receive mail at ${esc(operatorEmail.split("@")[1])}. Check the spelling.`),
       400
     );
   }
@@ -486,7 +544,7 @@ const handler: Handler = async (event) => {
     hit the same wall a second time.
   */
   if (!available.includes(chosen)) {
-    return html(picker("That hour went while this page was open. These are free now."), 409);
+    return html(repick("That hour went while this page was open. These are free now."), 409);
   }
 
   /* The operator is the one on the weekly calls. Until there is one, the
@@ -521,7 +579,7 @@ const handler: Handler = async (event) => {
     out is a second chance, not the first one.
   */
   const body =
-    "Sixty minutes on the 90 Day Install." +
+    (concierge ? "Sixty minutes on the Concierge." : "Sixty minutes on the 90 Day Install.") +
     (operatorEmail ? "" : " Invitation currently goes to the founder, and moves to the operator once there is one.") +
     (zoom ? `\n\nZoom: ${zoom}` : "") +
     `\n\nFill this in before the call: ${FORM_URL}`;
@@ -531,7 +589,8 @@ const handler: Handler = async (event) => {
     clientName: name,
     releases,
     hour: String(chosen),
-    boardHour: String(boardHour),
+    boardHour: concierge ? "" : String(boardHour),
+    ...(concierge ? { offer: "concierge" } : {}),
     founderEmail: email,
     operatorEmail: operatorEmail || "",
     operatorName: operatorName || "",
@@ -628,7 +687,9 @@ const handler: Handler = async (event) => {
         `Your ${total} calls are booked`,
         [
           `<p>${esc(operatorName || name)},</p>`,
-          `<p>The calls are in your calendar. Wednesdays at ${hourLabel(chosen)}, and the Content Board every four weeks on Friday at ${hourLabel(boardHour)}, Brisbane time.</p>`,
+          concierge
+            ? `<p>The calls are in your calendar. Every Wednesday at ${hourLabel(chosen)}, Brisbane time.</p>`
+            : `<p>The calls are in your calendar. Wednesdays at ${hourLabel(chosen)}, and the Content Board every four weeks on Friday at ${hourLabel(boardHour)}, Brisbane time.</p>`,
           `<ol>${list}</ol>`,
           zoom ? `<p>Same link every time: <a href="${zoom}">${zoom}</a></p>` : "",
           `<p>Need to move one? Move it in the calendar and it stays in sync.</p>`,
@@ -655,7 +716,9 @@ const handler: Handler = async (event) => {
   }
 
   await slack(
-    `:white_check_mark: *${esc(name)}* took Wednesday ${hourLabel(chosen)} and board calls Friday ${hourLabel(boardHour)}. ` +
+    (concierge
+      ? `:white_check_mark: *${esc(name)}* (Concierge) took Wednesday ${hourLabel(chosen)}, weekly. `
+      : `:white_check_mark: *${esc(name)}* took Wednesday ${hourLabel(chosen)} and board calls Friday ${hourLabel(boardHour)}. `) +
       `${total} calls from ${dayLabel(start)}, hours free again ${releases}.\n` +
       (operatorEmail
         ? `Operator: ${esc(operatorName || "unnamed")}, ${esc(operatorEmail)}.`
@@ -665,7 +728,7 @@ const handler: Handler = async (event) => {
 
   return html(
     `<h1>Done, ${esc(name)}</h1>
-     <p>Wednesdays at ${hourLabel(chosen)} and your board call every four weeks on Friday at ${hourLabel(boardHour)}, Brisbane time.
+     <p>${concierge ? `Every Wednesday at ${hourLabel(chosen)}` : `Wednesdays at ${hourLabel(chosen)} and your board call every four weeks on Friday at ${hourLabel(boardHour)}`}, Brisbane time.
         All ${total} are in ${esc(attendee)}'s calendar, and one confirmation email is on its way.</p>
      <ol>${dates
        .map((d) => `<li>${dayLabel(d.date)}</li>`)

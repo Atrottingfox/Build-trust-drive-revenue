@@ -350,3 +350,30 @@ export function capacity(
     warning,
   };
 }
+
+/* ------------------------------------------------------------- concierge */
+
+/*
+  The Concierge rhythm. Sean, 2026-10-15: "I just want them to select a slot on
+  a Wednesday ... it's going to be weekly on Wednesday."
+
+  So one Wednesday hour, every week for the twelve weeks of the 90 days, and no
+  board call row. Nothing tapers, because the Concierge carries the hire and the
+  ramp as well as the install, and that needs the weekly hour the whole way.
+*/
+export const CONCIERGE_WEEKS = 12;
+
+export const CONCIERGE_CADENCE: Call[] = Array.from({ length: CONCIERGE_WEEKS }, (_, i) => ({
+  week: i + 1,
+  month: Math.floor(i / 4) + 1,
+  title: `Concierge, week ${i + 1}`,
+}));
+
+export function conciergeCallDates(startDate: string): Array<Call & { date: string }> {
+  return CONCIERGE_CADENCE.map((c) => ({ ...c, date: addDays(startDate, (c.week - 1) * 7) }));
+}
+
+/* Same one week of slack as the install, measured from the last weekly call. */
+export function conciergeReleaseDate(startDate: string): string {
+  return addDays(startDate, CONCIERGE_WEEKS * 7);
+}

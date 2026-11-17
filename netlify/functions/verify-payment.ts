@@ -2,6 +2,7 @@ import type { Handler } from "@netlify/functions";
 import { reconcile, getContact, sendEmail } from "./_ghl";
 import { isTestContact, priceCents } from "./_pricing";
 import { DAY61_OPTION } from "./_variants";
+import { CONCIERGE, raiseConciergeInstalment } from "./_instalments";
 
 /* One place to shout from. A paid client who did not get their booking link is
    the exact failure this file exists to prevent, so it must not be silent. */
@@ -249,6 +250,8 @@ const handler: Handler = async (event) => {
           tags:
             session.metadata?.payment === "install-1"
               ? ["step-2-paid", "install-payment-1-paid"]
+              : session.metadata?.payment === "concierge-1"
+                ? ["concierge-paid", "concierge-payment-1-paid"]
               : session.metadata?.payment === "intensive-1"
                 ? ["intensive-paid"]
                 : ["brand-day-paid"],
@@ -383,8 +386,76 @@ const handler: Handler = async (event) => {
             `$${(Number(session.amount_total || 0) / 100).toLocaleString("en-AU")} ${String(session.currency || "aud").toUpperCase()} from ${session.customer_details?.name || session.customer_details?.email || "the client"}. Tagged intensive-paid. Their calendar is open on /lock-in-intensive.`,
           ].join("\n")
         );
+      } else if (session.metadata?.payment === "concierge-1") {
+        /* Not a Brand Day either, so it stays out of reconcile. */
+        await slackAlert(
+          [
+            `:moneybag: *Concierge payment 1 of 3 received.*`,
+            `$${(Number(session.amount_total || 0) / 100).toLocaleString("en-AU")} ${String(session.currency || "aud").toUpperCase()} from ${session.customer_details?.name || session.customer_details?.email || "the client"}. Tagged concierge-paid. Day 31 instalment raising now, day 61 raises when that one is paid.`,
+          ].join("\n")
+        );
       } else {
         await reconcile(token, contactId);
+      }
+
+      /*
+        The Concierge. Same shape as the 90 Day below, three instalments
+        instead of two. Only the day 31 invoice is raised here. The day 61 one
+        is raised by stripe-events when this one is paid, and carries the date
+        it is due so a late day 31 payment does not push day 61 later.
+      */
+      if (session.metadata?.payment === "concierge-1" && session.customer) {
+        const paidAt = Number(session.created) || Math.floor(Date.now() / 1000);
+        const day31 = paidAt + CONCIERGE.payment2Days() * 86400;
+        const day61 = paidAt + CONCIERGE.payment3Days() * 86400;
+
+        const second = await raiseConciergeInstalment({
+          stripeKey: secret,
+          customerId: String(session.customer),
+          contactId,
+          n: 2,
+          finalizeAt: day31,
+          guardKey: "concierge_2_session",
+          guardValue: sessionId,
+          extraMetadata: { concierge_3_due: String(day61) },
+        });
+
+        if (!second) {
+          await slackAlert(
+            `:rotating_light: *Concierge day 31 instalment was NOT raised* for ${session.customer_details?.name || contactId}. They have paid payment 1. Re-run verify-payment against session \`${sessionId}\` or raise it in Stripe by hand.`
+          );
+        }
+
+        if (token) {
+          const contact = await getContact(token, contactId);
+          const first = contact?.firstName || "there";
+          const slot = `https://authorityengine.com.au/slot?c=${encodeURIComponent(contactId)}`;
+
+          const { sent, reason } = await sendEmail(
+            token,
+            contactId,
+            "Payment received. One thing left.",
+            [
+              `<p>${first},</p>`,
+              `<p>Payment received. That is the first of three. The next two are charged to the same card at day 31 and day 61. Nothing after that.</p>`,
+              `<p>One thing left, and it takes a minute.</p>`,
+              `<p><a href="${slot}">Lock your Wednesday hour</a></p>`,
+              `<p>Pick one hour on a Wednesday. That hour is yours every week for the 90 days, and every call goes straight into your calendar.</p>`,
+              `<p>It also asks for your media operator's name and email. If you haven't hired yet, leave it blank. That is what we are about to do together, and you can come back to the same link once they start.</p>`,
+              `<p>Sean</p>`,
+            ].join("")
+          );
+
+          if (!sent) {
+            await slackAlert(
+              [
+                `:warning: *${first} paid for the Concierge and did not get their booking email.*`,
+                `Reason: ${reason}.`,
+                `Send them ${slot} by hand.`,
+              ].join("\n")
+            );
+          }
+        }
       }
 
       /*

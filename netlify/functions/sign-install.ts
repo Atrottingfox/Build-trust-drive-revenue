@@ -36,7 +36,10 @@ const handler: Handler = async (event) => {
   }
 
   try {
-    const { contactId, signatureName, termsVersion } = JSON.parse(event.body || "{}");
+    const { contactId, signatureName, termsVersion, offer } = JSON.parse(event.body || "{}");
+    /* The Concierge gets its own tags so no 90 Day workflow in GHL reacts to it.
+       The signature fields are shared: the terms version says which it was. */
+    const concierge = offer === "concierge";
 
     /*
       A contact id that is not a contact is not a server error.
@@ -96,12 +99,16 @@ const handler: Handler = async (event) => {
 
     // `install-signed` is the tag that says the agreement is agreed. Without it
     // nothing downstream knows they signed, so it counts as a failed signing.
-    const tagged = await addTags(token, contactId, ["install-signed", "step-1-signed"]);
+    const tagged = await addTags(
+      token,
+      contactId,
+      concierge ? ["concierge-signed"] : ["install-signed", "step-1-signed"]
+    );
 
     // The IP is logged rather than stored on the contact. It is evidence if a
     // signature is ever disputed, and clutter on the record otherwise.
     console.log(
-      "Install signed:",
+      concierge ? "Concierge signed:" : "Install signed:",
       contactId,
       "name:", String(signatureName).trim(),
       "terms:", termsVersion,

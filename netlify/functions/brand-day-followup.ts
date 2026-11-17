@@ -83,7 +83,13 @@ const handler: Handler = async () => {
       const tags: string[] = c?.tags || [];
       if (tags.includes(NUDGED_TAG)) continue;
       /* Already invited, or already signed. Nothing to ask. */
-      if (tags.includes("install-invited") || tags.includes("install-signed")) continue;
+      if (
+        tags.includes("install-invited") ||
+        tags.includes("install-signed") ||
+        tags.includes("concierge-invited") ||
+        tags.includes("concierge-signed")
+      )
+        continue;
 
       const field = (c?.customFields || []).find((f: any) => f.id === dateFieldId);
       const raw = field?.value;
@@ -105,6 +111,8 @@ const handler: Handler = async () => {
         c.id
       )}&do=install-invite&k=${encodeURIComponent(secret)}`;
 
+      const conciergeLink = link.replace("do=install-invite", "do=concierge-invite");
+
       const slotLink = `https://authorityengine.com.au/.netlify/functions/meeting-series?c=${encodeURIComponent(
         c.id
       )}&k=${encodeURIComponent(secret)}`;
@@ -116,6 +124,9 @@ const handler: Handler = async () => {
         "",
         "If they belong in the 90 days, this sends the invitation and tags them:",
         `<${link}|Send the 90 Day link>`,
+        "",
+        "Going into the Concierge instead ($25k + GST, three payments):",
+        `<${conciergeLink}|Send the Concierge link>`,
         "",
         "Slot agreed in the room? This builds the whole rhythm from one answer:",
         `<${slotLink}|Set their weekly slot>`,

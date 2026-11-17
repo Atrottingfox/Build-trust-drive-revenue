@@ -208,6 +208,10 @@ const handler: Handler = async (event) => {
         signed: tags.includes("step-1-signed"),
         paid: tags.includes("step-2-paid"),
         callsBooked: tags.includes("step-3-calls-booked"),
+        /* The Concierge, for /concierge. Its own tags, so no 90 Day workflow fires. */
+        conciergeSigned: tags.includes("concierge-signed"),
+        conciergePaid: tags.includes("concierge-paid"),
+        slotBooked: tags.includes("install-slot-booked"),
         /*
           The Brand Day half, for /lock-in. That page used to believe
           localStorage, which is per browser, so one machine that had ever paid

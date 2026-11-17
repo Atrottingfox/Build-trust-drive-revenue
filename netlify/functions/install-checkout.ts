@@ -2,6 +2,7 @@ import type { Handler } from "@netlify/functions";
 import { isTestContact, priceCents } from "./_pricing";
 import { GHL_API, GHL_VERSION } from "./_ghl";
 import { DAY61_OPTION } from "./_variants";
+import { CONCIERGE } from "./_instalments";
 
 /*
   Takes the first of the two 90 Day Install payments.
@@ -34,8 +35,8 @@ const headers = {
 
 /* The contact id travels back too, so the page never has to remember who
    they are. See create-checkout-session for why. */
-const returnUrl = (contactId?: string) =>
-  "https://authorityengine.com.au/install?paid=1&session_id={CHECKOUT_SESSION_ID}" +
+const returnUrl = (contactId?: string, path = "install") =>
+  `https://authorityengine.com.au/${path}?paid=1` + "&session_id={CHECKOUT_SESSION_ID}" +
   (contactId ? `&c=${encodeURIComponent(contactId)}` : "");
 
 const handler: Handler = async (event) => {
@@ -45,7 +46,21 @@ const handler: Handler = async (event) => {
   }
 
   const stripeKey = process.env.STRIPE_SECRET_KEY || process.env.STRIPE_API_KEY;
-  const amount = process.env.INSTALL_PAYMENT_1_CENTS;
+
+  /*
+    The Concierge rides the same checkout with its own money and labels. Read
+    before anything else so a missing 90 Day variable can never block it, and
+    the 90 Day path below runs exactly as it did.
+  */
+  let offer = "install";
+  try {
+    offer = JSON.parse(event.body || "{}")?.offer === "concierge" ? "concierge" : "install";
+  } catch {
+    /* Bad body is handled below. */
+  }
+  const concierge = offer === "concierge";
+
+  const amount = concierge ? String(CONCIERGE.payment1()) : process.env.INSTALL_PAYMENT_1_CENTS;
   const token = process.env.GHL_TOKEN;
 
   /*
@@ -54,8 +69,10 @@ const handler: Handler = async (event) => {
     A hardcoded "$5,000 in 30 days" would keep saying that after somebody
     changed the figure, which is the worst kind of wrong: confident and stale.
   */
-  let secondAmount = Number(process.env.INSTALL_PAYMENT_2_CENTS) || 0;
-  const secondDays = Number(process.env.INSTALL_PAYMENT_2_DAYS) || 30;
+  let secondAmount = concierge ? CONCIERGE.payment2() : Number(process.env.INSTALL_PAYMENT_2_CENTS) || 0;
+  const secondDays = concierge ? CONCIERGE.payment2Days() : Number(process.env.INSTALL_PAYMENT_2_DAYS) || 30;
+  let thirdAmount = concierge ? CONCIERGE.payment3() : 0;
+  const thirdDays = CONCIERGE.payment3Days();
   const money = (cents: number) =>
     (cents / 100).toLocaleString("en-AU", { style: "currency", currency: "AUD", maximumFractionDigits: 2 });
 
@@ -84,6 +101,7 @@ const handler: Handler = async (event) => {
        promise $5,000 on a checkout charging a dollar, which makes the rehearsal
        useless for showing anybody. */
     if (isTest) secondAmount = priceCents("INSTALL_PAYMENT_2_CENTS", true);
+    if (isTest && concierge) thirdAmount = priceCents("CONCIERGE_PAYMENT_3_CENTS", true);
 
     /*
       Look up the Stripe customer from the Brand Day so their card is offered
@@ -120,14 +138,17 @@ const handler: Handler = async (event) => {
         the commitment, the amount still to come, its timing, and the fact that
         nothing follows it are all readable at the moment of paying.
       */
-      "line_items[0][price_data][product_data][name]": DAY61_OPTION.has(String(contactId || ""))
-        ? "90 Day Authority Engine Install, initial payment"
-        : "90 Day Authority Engine Install, payment 1 of 2",
-      "line_items[0][price_data][product_data][description]":
-        DAY61_OPTION.has(String(contactId || ""))
+      "line_items[0][price_data][product_data][name]": concierge
+        ? `${CONCIERGE.productName}, payment 1 of 3`
+        : DAY61_OPTION.has(String(contactId || ""))
+          ? "90 Day Authority Engine Install, initial payment"
+          : "90 Day Authority Engine Install, payment 1 of 2",
+      "line_items[0][price_data][product_data][description]": concierge
+        ? `${money(chargeCents)} now, including GST. Then ${money(secondAmount)} charged automatically to this card in ${secondDays} days, and ${money(thirdAmount)} in ${thirdDays} days. There is no fourth payment.`
+        : DAY61_OPTION.has(String(contactId || ""))
           ? `${money(chargeCents)} now. The second ${money(secondAmount)} is invoiced automatically to this card, due in ${secondDays} days. A further ${money(secondAmount)} on Day 61 only if Track B is chosen at Day 30.`
           : `${money(chargeCents)} now. The second ${money(secondAmount)} is invoiced automatically to this card, due in ${secondDays} days. There is no third payment.`,
-      "return_url": returnUrl(contactId ? String(contactId) : undefined),
+      "return_url": returnUrl(contactId ? String(contactId) : undefined, concierge ? "concierge" : "install"),
       // Keeps the card usable for the second payment without asking again.
       "payment_intent_data[setup_future_usage]": "off_session",
 
@@ -137,8 +158,9 @@ const handler: Handler = async (event) => {
         different kinds of paperwork. Both are invoices now.
       */
       "invoice_creation[enabled]": "true",
-      "invoice_creation[invoice_data][description]":
-        "90 Day Authority Engine Install, first instalment of two.",
+      "invoice_creation[invoice_data][description]": concierge
+        ? "Concierge, first instalment of three."
+        : "90 Day Authority Engine Install, first instalment of two.",
     });
 
     if (customerId) {
@@ -149,7 +171,7 @@ const handler: Handler = async (event) => {
     if (contactId) {
       form.set("client_reference_id", String(contactId));
       form.set("metadata[ghl_contact_id]", String(contactId));
-      form.set("metadata[payment]", "install-1");
+      form.set("metadata[payment]", concierge ? "concierge-1" : "install-1");
       form.set("invoice_creation[invoice_data][metadata][ghl_contact_id]", String(contactId));
     }
 
@@ -184,6 +206,7 @@ const handler: Handler = async (event) => {
            be checkable by somebody who cannot read the Stripe key. */
         amountCents: chargeCents,
         secondAmountCents: secondAmount,
+        thirdAmountCents: thirdAmount,
         test: isTest,
       }),
     };
