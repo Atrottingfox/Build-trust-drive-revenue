@@ -116,7 +116,8 @@ export async function slack(text: string): Promise<void> {
    month ... 15th jan, 15th feb"). The 15th of the month after they buy, and
    never before the first cohort on 15 January 2027. Brisbane dates. */
 /* One off starts agreed by Sean, keyed by buyer email (lowercase). They win
-   over the 15th of the month rule for the countdown emails.
+   over the 15th of the month rule for the countdown emails, and founding-nudge
+   sends them no Strategy Day or 1:1 strategy call chase.
    Sean, 29 Nov 2026: Erina (UpScale) has no Strategy Day, group calls and
    WhatsApp from today, implementation starts the week of 11 January. */
 export const START_OVERRIDES: Record<string, string> = {

@@ -1,7 +1,7 @@
 import type { Handler } from "@netlify/functions";
 import { getContact, sendEmail } from "./_ghl";
 import { BRAND_DAY_BOOKING } from "./_calls";
-import { PAID_TAG, PAYMENT_KIND, stripe, stripeKey } from "./_founding";
+import { PAID_TAG, PAYMENT_KIND, START_OVERRIDES, stripe, stripeKey } from "./_founding";
 import { claimPortalEvent, foundingStatus, type FoundingStatus } from "./_portal";
 
 /*
@@ -142,7 +142,11 @@ const handler: Handler = async () => {
     if (!tags.includes(PAID_TAG)) continue;
     if (tags.some((t) => SKIP_TAG.test(t) && !(includeTest && t === "zz-test"))) continue;
 
-    const due = dueStages(Date.now() - s.created * 1000, st, tags, s?.metadata?.credit === "brand-day");
+    /* A one off start (START_OVERRIDES) has no Strategy Day and no 1:1 strategy
+       call before it starts. Only the login nudges still apply. */
+    const oneOff = Boolean(START_OVERRIDES[email]);
+    const due = dueStages(Date.now() - s.created * 1000, st, tags, s?.metadata?.credit === "brand-day")
+      .filter((d) => !oneOff || d.topic === "login");
     if (!due.length) continue;
 
     if (!st.clientId) {
