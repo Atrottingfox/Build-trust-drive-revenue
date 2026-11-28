@@ -115,6 +115,15 @@ export async function slack(text: string): Promise<void> {
 /* When a founding buyer starts (Sean, 2026-11-12: "it'll be 15th of the
    month ... 15th jan, 15th feb"). The 15th of the month after they buy, and
    never before the first cohort on 15 January 2027. Brisbane dates. */
+/* One off starts agreed by Sean, keyed by buyer email (lowercase). They win
+   over the 15th of the month rule for the countdown emails.
+   Sean, 29 Nov 2026: Erina (UpScale) has no Strategy Day, group calls and
+   WhatsApp from today, implementation starts the week of 11 January. */
+export const START_OVERRIDES: Record<string, string> = {
+  "misseroxx@gmail.com": "2027-01-11",
+  "erina@up-scale.me": "2027-01-11",
+};
+
 export function cohortStart(paidMs: number, intake?: string): string {
   const d = new Date(paidMs + 10 * 3600_000);
   const next = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 15));

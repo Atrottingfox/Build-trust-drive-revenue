@@ -1,6 +1,6 @@
 import type { Handler } from "@netlify/functions";
 import { addTags, contactUrl, getContact, removeTags } from "./_ghl";
-import { cohortStart, PAYMENT_KIND, stripe, stripeKey } from "./_founding";
+import { cohortStart, START_OVERRIDES, PAYMENT_KIND, stripe, stripeKey } from "./_founding";
 
 /*
   Daily, 08:00 Brisbane. Every founding buyer between paying and their start
@@ -72,7 +72,7 @@ const handler: Handler = async () => {
     const tags: string[] = c.tags || [];
     const name = [c.firstName, c.lastName].filter(Boolean).join(" ") || c.email || contactId;
     const paidMs = (s.created || 0) * 1000;
-    const start = cohortStart(paidMs, s?.metadata?.intake);
+    const start = START_OVERRIDES[String(c.email || "").toLowerCase()] || cohortStart(paidMs, s?.metadata?.intake);
     const toStart = daysBetween(today, start);
     const credit = s?.metadata?.credit === "brand-day";
     const add: string[] = [];
