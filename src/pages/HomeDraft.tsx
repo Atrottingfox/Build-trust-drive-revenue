@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { ArrowRight, Check } from 'lucide-react';
+import { ArrowRight, Check, Users, GraduationCap, Compass } from 'lucide-react';
 import Hero from '../components/Hero';
 import PricingPlans from '../components/PricingPlans';
 import Footer from '../components/Footer';
@@ -144,34 +144,24 @@ export default function HomeDraft({ live = false }: { live?: boolean } = {}) {
             <H2>Private content advisory for founders<br className="hidden md:block" /> at the top of their industry.</H2>
             <p className="text-zinc-400 text-lg leading-relaxed mt-6 max-w-2xl mx-auto">We give you the plan, the playbooks and the standards so your team makes short and long videos that build trust before anyone gets on a sales call. You don't have to make every decision.</p>
           </Fade>
-          {/* Sean, 30 Nov: tall photo panels, items show on hover, so the cards don't look like How it works. */}
-          <div className="grid md:grid-cols-3 gap-5 mt-14">
-            {GROUPS.map((g) => (
-              <Fade key={g.name} className="group relative rounded-2xl border border-zinc-800/60 bg-[#0a0a0c] overflow-hidden">
-                <div tabIndex={0} className="relative aspect-[4/5] md:aspect-[3/4.3] overflow-hidden outline-none">
-                  <Media src={g.img} className={`absolute inset-0 w-full h-full object-cover ${g.pos} transition duration-700 md:group-hover:scale-105 md:group-focus-within:scale-105`} />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
-                  <div className="absolute inset-0 bg-black/0 md:group-hover:bg-black/70 md:group-focus-within:bg-black/70 transition-colors duration-500" />
-                  <div className="absolute bottom-0 left-0 right-0 p-6 md:p-7">
-                    <div className="h-1 w-10 rounded-full mb-4" style={{ background: g.colour }} />
-                    <p className="font-display text-3xl md:text-4xl font-extrabold text-white tracking-[-0.02em]">{g.name}</p>
-                    <p className="mt-2 text-[12px] font-semibold uppercase tracking-[0.18em]" style={{ color: g.colour }}>{g.sub}</p>
-                    <div className="hidden md:grid grid-rows-[0fr] opacity-0 md:group-hover:grid-rows-[1fr] md:group-hover:opacity-100 md:group-focus-within:grid-rows-[1fr] md:group-focus-within:opacity-100 transition-all duration-500">
-                      <div className="overflow-hidden">
-                        {g.line && <p className="text-white text-[15px] font-semibold leading-snug mt-4">{g.line}</p>}
-                        <ul className="mt-4 space-y-2">
-                          {g.items.map((t) => <li key={t} className="text-zinc-300 text-[14px] leading-snug">{t}</li>)}
-                        </ul>
-                      </div>
-                    </div>
+          {/* Sean, 30 Nov: no colours, no videos here. Videos live in How it works only. */}
+          <div className="mt-14 grid md:grid-cols-3 rounded-2xl border border-zinc-800/70 bg-[#0e0e10] md:divide-x divide-zinc-800/70 overflow-hidden">
+            {GROUPS.map((g, k) => {
+              const Icon = [Users, GraduationCap, Compass][k];
+              return (
+                <Fade key={g.name} className={`group p-8 md:p-10 transition-colors duration-500 hover:bg-white/[0.02] ${k ? 'border-t md:border-t-0 border-zinc-800/70' : ''}`}>
+                  <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-900/60 text-zinc-300 transition-colors duration-500 group-hover:text-white group-hover:border-zinc-700">
+                    <Icon className="w-5 h-5" strokeWidth={1.75} />
                   </div>
-                </div>
-                <div className="md:hidden px-6 pb-6 pt-1">
-                  {g.line && <p className="text-white text-[15px] font-semibold leading-snug mb-3">{g.line}</p>}
-                  <ul className="space-y-2">{g.items.map((t) => <li key={t} className="text-zinc-400 text-[14px] leading-snug">{t}</li>)}</ul>
-                </div>
-              </Fade>
-            ))}
+                  <p className="mt-8 font-display text-4xl md:text-[44px] font-extrabold text-white tracking-[-0.03em] leading-none">{g.name}</p>
+                  <p className="mt-3 text-[12px] font-semibold uppercase tracking-[0.2em] text-zinc-500">{g.sub}</p>
+                  <p className="mt-5 text-zinc-300 text-[15px] leading-relaxed md:min-h-[72px]">{g.line}</p>
+                  <ul className="mt-6 border-t border-zinc-800/70">
+                    {g.items.map((t) => <li key={t} className="border-b border-zinc-800/50 py-3.5 text-zinc-400 text-[14px] leading-snug">{t}</li>)}
+                  </ul>
+                </Fade>
+              );
+            })}
           </div>
           <div className="mt-12 flex justify-center"><Go /></div>
         </div>
