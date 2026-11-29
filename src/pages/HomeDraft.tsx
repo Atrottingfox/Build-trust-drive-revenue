@@ -259,11 +259,10 @@ export default function HomeDraft({ live = false }: { live?: boolean } = {}) {
             <h2 className="mt-8 font-display text-5xl md:text-7xl lg:text-[104px] font-extrabold tracking-[-0.045em] leading-[0.92] bg-gradient-to-b from-white via-white to-zinc-500 bg-clip-text text-transparent pb-3">Own your category.</h2>
           </Fade>
           {/* Sean, 27 Nov, his words: one line each under Own your category. */}
-          <Fade className="mt-16 md:mt-20 grid md:grid-cols-3 border-y border-zinc-800/70 md:divide-x divide-zinc-800/70 text-left md:text-center">
-            {[['Business', 'is the vehicle for impact.'], ['Revenue', 'is the fuel.'], ['Content', 'is the engine.']].map(([w, rest], k) => (
-              <div key={w} className={`py-8 md:py-10 md:px-6 flex md:justify-center items-center ${k ? 'border-t md:border-t-0 border-zinc-800/70' : ''}`}>
-                <p className="font-display text-2xl md:text-[17px] lg:text-[20px] xl:text-[21px] font-bold tracking-[-0.02em] leading-tight md:whitespace-nowrap"><span className="text-white">{w}</span> <span className="text-zinc-500">{rest}</span></p>
-              </div>
+          {/* Sean, 30 Nov: the three lines stacked, one above the other. */}
+          <Fade className="mt-14 md:mt-16 space-y-3 md:space-y-4">
+            {[['Business', 'is the vehicle for impact.'], ['Revenue', 'is the fuel.'], ['Content', 'is the engine.']].map(([w, rest]) => (
+              <p key={w} className="font-display text-2xl md:text-3xl lg:text-[34px] font-bold tracking-[-0.02em] leading-tight"><span className="text-white">{w}</span> <span className="text-zinc-500">{rest}</span></p>
             ))}
           </Fade>
           <Fade className="mt-14 md:mt-16">
