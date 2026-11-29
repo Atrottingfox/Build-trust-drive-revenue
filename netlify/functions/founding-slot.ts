@@ -13,7 +13,7 @@ import {
   addDays,
   weekdayOf,
 } from "./_cadence";
-import { cohortStart, PAID_TAG, PAYMENT_KIND, stripe } from "./_founding";
+import { cohortStart, PAID_TAG, PAYMENT_KIND, START_OVERRIDES, stripe } from "./_founding";
 import {
   accessToken,
   freeBusy,
@@ -51,6 +51,12 @@ const FOUNDING_WEEKS = [1, 2, 3, 4, 6, 8, 10, 12];
 function foundingFirstCall(cohort: string): string {
   let d = addDays(cohort, 1);
   while (weekdayOf(d) !== 1) d = addDays(d, 1);
+  while (weekdayOf(d) !== SLOT_WEEKDAY) d = addDays(d, 1);
+  return d;
+}
+/* The first slot weekday on or after a date. */
+function firstWeekdayFrom(date: string): string {
+  let d = date;
   while (weekdayOf(d) !== SLOT_WEEKDAY) d = addDays(d, 1);
   return d;
 }
@@ -332,8 +338,11 @@ const handler: Handler = async (event) => {
     await slack(`:warning: ${esc(name)} opened the founding call picker and no founding sale was found for them. <${contactUrl(contactId)}|Open in GHL>`);
     return html("<h1>Not ready yet</h1><p>We could not find your founding payment. Sean has been told and will sort it today.</p>", 403);
   }
-  const cohort = cohortStart((sale.created || 0) * 1000, sale.metadata?.intake);
-  const start = foundingFirstCall(cohort);
+  /* A one off start (START_OVERRIDES, a Monday) has its first 1:1 that same
+     week (Sean, 29 Nov: Erina's 1:1s start the week of 11 January). */
+  const override = START_OVERRIDES[String(email).toLowerCase()] || START_OVERRIDES[String(sale.customer_details?.email || "").toLowerCase()];
+  const cohort = override || cohortStart((sale.created || 0) * 1000, sale.metadata?.intake);
+  const start = override ? firstWeekdayFrom(override) : foundingFirstCall(cohort);
   const dates = foundingDates(start);
   const releases = foundingRelease(start);
 
