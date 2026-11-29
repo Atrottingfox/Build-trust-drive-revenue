@@ -17,9 +17,9 @@ import SEO from '../components/SEO';
 
 /* Sean, 27 Nov: his pasted outline. His /founding words, word for word. */
 const GROUPS = [
-  { name: 'Access', colour: '#3B7DFF', img: '/founding/sd-access2.mp4', sub: 'The right people', line: 'Talk to Sean, trusted experts and other serious founders when your team needs help it can\'t give itself.', items: ['Direct access to Sean', 'Introductions to the right experts', 'A private network of founders', 'Help with hiring and partnerships'] },
-  { name: 'Training', colour: '#8B7CFF', img: '/founding/train-02b.mp4', sub: 'A better team', line: 'Your team gets the standards, tools and feedback to make better content without waiting on you.', items: ['SOPs, training and playbooks', 'Regular team training', 'Implementation calls with your team', 'Access for your whole team'] },
-  { name: 'Advisory', colour: '#14B8A6', img: '/founding/ocs-advisory-full.mp4', sub: 'Clear direction', line: 'Get clear direction on what to make, what to fix, and what to do next.', items: ['A strategy built around your business', 'Reviews of the content you make', 'Ongoing advisory calls', 'Clear advice inside the portal', 'Support when you need it'] },
+  { name: 'Access', colour: '#3B7DFF', img: '/founding/sd-access2.mp4', sub: 'The right people', line: '', pos: 'object-center', items: ['Direct access to Sean', 'Introductions to the right experts', 'A private network of founders', 'Help with hiring and partnerships'] },
+  { name: 'Training', colour: '#8B7CFF', img: '/founding/train-02b.mp4', sub: 'A better team', pos: 'object-center', line: 'Your team gets the standards, tools and feedback to make better content without waiting on you.', items: ['SOPs, training and playbooks', 'Regular team training', 'Implementation calls with your team', 'Access for your whole team'] },
+  { name: 'Advisory', colour: '#14B8A6', img: '/founding/ocs-advisory-full.mp4', sub: 'Clear direction', pos: 'object-[18%_50%]', line: 'Get clear direction on what to make, what to fix, and what to do next.', items: ['A strategy built around your business', 'Reviews of the content you make', 'Ongoing advisory calls', 'Clear advice inside the portal', 'Support when you need it'] },
 ];
 
 /* Sean, 26 Nov: "if we were going to say 'brands we've worked with' let's just have the exact logos".
@@ -121,7 +121,7 @@ export default function HomeDraft({ live = false }: { live?: boolean } = {}) {
       {live ? (
         <SEO
           title="Own Your Category. The Content Authority Engine for 7 & 8 figure founders"
-          description="Sean Fox builds Authority Engines. A 90 day content system that turns founder expertise into a media operating system. Without you becoming a full time creator."
+          description="The media infrastructure behind Australia's fastest growing companies."
           path="/"
         />
       ) : (
@@ -144,25 +144,31 @@ export default function HomeDraft({ live = false }: { live?: boolean } = {}) {
             <H2>Private content advisory for founders<br className="hidden md:block" /> at the top of their industry.</H2>
             <p className="text-zinc-400 text-lg leading-relaxed mt-6 max-w-2xl mx-auto">We give you the plan, the playbooks and the standards so your team makes short and long videos that build trust before anyone gets on a sales call. You don't have to make every decision.</p>
           </Fade>
-          <div className="grid md:grid-cols-2 gap-5 mt-14 max-w-5xl mx-auto">
-            {GROUPS.map((g, i) => (
-              <Fade key={g.name} className={`${i === 2 ? 'md:col-span-2 md:flex-row' : ''} rounded-2xl border border-zinc-800/60 bg-[#111113] overflow-hidden flex flex-col`}>
-                <div className={`relative overflow-hidden bg-[#0a0a0c] ${i === 2 ? 'aspect-video md:w-1/2 md:shrink-0 md:aspect-auto md:min-h-[320px]' : 'aspect-video'}`}>
-                  <Media src={g.img} className={`absolute inset-0 w-full h-full ${i === 2 ? 'object-contain' : 'object-cover'}`} />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-                  <div className="absolute bottom-0 left-0 right-0 p-5">
-                    <div className="h-1 w-10 rounded-full mb-3" style={{ background: g.colour }} />
-                    <p className="font-display text-3xl font-extrabold text-white tracking-[-0.02em]">{g.name}</p>
+          {/* Sean, 30 Nov: tall photo panels, items show on hover, so the cards don't look like How it works. */}
+          <div className="grid md:grid-cols-3 gap-5 mt-14">
+            {GROUPS.map((g) => (
+              <Fade key={g.name} className="group relative rounded-2xl border border-zinc-800/60 bg-[#0a0a0c] overflow-hidden">
+                <div tabIndex={0} className="relative aspect-[4/5] md:aspect-[3/4.3] overflow-hidden outline-none">
+                  <Media src={g.img} className={`absolute inset-0 w-full h-full object-cover ${g.pos} transition duration-700 md:group-hover:scale-105 md:group-focus-within:scale-105`} />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
+                  <div className="absolute inset-0 bg-black/0 md:group-hover:bg-black/70 md:group-focus-within:bg-black/70 transition-colors duration-500" />
+                  <div className="absolute bottom-0 left-0 right-0 p-6 md:p-7">
+                    <div className="h-1 w-10 rounded-full mb-4" style={{ background: g.colour }} />
+                    <p className="font-display text-3xl md:text-4xl font-extrabold text-white tracking-[-0.02em]">{g.name}</p>
+                    <p className="mt-2 text-[12px] font-semibold uppercase tracking-[0.18em]" style={{ color: g.colour }}>{g.sub}</p>
+                    <div className="hidden md:grid grid-rows-[0fr] opacity-0 md:group-hover:grid-rows-[1fr] md:group-hover:opacity-100 md:group-focus-within:grid-rows-[1fr] md:group-focus-within:opacity-100 transition-all duration-500">
+                      <div className="overflow-hidden">
+                        {g.line && <p className="text-white text-[15px] font-semibold leading-snug mt-4">{g.line}</p>}
+                        <ul className="mt-4 space-y-2">
+                          {g.items.map((t) => <li key={t} className="text-zinc-300 text-[14px] leading-snug">{t}</li>)}
+                        </ul>
+                      </div>
+                    </div>
                   </div>
                 </div>
-                <div className="p-6 md:p-7 flex-1">
-                  <p className="text-[12px] font-semibold uppercase tracking-[0.18em]" style={{ color: g.colour }}>{g.sub}</p>
-                  <p className="text-white text-[16px] font-semibold leading-snug mt-2">{g.line}</p>
-                  <ul className="mt-5 divide-y divide-zinc-800/70 border-t border-zinc-800/70">
-                    {g.items.map((t) => (
-                      <li key={t} className="flex items-start gap-3 py-3 text-zinc-400 text-[14px] leading-relaxed"><Check className="w-4 h-4 mt-0.5 shrink-0" style={{ color: g.colour }} strokeWidth={2.5} />{t}</li>
-                    ))}
-                  </ul>
+                <div className="md:hidden px-6 pb-6 pt-1">
+                  {g.line && <p className="text-white text-[15px] font-semibold leading-snug mb-3">{g.line}</p>}
+                  <ul className="space-y-2">{g.items.map((t) => <li key={t} className="text-zinc-400 text-[14px] leading-snug">{t}</li>)}</ul>
                 </div>
               </Fade>
             ))}
@@ -256,7 +262,7 @@ export default function HomeDraft({ live = false }: { live?: boolean } = {}) {
         <div className="max-w-6xl mx-auto px-6 lg:px-8 text-center">
           <Fade>
             <p className="text-sm font-medium text-zinc-500 uppercase tracking-[0.25em]">The Authority Engine</p>
-            <h2 className="mt-8 font-display text-5xl md:text-7xl lg:text-[104px] font-extrabold tracking-[-0.045em] leading-[0.92] bg-gradient-to-b from-white via-white to-zinc-500 bg-clip-text text-transparent pb-3">Own your category.</h2>
+            <h2 className="mt-8 font-display text-5xl md:text-7xl lg:text-[88px] font-extrabold tracking-[-0.045em] leading-[0.95] bg-gradient-to-b from-white via-white to-zinc-500 bg-clip-text text-transparent pb-3">It's time to own your category.</h2>
           </Fade>
           {/* Sean, 27 Nov, his words: one line each under Own your category. */}
           {/* Sean, 30 Nov: the three lines stacked, one above the other. */}
