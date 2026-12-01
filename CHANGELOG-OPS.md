@@ -172,3 +172,8 @@ lives at "Margot - Call breakdown" under Extra pages.
 
 - 2026-11-27 21:15 AEST · Home page swapped to the home draft (/ renders HomeDraft live, commit 352d38b) · Rollback: git revert 352d38b, or tag pre-home-swap-20261127T2109 · Why: Sean approved ("hit it")
 - 2026-11-28 15:02 AEST - Welcome sequence fixes live (c8f40de): office hours Thursday 11am to 12:30pm in every email, research links step removed from the founding welcome, Calendly bookings with no contact id matched to GHL by email (tags founding-day-booked / brand-day-booked as normal), WhatsApp ready email says Help. Client facing emails. Rollback: git revert c8f40de and push main. Why: Sean, 'fix sequence', 28 Nov.
+
+## 2026-12-02 09:40 Brisbane: February intake is an application with a fit call
+- What: January closed (30 Nov date). On /founding, /founding-advisory, /founding-growth (and the legacy founding pages) every buy button, sticky bar and the nav say "Apply for February" and open the Calendly fit call inline in the price box. No button sends people to Stripe. `?buy=1` on the URL restores direct checkout (the link to send after a fit call). "beginning January" lines now say February. Checkout function unchanged (still sells February at $15,000 + GST).
+- Rollback: `git revert 0b16f4e`, or tag `pre-feb-apply-20261202T0931`.
+- Why: Sean, 2 Dec: "close jan and open application for feb with a fit call".
