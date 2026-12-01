@@ -177,3 +177,4 @@ lives at "Margot - Call breakdown" under Extra pages.
 - What: January closed (30 Nov date). On /founding, /founding-advisory, /founding-growth (and the legacy founding pages) every buy button, sticky bar and the nav say "Apply for February" and open the Calendly fit call inline in the price box. No button sends people to Stripe. `?buy=1` on the URL restores direct checkout (the link to send after a fit call). "beginning January" lines now say February. Checkout function unchanged (still sells February at $15,000 + GST).
 - Rollback: `git revert 0b16f4e`, or tag `pre-feb-apply-20261202T0931`.
 - Why: Sean, 2 Dec: "close jan and open application for feb with a fit call".
+- 2026-12-02: REVERTED (Sean: "keep it as is"). February sells direct again, fit call link under the button as before.

@@ -59,10 +59,9 @@ export function Navigation() {
             {!hideCta && founding && (
               <a
                 href="#price"
-                onClick={() => { if (Date.now() >= Date.parse('2026-12-01T00:00:00+10:00') && new URLSearchParams(window.location.search).get('buy') !== '1') window.dispatchEvent(new Event('founding:fit-call')); }}
                 className="btn-pulse hidden sm:flex items-center px-5 py-2 text-sm font-semibold bg-white text-black rounded-full hover:bg-zinc-200 transition-all"
               >
-                {Date.now() < Date.parse('2026-12-01T00:00:00+10:00') ? 'Secure your January place' : 'Apply for February'}
+                {Date.now() < Date.parse('2026-12-01T00:00:00+10:00') ? 'Secure your January place' : 'Secure your February place'}
               </a>
             )}
             {!hideCta && !founding && (

@@ -7,7 +7,7 @@ import VslPlayer from '../components/founding/VslPlayer';
 import TrustedBy from '../components/founding/TrustedBy';
 import ClientFaces from '../components/founding/ClientFaces';
 import StartTodayShowcase, { Window } from '../components/founding/StartTodayShowcase';
-import { applyMode, BuyButton, Paid, Section, StickyBar, useStatus } from './Founding';
+import { BuyButton, Paid, Section, StickyBar, useStatus } from './Founding';
 import { usePageVisits } from '../lib/pageVisits';
 
 /*
@@ -35,8 +35,8 @@ const CTA = 'Secure your January place';
 
 const STEPS = [
   {
-    tag: 'Today', title: 'Apply',
-    body: ['Apply for February and book a fit call. Secure your place to get your Strategy Day included in the price.'],
+    tag: 'Today', title: 'Secure your place',
+    body: ['Secure your place now to get your Strategy Day included in the price.'],
     img: '/founding/ce-portal.mp4', alt: 'A new client going through the contentengine.live portal: welcome video, Home, adding the calls to their calendar, the toolkit',
   },
   {
@@ -60,12 +60,12 @@ const STEPS = [
 const NOW = ['The Engineroom', 'SOP library', 'Training library', 'Playbooks', 'Thursday office hours', 'WhatsApp setup'];
 
 const NEXT = [
-  [CreditCard, 'Apply and book a fit call. Then secure your place on the Stripe checkout.'],
+  [CreditCard, 'Secure your place on the Stripe checkout.'],
   [MessageCircle, 'We set up your WhatsApp straight away, with direct access to me.'],
   [FolderOpen, 'Receive the Start Here workspace and pre install materials.'],
   [CalendarDays, 'Book your Strategy Day.'],
   [GraduationCap, 'Your team gets access to the training and systems.'],
-  [Users, '1:1 guided implementation starts in the next available intake month, beginning February.'],
+  [Users, '1:1 guided implementation starts in the next available intake month, beginning January.'],
   [Repeat, 'Your first live content cycle runs once implementation starts.'],
 ] as const;
 
@@ -115,11 +115,11 @@ export default function OpenPage({ live = false, advisory = false, growth = fals
   return (
     <div className="min-h-screen bg-[#F7F6F3] text-zinc-900">
       {growth ? (
-        <SEO title="Private Content Advisory" description="The Authority Engine. Build the content machine behind your next stage of growth. February 2027 intake, 5 places." path="/founding-growth" image="https://authorityengine.com.au/og-founding-v3.jpg" noIndex />
+        <SEO title="Private Content Advisory" description="The Authority Engine. Build the content machine behind your next stage of growth. January 2027, 5 founding places." path="/founding-growth" image="https://authorityengine.com.au/og-founding-v3.jpg" noIndex />
       ) : advisory ? (
-        <SEO title="Private Media Growth Advisory" description="The Authority Engine. Private media growth advisory for industry leading founders. February 2027 intake, 5 places." path="/founding-advisory" image="https://authorityengine.com.au/og-founding-v3.jpg" noIndex />
+        <SEO title="Private Media Growth Advisory" description="The Authority Engine. Private media growth advisory for industry leading founders. January 2027, 5 founding places." path="/founding-advisory" image="https://authorityengine.com.au/og-founding-v3.jpg" noIndex />
       ) : live ? (
-        <SEO title="90 Day Install" description="The Authority Engine. Private media growth advisory for industry leading founders. Our 90 day install. February 2027 intake, 5 places. Apply with a fit call." path="/founding" image="https://authorityengine.com.au/og-founding-v3.jpg" />
+        <SEO title="90 Day Install" description="The Authority Engine. Private media growth advisory for industry leading founders. Our 90 day install. January 2027, 5 founding places. $10,000 AUD + GST, closes 30 November." path="/founding" image="https://authorityengine.com.au/og-founding-v3.jpg" />
       ) : (
         <SEO title="The Authority Engine" description="Private media growth advisory for industry leading founders. Five founding places." path="/open" image="https://authorityengine.com.au/og-founding-v3.jpg" noIndex />
       )}
@@ -251,7 +251,7 @@ export default function OpenPage({ live = false, advisory = false, growth = fals
             {/* Review notes, 22 Nov: one clear message, join now, implementation in January. */}
             <Eyebrow dark>Access today</Eyebrow>
             {/* Sean, 22 Nov: two lines. */}
-            <H dark className="mt-4">Get access now.<br />Begin 1:1 implementation in February.</H>
+            <H dark className="mt-4">Get access now.<br />Begin 1:1 implementation in January.</H>
           </Section>
           <StartTodayShowcase />
         </div>
@@ -386,11 +386,11 @@ export default function OpenPage({ live = false, advisory = false, growth = fals
             )}
             <p className="font-display text-5xl md:text-7xl font-extrabold tracking-[-0.03em] mt-3 whitespace-nowrap">{status?.credit ? (feb ? '$10,000' : '$5,000') : feb ? '$15,000' : '$10,000'} <span className="text-zinc-400 text-[0.3em] font-semibold tracking-normal">AUD + GST</span></p>
             {!feb && <p className="text-zinc-500 text-[16px] leading-relaxed mt-4">Once 5 are sold, price increases to <span className="text-zinc-900 font-semibold">$15,000 + GST</span> for February.</p>}
-            <p className="text-zinc-500 text-[16px] mt-2">1:1 guided implementation starts in the next available intake month, beginning February.</p>
+            <p className="text-zinc-500 text-[16px] mt-2">1:1 guided implementation starts in the next available intake month, beginning January.</p>
             <div className="flex justify-center">
               <BuyButton status={status} location={`${loc}-price`} label={CTA} hideSpots className={`mt-7 ${BLUE}`} />
             </div>
-            <div className="max-w-md mx-auto text-center [&>div]:mt-5 [&>div]:pt-0 [&>div]:border-0 [&_p]:text-zinc-900 [&_button]:mx-auto [&_button]:text-[#3B7DFF] [&_button:hover]:text-[#2563eb]">{applyMode(status) ? <FitCall primary /> : <FitCall />}</div>
+            <div className="max-w-md mx-auto text-center [&>div]:mt-5 [&>div]:pt-0 [&>div]:border-0 [&_p]:text-zinc-900 [&_button]:mx-auto [&_button]:text-[#3B7DFF] [&_button:hover]:text-[#2563eb]"><FitCall /></div>
           </Section>
           <Section className="mt-8 flex gap-4 max-w-2xl mx-auto">
             <ShieldCheck className="w-6 h-6 shrink-0 text-[#3B7DFF] mt-0.5" strokeWidth={1.75} />
@@ -478,7 +478,7 @@ export default function OpenPage({ live = false, advisory = false, growth = fals
             <div className="flex justify-center">
               <BuyButton jump status={status} location={`${loc}-close`} label={CTA} className="mt-10" />
             </div>
-            {!applyMode(status) && <div className="max-w-md mx-auto text-center [&>div]:mt-5 [&>div]:pt-0 [&>div]:border-0 [&_button]:mx-auto"><FitCall /></div>}
+            <div className="max-w-md mx-auto text-center [&>div]:mt-5 [&>div]:pt-0 [&>div]:border-0 [&_button]:mx-auto"><FitCall /></div>
           </Section>
         </div>
       </section>

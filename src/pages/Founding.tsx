@@ -199,20 +199,6 @@ function Waitlist() {
 /* revealAt: an element id. Until the reader reaches it the bar leads with the
    spots and countdown, not the price (/founding-v2). Without it, the price
    shows the whole way (/founding). */
-/* Sean, 2 Dec: January is closed, February is an application with a fit call.
-   Every buy button says Apply for February and opens the fit call calendar on
-   the page (FitCall primary). ?buy=1 keeps the old checkout, for the link
-   sent after a fit call. */
-export const FIT_CALL_EVENT = 'founding:fit-call';
-export const applyMode = (status: Status | null) =>
-  status?.intake === 'february' && !(typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('buy') === '1');
-function openFitCall(location: string) {
-  trackCta(location);
-  ga('apply_click', { cta_location: location });
-  if (!document.querySelector('[data-fitcall-primary]')) { window.location.href = 'https://calendly.com/sean-authorityengine/fit-call'; return; }
-  window.dispatchEvent(new Event(FIT_CALL_EVENT));
-}
-
 /* Sean, 21 Nov: apply buttons go to the application form instead of Stripe. */
 function goApply(location: string) {
   trackCta(location);
@@ -246,7 +232,6 @@ export function StickyBar({ status, revealAt, jump = false, apply = false }: { s
   const left = `5 spots for ${status?.intake === 'february' ? 'February' : 'January'}`; /* Sean, 21 Nov: 5 spots for the month, never a count */
   const buy = async () => {
     if (busy) return;
-    if (applyMode(status)) { openFitCall('founding-sticky'); return; }
     if (apply) { goApply('founding-sticky'); return; }
     trackCta('founding-sticky');
     if (jump) { document.getElementById('price')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
@@ -296,7 +281,7 @@ export function StickyBar({ status, revealAt, jump = false, apply = false }: { s
           className="btn-pulse flex-shrink-0 inline-flex items-center gap-2 bg-white text-black px-4 py-3 rounded-full text-[13px] font-semibold disabled:opacity-70"
         >
           {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
-          {apply || applyMode(status) ? (status?.intake === 'february' ? 'Apply for February' : 'Apply for January') : status?.intake === 'february' ? 'Secure your February place' : 'Secure your January place'}
+          {apply ? (status?.intake === 'february' ? 'Apply for February' : 'Apply for January') : status?.intake === 'february' ? 'Secure your February place' : 'Secure your January place'}
         </button>
       </div>
     </div>
@@ -307,7 +292,7 @@ export function StickyBar({ status, revealAt, jump = false, apply = false }: { s
 /* agree (Sean, 24 Nov): the founding agreement tick box. The button stays locked until it is ticked, and the version goes to Stripe. */
 export function BuyButton({ status, location, className = '', label: labelIn, note, hideSpots = false, jump = false, apply = false, agree }: { status: Status | null; location: string; className?: string; label?: string; note?: string; hideSpots?: boolean; jump?: boolean; apply?: boolean; agree?: { version: string; text: React.ReactNode } }) {
   const feb = status?.intake === 'february';
-  const label = applyMode(status) ? 'Apply for February' : feb ? (labelIn ? labelIn.replace('January', 'February') : 'Secure your February place') : labelIn || 'Secure your January place';
+  const label = feb ? (labelIn ? labelIn.replace('January', 'February') : 'Secure your February place') : labelIn || 'Secure your January place';
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [agreed, setAgreed] = useState(false);
@@ -316,7 +301,6 @@ export function BuyButton({ status, location, className = '', label: labelIn, no
 
   const buy = async () => {
     if (busy || closed) return;
-    if (applyMode(status)) { openFitCall(location); return; }
     if (agree && !agreed) { setError('Tick the box to agree to the agreement first.'); return; }
     if (apply) { goApply(location); return; }
     trackCta(location);
@@ -345,7 +329,7 @@ export function BuyButton({ status, location, className = '', label: labelIn, no
 
   return (
     <div className={className}>
-      {!closed && agree && !applyMode(status) && (
+      {!closed && agree && (
         <label className="mb-5 flex items-start gap-3 text-left text-[15px] leading-relaxed text-zinc-700 cursor-pointer max-w-md mx-auto">
           <input type="checkbox" checked={agreed} onChange={(e) => { setAgreed(e.target.checked); setError(''); }} className="mt-1 h-4 w-4 shrink-0 accent-[#3B7DFF]" />
           <span>{agree.text}</span>
@@ -357,7 +341,7 @@ export function BuyButton({ status, location, className = '', label: labelIn, no
         <button
           type="button"
           onClick={buy}
-          disabled={busy || (Boolean(agree) && !agreed && !applyMode(status))}
+          disabled={busy || (Boolean(agree) && !agreed)}
           className="btn-shine btn-pulse inline-flex items-center gap-2 bg-white text-black px-7 py-3.5 rounded-full text-[15px] font-semibold hover:bg-zinc-100 transition-colors shadow-[0_0_30px_-5px_rgba(255,255,255,0.12)] disabled:opacity-70"
         >
           {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
@@ -503,7 +487,6 @@ export function SectionCta({ status, location, label = 'Secure your January plac
   if (status && !status.open) return null;
   const buy = async () => {
     if (busy) return;
-    if (applyMode(status)) { openFitCall(location); return; }
     if (apply) { goApply(location); return; }
     trackCta(location);
     if (jump) { document.getElementById('price')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }

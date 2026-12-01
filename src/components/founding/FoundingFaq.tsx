@@ -30,7 +30,7 @@ const FAQ: { q: string; a: string[] }[] = [
   {
     q: 'Why not wait until the new year?',
     a: [
-      '1:1 implementation starts in the next available intake month, beginning February.',
+      '1:1 implementation starts in the next available intake month, beginning January.',
       'Pay in full by 30 November and your team has the training, and access to advisory group office hours every Thursday up until kickoff date.',
       'This way when we start, we\'re all ready to go. When spots fill for each month, a waitlist for the next intake begins.',
     ],
@@ -69,7 +69,7 @@ const FAQ: { q: string; a: string[] }[] = [
   {
     q: 'When is my Strategy Day?',
     a: [
-      'We lock in your date as soon as you buy. 1:1 guided implementation starts in the next available intake month, beginning February, after your Strategy Day.',
+      'We lock in your date as soon as you buy. 1:1 guided implementation starts in the next available intake month, beginning January, after your Strategy Day.',
     ],
   },
 ];
