@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 
 /*
@@ -17,8 +17,22 @@ function ga(event: string) {
   }
 }
 
-export default function FitCall() {
+/* primary (Sean, 2 Dec): February is an application. No link of its own, the
+   Apply for February buttons open this calendar (FIT_CALL_EVENT). */
+export default function FitCall({ primary = false }: { primary?: boolean } = {}) {
   const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!primary) return;
+    const onOpen = () => {
+      ga('fit_call_open');
+      setOpen(true);
+      setTimeout(() => box.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
+    };
+    window.addEventListener('founding:fit-call', onOpen);
+    return () => window.removeEventListener('founding:fit-call', onOpen);
+  }, [primary]);
 
   useEffect(() => {
     const onMsg = (e: MessageEvent) => {
@@ -30,6 +44,18 @@ export default function FitCall() {
   }, []);
 
   const src = `${URL}?embed_type=Inline&embed_domain=${typeof window !== 'undefined' ? window.location.hostname : 'authorityengine.com.au'}&hide_gdpr_banner=1&background_color=0a0a0a&text_color=ffffff&primary_color=3b7dff`;
+
+  if (primary) {
+    return (
+      <div data-fitcall-primary ref={box}>
+        {open && (
+          <div className="mt-6 rounded-xl overflow-hidden border border-zinc-200 bg-[#0a0a0a]">
+            <iframe title="Book a fit call" src={src} className="w-full h-[700px] md:h-[660px]" loading="lazy" />
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="mt-6 pt-6 border-t border-white/5">
