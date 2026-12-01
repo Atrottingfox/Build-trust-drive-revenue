@@ -25,11 +25,11 @@ const button = (url: string, label: string) =>
 const COPY: Record<string, { subject: string; body: (url: string) => string }> = {
   recovery: {
     subject: "Reset your Authority Engine password",
-    body: (u) => `<p>Here's your link to set a new password for your Authority Engine portal.</p>${button(u, "Set a new password")}<p>It works once and runs out in an hour. If you didn't ask for this, ignore it and nothing changes.</p><p>Sean</p>`,
+    body: (u) => `<p>Here's your link to set a new password for your Authority Engine portal.</p>${button(u, "Set a new password")}<p>It works once and runs out in 24 hours. If you didn't ask for this, ignore it and nothing changes.</p><p>Sean</p>`,
   },
   magiclink: {
     subject: "Your Authority Engine login link",
-    body: (u) => `<p>Here's your link to log in to your Authority Engine portal.</p>${button(u, "Log in")}<p>It works once and runs out in an hour.</p><p>Sean</p>`,
+    body: (u) => `<p>Here's your link to log in to your Authority Engine portal.</p>${button(u, "Log in")}<p>It works once and runs out in 24 hours.</p><p>Sean</p>`,
   },
   invite: {
     subject: "Your Authority Engine portal is ready",
