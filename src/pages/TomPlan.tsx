@@ -3,6 +3,7 @@ import { ArrowUpRight } from 'lucide-react';
 import Footer from '../components/Footer';
 import SEO from '../components/SEO';
 import { Tabs } from '../components/undeniable/Bits';
+import PasswordGate from '../components/PasswordGate';
 
 function Section({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   return <section className={className}>{children}</section>;
@@ -153,6 +154,7 @@ export default function TomPlan() {
   };
 
   return (
+    <PasswordGate storageKey="tom-unlocked">
     <div className="min-h-screen bg-base">
       <SEO title="Tom - YouTube, short form and VSL" description="YouTube, short form and VSL plan." path="/tom" noIndex />
       <div className="fixed top-0 left-0 right-0 z-[60] gradient-border-top" />
@@ -473,5 +475,6 @@ export default function TomPlan() {
       <div className="gradient-line" />
       <Footer />
     </div>
+    </PasswordGate>
   );
 }
