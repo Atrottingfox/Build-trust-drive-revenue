@@ -178,3 +178,10 @@ lives at "Margot - Call breakdown" under Extra pages.
 - Rollback: `git revert 0b16f4e`, or tag `pre-feb-apply-20261202T0931`.
 - Why: Sean, 2 Dec: "close jan and open application for feb with a fit call".
 - 2026-12-02: REVERTED (Sean: "keep it as is"). February sells direct again, fit call link under the button as before.
+
+## 2026-12-02 - Founding 1:1s: no calendar invites (96e04e0)
+- What: founding-slot creates the 8 events with Sean as the only guest (was Sean + founder or operator, notify off). An operator added later is written to the events' private properties, not the guest list, so Google emails nobody (was a guest swap with sendUpdates=all, 8 invites, and Sean dropped as guest). Confirmation email and done page point to contentengine.live/portal Calls for Add to calendar. The portal and call-context read the private properties, so nothing downstream changes. install-slot untouched.
+- Also 4650350: auth-email reset and login emails say "runs out in 24 hours".
+- Tests: vitest 201/201.
+- Rollback: git revert 96e04e0 && git push origin main.
+- Why: Sean, 29 Nov ruling (no calendar invites to clients) and 2 Dec: "they just need to be able to get the access in their calendar".
