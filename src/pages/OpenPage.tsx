@@ -65,7 +65,7 @@ const NEXT = [
   [FolderOpen, 'Receive the Start Here workspace and pre install materials.'],
   [CalendarDays, 'Book your Strategy Day.'],
   [GraduationCap, 'Your team gets access to the training and systems.'],
-  [Users, '1:1 guided implementation starts in the next available intake month, beginning January.'],
+  [Users, '1:1 guided implementation starts in the next available intake month, beginning February.'],
   [Repeat, 'Your first live content cycle runs once implementation starts.'],
 ] as const;
 
@@ -115,11 +115,11 @@ export default function OpenPage({ live = false, advisory = false, growth = fals
   return (
     <div className="min-h-screen bg-[#F7F6F3] text-zinc-900">
       {growth ? (
-        <SEO title="Private Content Advisory" description="The Authority Engine. Build the content machine behind your next stage of growth. January 2027, 5 founding places." path="/founding-growth" image="https://authorityengine.com.au/og-founding-v3.jpg" noIndex />
+        <SEO title="Private Content Advisory" description="The Authority Engine. Build the content machine behind your next stage of growth. February 2027 intake, 5 places. January has closed." path="/founding-growth" image="https://authorityengine.com.au/og-founding-v3.jpg" noIndex />
       ) : advisory ? (
-        <SEO title="Private Media Growth Advisory" description="The Authority Engine. Private media growth advisory for industry leading founders. January 2027, 5 founding places." path="/founding-advisory" image="https://authorityengine.com.au/og-founding-v3.jpg" noIndex />
+        <SEO title="Private Media Growth Advisory" description="The Authority Engine. Private media growth advisory for industry leading founders. February 2027 intake, 5 places. January has closed." path="/founding-advisory" image="https://authorityengine.com.au/og-founding-v3.jpg" noIndex />
       ) : live ? (
-        <SEO title="90 Day Install" description="The Authority Engine. Private media growth advisory for industry leading founders. Our 90 day install. January 2027, 5 founding places. $10,000 AUD + GST, closes 30 November." path="/founding" image="https://authorityengine.com.au/og-founding-v3.jpg" />
+        <SEO title="90 Day Install" description="The Authority Engine. Private media growth advisory for industry leading founders. Our 90 day install. February 2027 intake, 5 places. January has closed." path="/founding" image="https://authorityengine.com.au/og-founding-v3.jpg" />
       ) : (
         <SEO title="The Authority Engine" description="Private media growth advisory for industry leading founders. Five founding places." path="/open" image="https://authorityengine.com.au/og-founding-v3.jpg" noIndex />
       )}
@@ -251,7 +251,7 @@ export default function OpenPage({ live = false, advisory = false, growth = fals
             {/* Review notes, 22 Nov: one clear message, join now, implementation in January. */}
             <Eyebrow dark>Access today</Eyebrow>
             {/* Sean, 22 Nov: two lines. */}
-            <H dark className="mt-4">Get access now.<br />Begin 1:1 implementation in January.</H>
+            <H dark className="mt-4">Get access now.<br />Begin 1:1 implementation in February.</H>
           </Section>
           <StartTodayShowcase />
         </div>
@@ -376,6 +376,8 @@ export default function OpenPage({ live = false, advisory = false, growth = fals
           </Section>}
           <Section className="rounded-3xl bg-white border-2 border-[#3B7DFF] p-7 md:p-12 text-center shadow-[0_30px_80px_-40px_rgba(59,125,255,0.6)]">
             {/* Sean, 22 Nov: "i think we still need this", his /founding price box. */}
+            {/* Sean, 2 Dec: "saying jan has closed". */}
+            {feb && <p className="text-[#3B7DFF] text-[13px] font-semibold uppercase tracking-[0.18em] mb-3">January has closed</p>}
             <p className="text-zinc-900 text-[17px] font-semibold">{feb ? 'February intake, paid in full' : 'Founding 5, paid in full by 30 November'}</p>
             {/* Sean, 24 Nov: show why it's $5,000, above the price. Brand Day credit links only. */}
             {status?.credit && (
@@ -386,7 +388,7 @@ export default function OpenPage({ live = false, advisory = false, growth = fals
             )}
             <p className="font-display text-5xl md:text-7xl font-extrabold tracking-[-0.03em] mt-3 whitespace-nowrap">{status?.credit ? (feb ? '$10,000' : '$5,000') : feb ? '$15,000' : '$10,000'} <span className="text-zinc-400 text-[0.3em] font-semibold tracking-normal">AUD + GST</span></p>
             {!feb && <p className="text-zinc-500 text-[16px] leading-relaxed mt-4">Once 5 are sold, price increases to <span className="text-zinc-900 font-semibold">$15,000 + GST</span> for February.</p>}
-            <p className="text-zinc-500 text-[16px] mt-2">1:1 guided implementation starts in the next available intake month, beginning January.</p>
+            <p className="text-zinc-500 text-[16px] mt-2">1:1 guided implementation starts in the next available intake month, beginning February.</p>
             <div className="flex justify-center">
               <BuyButton status={status} location={`${loc}-price`} label={CTA} hideSpots className={`mt-7 ${BLUE}`} />
             </div>

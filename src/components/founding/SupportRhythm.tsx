@@ -8,7 +8,7 @@ const SUPPORT: [string, string[]][] = [
   ['Before week 1', [
     'One Brand Day',
     'Group advisory office hours, every Thursday',
-    '1:1 guided implementation starts in the next available intake month, starting January',
+    '1:1 guided implementation starts in the next available intake month, starting February',
   ]],
   ['Weekly', [
     'Implementation calls for the first 4 weeks, then fortnightly for the next 8',
