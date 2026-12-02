@@ -305,7 +305,10 @@ const handler: Handler = async (event) => {
       ).filter((e) => e.client === contactId);
 
       for (const ev of mine) {
-        await patchEventAttendees(token, ev.id, [operatorEmail], {
+        /* Guest list stays Sean only, so Google emails nobody (Sean, 2 Dec:
+           no invites). The operator is recorded on the private properties,
+           which is what the portal and call-context read. */
+        await patchEventAttendees(token, ev.id, [FOUNDER_EMAIL], {
           operatorEmail,
           operatorName,
           operatorContact: laterContactId,
@@ -557,15 +560,17 @@ const handler: Handler = async (event) => {
         startLocal: toLocalIso(d.date, chosen),
         endLocal: toLocalIso(d.date, chosen, DURATION_MIN),
         timeZone: TZ,
-        /* Sean is the organiser, but being an explicit attendee is what puts
-           it in his own list and keeps the invitation honest about who is
-           actually in the room. */
-        attendees: [...new Set([FOUNDER_EMAIL, attendee])],
+        /* Sean only. No client or operator on the guest list (Sean, 29 Nov
+           and 2 Dec 2026: no calendar invites to clients, "they just need to
+           be able to get the access in their calendar"). They add the calls
+           from the portal's Calls section (Google per call, or Apple or
+           Outlook for all of them). The portal finds these events by the
+           private properties below, not by the guest list. */
+        attendees: [FOUNDER_EMAIL],
         /* Never true. Ten events with sendUpdates=all is ten invitation
            emails landing at once, which is what a client's first impression
-           of the engagement used to be. The attendee is still on the event,
-           so it appears in their calendar; the one confirmation email below
-           is what tells them. */
+           of the engagement used to be. Sean is the only guest anyway; the
+           one confirmation email below is what tells them. */
         notify: false,
         privateProps: { ...shared, week: String(d.week) },
       });
@@ -608,9 +613,9 @@ const handler: Handler = async (event) => {
     moment somebody picked an hour. That is the first thing a new client's
     operator ever sees from us.
 
-    The events still carry them as an attendee, so the calls appear in their
-    calendar exactly as before. This is the single message that tells them what
-    just landed, with every date and the join link in one place. Sent to the
+    They are not guests on the events (no invites, 2 Dec), so this is the single
+    message that tells them what just landed, with every date, the join link
+    and where to add them to their calendar. Sent to the
     operator when there is one, since they are the one on every weekly call.
   */
   if (!silent) {
@@ -627,10 +632,11 @@ const handler: Handler = async (event) => {
         `Your ${total} calls are booked`,
         [
           `<p>${esc(operatorName || name)},</p>`,
-          `<p>The calls are in your calendar. Wednesdays at ${hourLabel(chosen)}, Brisbane time.</p>`,
+          `<p>Your calls are booked. Wednesdays at ${hourLabel(chosen)}, Brisbane time.</p>`,
           `<ol>${list}</ol>`,
           zoom ? `<p>Same link every time: <a href="${zoom}">${zoom}</a></p>` : "",
-          `<p>Need to move one? Move it in the calendar and it stays in sync.</p>`,
+          `<p>Add them to your calendar from your portal, in Calls: <a href="https://contentengine.live/portal">contentengine.live/portal</a></p>`,
+          `<p>Need to move one? Reply to this email.</p>`,
           `<p>Sean</p>`,
         ].join(""),
         /* The operator gets it, the event belongs to the buyer. */
@@ -640,7 +646,7 @@ const handler: Handler = async (event) => {
       if (!sent) {
         await slack(
           `:warning: *${esc(name)} booked ${total} calls and nobody got the confirmation email.* ` +
-            `Reason: ${reason}. The calls are in the calendar, but ${esc(attendee)} has not been told. ` +
+            `Reason: ${reason}. The calls are booked, but ${esc(attendee)} has not been told. ` +
             `<${contactUrl(contactId)}|Open in GHL>`
         );
       }
@@ -660,14 +666,15 @@ const handler: Handler = async (event) => {
       `${total} calls from ${dayLabel(start)}, hours free again ${releases}.\n` +
       (operatorEmail
         ? `Operator: ${esc(operatorName || "unnamed")}, ${esc(operatorEmail)}.`
-        : ":warning: No operator yet, invitations are going to the founder.") +
+        : ":warning: No operator yet, the confirmation went to the founder.") +
       ` <${contactUrl(contactId)}|Open in GHL>`
   );
 
   return html(
     `<h1>Done, ${esc(name)}</h1>
      <p>Wednesdays at ${hourLabel(chosen)}, Brisbane time.
-        All ${total} are in ${esc(attendee)}'s calendar, and one confirmation email is on its way.</p>
+        All ${total} are booked, and one confirmation email is on its way.</p>
+     <p>Add them to your calendar from your portal, in Calls: <a href="https://contentengine.live/portal">contentengine.live/portal</a></p>
      <ol>${dates
        .map((d) => `<li>${dayLabel(d.date)}</li>`)
        .concat(boards.map((d) => `<li>${dayLabel(d)}, Content Board</li>`))
