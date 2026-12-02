@@ -20,12 +20,12 @@ function Wrap({ children }: { children: React.ReactNode }) {
 }
 
 function Kicker({ children }: { children: React.ReactNode }) {
-  return <p className="text-sm font-medium text-zinc-500 uppercase tracking-widest mb-5">{children}</p>;
+  return <p className="text-sm font-semibold text-blue-400 uppercase tracking-widest mb-4">{children}</p>;
 }
 
 function H2({ children, className = 'mb-8' }: { children: React.ReactNode; className?: string }) {
   return (
-    <h2 className={`font-display text-2xl md:text-3xl font-extrabold tracking-[-0.02em] text-white leading-[1.1] ${className}`}>
+    <h2 className={`font-display text-3xl md:text-4xl font-extrabold tracking-[-0.025em] text-white leading-[1.08] ${className}`}>
       {children}
     </h2>
   );
@@ -42,8 +42,8 @@ function H3({ n, children }: { n?: string; children: React.ReactNode }) {
 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-6">
-      <p className="font-display text-lg font-extrabold text-white mb-4">{title}</p>
+    <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6 md:p-7 shadow-[0_1px_0_rgba(255,255,255,0.04)_inset]">
+      <p className="font-display text-xl font-extrabold text-white mb-5 pb-4 border-b border-zinc-800">{title}</p>
       {children}
     </div>
   );
@@ -147,10 +147,22 @@ export default function TomPlan() {
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
   }, []);
+  const barRef = React.useRef<HTMLDivElement>(null);
+  const [floating, setFloating] = React.useState(false);
+  React.useEffect(() => {
+    const on = () => {
+      const el = barRef.current;
+      setFloating(!!el && el.getBoundingClientRect().bottom < 0);
+    };
+    on();
+    window.addEventListener('scroll', on, { passive: true });
+    return () => window.removeEventListener('scroll', on);
+  }, []);
   const change = (id: string) => {
     setTab(id);
     window.history.replaceState(null, '', `#${id}`);
-    window.scrollTo({ top: 0 });
+    const el = barRef.current;
+    if (el && el.getBoundingClientRect().top < 0) window.scrollTo({ top: el.offsetTop });
   };
 
   return (
@@ -175,8 +187,19 @@ export default function TomPlan() {
       </section>
 
 
-      <div className="sticky top-0 z-40 border-y border-zinc-800 bg-base/95 backdrop-blur-md">
+      <div ref={barRef} className="border-y border-zinc-800">
         <div className="max-w-4xl mx-auto px-6 lg:px-8 pt-5 pb-4 -mb-10">
+          <Tabs tabs={TABS} active={tab} onChange={change} />
+        </div>
+      </div>
+
+      <div
+        className={`fixed top-0 left-0 right-0 z-[70] border-b border-zinc-800 bg-base/95 backdrop-blur-md transition-transform duration-300 ${
+          floating ? 'translate-y-0' : '-translate-y-full'
+        }`}
+        aria-hidden={!floating}
+      >
+        <div className="max-w-4xl mx-auto px-6 lg:px-8 pt-3 pb-1 -mb-8 overflow-x-auto">
           <Tabs tabs={TABS} active={tab} onChange={change} />
         </div>
       </div>
@@ -186,21 +209,25 @@ export default function TomPlan() {
           {/* YOUTUBE */}
           <Wrap>
             <Kicker>YouTube</Kicker>
-            <H2 className="mb-6">Rip two in same time, then have 2 weeks to work short form.</H2>
-            <div className="mb-10">
-              <List items={['2 x Podcasts on one day', '2 x Client breakdowns / Masterclasses on one day']} />
-            </div>
-
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-12">
-              {[['Week 1', 'Masterclass'], ['Week 2', 'Podcast'], ['Week 3', 'Client breakdown'], ['Week 4', 'Podcast']].map(([w, t]) => (
-                <div key={w} className="rounded-2xl border border-white/10 bg-white/[0.02] p-5">
-                  <p className="text-xs font-medium text-zinc-500 uppercase tracking-widest mb-2">{w}</p>
-                  <p className="font-display text-lg font-extrabold text-white">{t}</p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-14">
+              {['2 x Podcasts on one day', '2 x Client breakdowns / Masterclasses on one day'].map((t) => (
+                <div key={t} className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6 md:p-7">
+                  <p className="font-display text-2xl md:text-[1.7rem] font-extrabold text-white leading-tight">{t}</p>
                 </div>
               ))}
             </div>
 
-            <div className="space-y-4">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-14">
+              {[['Week 1', 'Masterclass'], ['Week 2', 'Podcast'], ['Week 3', 'Client breakdown'], ['Week 4', 'Podcast']].map(([w, t]) => (
+                <div key={w} className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5 md:p-6">
+                  <p className="text-xs font-semibold text-blue-400 uppercase tracking-widest mb-3">{w}</p>
+                  <p className="font-display text-xl font-extrabold text-white leading-tight">{t}</p>
+                </div>
+              ))}
+            </div>
+
+            <p className="font-display text-2xl md:text-3xl font-extrabold text-white mb-6">Work required per format:</p>
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
               <Card title="For each podcast">
                 <List items={['1 x core purpose', '1 x specific topic', "1 x named person you're speaking to", '1 x specific belief that you want to shift']} />
               </Card>
@@ -221,7 +248,7 @@ export default function TomPlan() {
           <Wrap>
             <Kicker>Short form</Kicker>
             <H2 className="mb-6">One week scripted. One week structured.</H2>
-            <div className="space-y-4 mb-12">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-14">
               <Card title="One week scripted">
                 <P>Time in curating and crafting.</P>
               </Card>
@@ -232,35 +259,43 @@ export default function TomPlan() {
 
             <H3>Use data</H3>
             <P className="mb-6">Pull best performing topics specifically from content which has performed above baseline.</P>
-            <div className="rounded-2xl border border-white/10 overflow-hidden mb-8">
-              <table className="w-full text-left text-[0.95rem]">
-                <thead className="bg-white/[0.03] text-zinc-500 text-xs uppercase tracking-widest">
-                  <tr>
-                    <th className="px-5 py-3 font-medium">Tier</th>
-                    <th className="px-5 py-3 font-medium">What to do</th>
-                    <th className="px-5 py-3 font-medium text-right">Your posts</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-white/5 text-zinc-300">
-                  {[['10 x above baseline', 'Repurpose first', 5], ['5 x above baseline', 'Repurpose second', 10], ['3 x above baseline', 'Repurpose third', 6], ['1.5 x above baseline', '', 90]].map(([a, b, n]) => (
-                    <tr key={String(a)}>
-                      <td className="px-5 py-3 text-white font-medium">{a}</td>
-                      <td className="px-5 py-3">{b}</td>
-                      <td className="px-5 py-3 text-right font-semibold text-blue-400">{n}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-16">
+              {([['10', 'Repurpose first', 5], ['5', 'Repurpose second', 10], ['3', 'Repurpose third', 6], ['1.5', '', 90]] as [string, string, number][]).map(([x, act, n]) => (
+                <div key={x} className={`rounded-2xl border p-5 md:p-6 flex flex-col ${act ? 'border-zinc-800 bg-zinc-900/60' : 'border-zinc-800/60 bg-transparent'}`}>
+                  <p className={`font-display text-4xl md:text-5xl font-extrabold tracking-[-0.03em] leading-none ${act ? 'text-white' : 'text-zinc-500'}`}>
+                    {x}<span className="text-blue-400">x</span>
+                  </p>
+                  <p className="text-xs font-semibold text-zinc-500 uppercase tracking-widest mt-3">above baseline</p>
+                  <p className={`font-display text-base md:text-lg font-extrabold mt-5 min-h-[1.75rem] whitespace-nowrap ${act ? 'text-blue-400' : 'text-zinc-600'}`}>{act || '\u00a0'}</p>
+                  <div className="mt-auto pt-4 border-t border-zinc-800">
+                    {act ? (
+                      <button type="button" onClick={() => change('data')} className="text-sm text-zinc-300 hover:text-white text-left">
+                        <span className="font-semibold text-white">{n}</span> of your posts <span className="text-blue-400">&rarr;</span>
+                      </button>
+                    ) : (
+                      <p className="text-sm text-zinc-500"><span className="font-semibold text-zinc-300">{n}</span> of your posts</p>
+                    )}
+                  </div>
+                </div>
+              ))}
             </div>
 
-            <P className="mb-4 text-white font-medium">Anything above a 3 x - Repurpose as a testing ground</P>
-            <List
-              items={[
-                'Take the hook structure and try it again with a different topic.',
-                'Take the topic and try it again with a different hook.',
-                'Take the angle and try it with a different format (Story, belief, teach, demonstrate).',
-              ]}
-            />
+            <H3>Anything above a 3 x - Repurpose as a testing ground</H3>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+              {[
+                ['Hook', 'Take the hook structure and try it again with a different topic.'],
+                ['Topic', 'Take the topic and try it again with a different hook.'],
+                ['Angle', 'Take the angle and try it with a different format (Story, belief, teach, demonstrate).'],
+              ].map(([k, t], i) => (
+                <div key={k} className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6">
+                  <div className="flex items-center gap-3 mb-4">
+                    <span className="font-display text-sm font-extrabold text-blue-400">{String(i + 1).padStart(2, '0')}</span>
+                    <span className="text-xs font-semibold text-zinc-400 uppercase tracking-widest">{k}</span>
+                  </div>
+                  <p className="text-zinc-200 text-[1rem] leading-relaxed">{t}</p>
+                </div>
+              ))}
+            </div>
           </Wrap>
 
         </>
@@ -348,9 +383,7 @@ export default function TomPlan() {
 
               <div>
                 <H3 n="03">List the sub-topics inside each bucket.</H3>
-                <P className="mb-5">This doesn't mean you can't steer outside of them, but they become your guard rails.</P>
-                <p className="text-sm text-zinc-500 mb-3">For example</p>
-                <List items={['Lifestyle', 'Content', 'Business design']} />
+                <P>This doesn't mean you can't steer outside of them, but they become your guard rails.</P>
               </div>
 
               <div>
@@ -449,7 +482,8 @@ export default function TomPlan() {
           {/* VSL */}
           <Wrap>
             <Kicker>VSL</Kicker>
-            <H2 className="mb-10">3 to 4 minutes.</H2>
+            <H2 className="mb-3">3 to 4 minutes.</H2>
+            <P className="mb-10 text-zinc-500">This is ripped straight from Jeremy Haynes video</P>
             <div className="space-y-8">
               {[
                 ['Hook', "A claim that challenges what they assume. Tax example: CPAs and bookkeepers won't lower your tax burden, a tax strategist will."],
