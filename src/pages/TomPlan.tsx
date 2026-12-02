@@ -1,0 +1,440 @@
+import React from 'react';
+import { ArrowUpRight } from 'lucide-react';
+import Footer from '../components/Footer';
+import SEO from '../components/SEO';
+
+function Section({ children, className = '' }: { children: React.ReactNode; className?: string }) {
+  return <section className={className}>{children}</section>;
+}
+
+function Wrap({ children }: { children: React.ReactNode }) {
+  return (
+    <section className="py-16 md:py-20">
+      <div className="max-w-4xl mx-auto px-6 lg:px-8">
+        <Section>{children}</Section>
+      </div>
+    </section>
+  );
+}
+
+function Kicker({ children }: { children: React.ReactNode }) {
+  return <p className="text-sm font-medium text-zinc-500 uppercase tracking-widest mb-5">{children}</p>;
+}
+
+function H2({ children, className = 'mb-8' }: { children: React.ReactNode; className?: string }) {
+  return (
+    <h2 className={`font-display text-2xl md:text-3xl font-extrabold tracking-[-0.02em] text-white leading-[1.1] ${className}`}>
+      {children}
+    </h2>
+  );
+}
+
+function H3({ n, children }: { n?: string; children: React.ReactNode }) {
+  return (
+    <div className="flex items-baseline gap-3 mb-4">
+      {n && <span className="font-display text-xl font-extrabold text-blue-400">{n}</span>}
+      <h3 className="font-display text-xl md:text-2xl font-extrabold text-white leading-tight">{children}</h3>
+    </div>
+  );
+}
+
+function Card({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-6">
+      <p className="font-display text-lg font-extrabold text-white mb-4">{title}</p>
+      {children}
+    </div>
+  );
+}
+
+function List({ items, numbered = false }: { items: React.ReactNode[]; numbered?: boolean }) {
+  return (
+    <ul className="space-y-2.5">
+      {items.map((item, i) => (
+        <li key={i} className="flex items-start gap-3 text-zinc-400 text-[1rem] leading-relaxed">
+          <span className="text-blue-400 font-semibold min-w-[1.25rem] flex-shrink-0">{numbered ? `${i + 1}.` : '-'}</span>
+          <span>{item}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function P({ children, className = '' }: { children: React.ReactNode; className?: string }) {
+  return <p className={`text-zinc-400 text-[1rem] leading-relaxed ${className}`}>{children}</p>;
+}
+
+/* ---------------- Tom's data (Sandcastles, 481 Instagram posts, 2 Dec 2025 to 30 Nov 2026).
+   Each post is measured against the 30 posts around it (rolling baseline). ---------------- */
+
+type Post = { x: number; views: number; date: string; topic: string; line: string; url: string };
+
+const TIERS: { label: string; action: string; count: number; posts: Post[] }[] = [
+  {
+    label: '10 x above baseline',
+    action: 'Repurpose first',
+    count: 5,
+    posts: [
+      { x: 18.6, views: 296823, date: '27 Jul', topic: 'De-influencing the guru industry', line: "Don't feel bad if chasing your dreams actually requires work.", url: 'https://www.instagram.com/reel/DbSc8tGTSbo/' },
+      { x: 14.0, views: 238912, date: '15 Mar', topic: 'Goal setting and focus', line: 'Where could you be six months from today?', url: 'https://www.instagram.com/reel/DV52N1JE4sb/' },
+      { x: 12.0, views: 213844, date: '1 Jan', topic: 'Your journey and backstory', line: "If 2026 becomes the year you finally start chasing your own dream, trust me, it's worth it", url: 'https://www.instagram.com/reel/DS9kETbk1Pl/' },
+      { x: 11.7, views: 194746, date: '13 Jan', topic: 'Packaging, production and writing', line: 'Packaging > everything.', url: 'https://www.instagram.com/reel/DTbtDNsk4YF/' },
+      { x: 11.5, views: 166666, date: '30 Apr', topic: 'Audience targeting', line: 'Speak at the level of your audiences pain.', url: 'https://www.instagram.com/reel/DXwWNElzVaf/' },
+    ],
+  },
+  {
+    label: '5 x above baseline',
+    action: 'Repurpose second',
+    count: 10,
+    posts: [
+      { x: 9.7, views: 165834, date: '6 Apr', topic: 'Money mindset and ambition', line: 'I firmly believe there is a greater ROI in renting in a wealthy suburb vs buying a home in a shitty suburb.', url: 'https://www.instagram.com/reel/DWzkLpqkxoa/' },
+      { x: 8.9, views: 99001, date: '23 Sep', topic: 'Low prep formats and systems', line: "It's 2.5 hours after lunch", url: 'https://www.instagram.com/reel/DdolTojhkoB/' },
+      { x: 7.9, views: 130647, date: '29 Mar', topic: 'Revenue goal maths', line: "If you want to figure out your exact numbers, based on your exact offer, I've built a free tool...", url: 'https://www.instagram.com/reel/DWd2Arvk3rc/' },
+      { x: 7.5, views: 126565, date: '15 Jun', topic: 'Milestones and life moments', line: 'In case any of you are looking to get yourselves something special', url: 'https://www.instagram.com/reel/DZmr8NhTKk4/' },
+      { x: 7.1, views: 56658, date: '13 Oct', topic: 'Conversion psychology', line: 'I paid $20,000 for this photo', url: 'https://www.instagram.com/reel/Dec8HLShPod/' },
+      { x: 6.1, views: 114453, date: '2 Dec 25', topic: 'Money mindset and ambition', line: 'Never settle.', url: 'https://www.instagram.com/reel/DRxhIG3k-T7/' },
+      { x: 5.7, views: 109841, date: '10 Apr', topic: 'Packaging, production and writing', line: 'Prioritize the stuff that moved the needle', url: 'https://www.instagram.com/reel/DW7zkJoE1OS/' },
+      { x: 5.4, views: 104348, date: '7 Mar', topic: 'Tracking your numbers', line: 'If you want our help using the system we and our students use to track, understand & utilize your numbers...', url: 'https://www.instagram.com/reel/DVlHB0SE5rJ/' },
+      { x: 5.3, views: 41455, date: '11 Oct', topic: 'Money mindset and ambition', line: "Make sure you actually enjoy the journey whilst you're on the way there.", url: 'https://www.instagram.com/reel/DeWFnL8BX6S/' },
+      { x: 5.0, views: 52551, date: '9 Nov', topic: 'Content to sales system', line: 'How to use your ig profile', url: 'https://www.instagram.com/reel/Dff_pPZBabw/' },
+    ],
+  },
+  {
+    label: '3 x above baseline',
+    action: 'Repurpose third',
+    count: 6,
+    posts: [
+      { x: 4.0, views: 38424, date: '15 Nov', topic: 'Personality over topic', line: 'Your unique advantage is you', url: 'https://www.instagram.com/reel/DfxfyZFqrii/' },
+      { x: 3.9, views: 70152, date: '18 Apr', topic: 'Revenue goal maths', line: 'What is your idealistic hourly rate?', url: 'https://www.instagram.com/reel/DXRZEXGk7G2/' },
+      { x: 3.5, views: 32190, date: '20 Nov', topic: 'Money mindset and ambition', line: "Not the advice I'd give everyone, but to some of you, it's definitely worth it.", url: 'https://www.instagram.com/reel/Df-kbEBz-i8/' },
+      { x: 3.3, views: 57520, date: '19 Apr', topic: 'Coaching and workshop delivery', line: 'Comment "Build" if you want to join Time to Build', url: 'https://www.instagram.com/reel/DXUDAXZE9yS/' },
+      { x: 3.2, views: 51361, date: '5 Apr', topic: 'Time, energy and team', line: "A part of me still doesn't believe in myself", url: 'https://www.instagram.com/reel/DWv7xMVE7gz/' },
+      { x: 3.2, views: 44150, date: '1 Jul', topic: 'Long game patience', line: "You're on the right path, you just haven't been on it long enough yet", url: 'https://www.instagram.com/reel/DaPsy2yz3Hi/' },
+    ],
+  },
+];
+
+const TOPICS: [string, number, string][] = [
+  ['Revenue goal maths', 9, '78%'],
+  ['Packaging, production and writing', 10, '30%'],
+  ['Money mindset and ambition', 31, '29%'],
+  ['Milestones and life moments', 15, '27%'],
+  ['Audience targeting', 9, '22%'],
+  ['Your journey and backstory', 14, '21%'],
+  ['Views vs revenue', 10, '20%'],
+];
+
+export default function TomPlan() {
+  return (
+    <div className="min-h-screen bg-base">
+      <SEO title="Tom - YouTube, VSL and short form" description="YouTube, VSL and short form plan." path="/tom" noIndex />
+      <div className="fixed top-0 left-0 right-0 z-[60] gradient-border-top" />
+
+      {/* HERO */}
+      <section className="pt-32 pb-12 md:pt-40 md:pb-16">
+        <div className="max-w-4xl mx-auto px-6 lg:px-8">
+          <Section>
+            <div className="accent-line mb-8" />
+            <p className="text-sm font-medium text-zinc-500 uppercase tracking-widest mb-5">For Tom</p>
+            <h1 className="font-display text-3xl md:text-4xl lg:text-5xl font-extrabold tracking-[-0.03em] text-white leading-[1.08] mb-8">
+              YouTube, VSL
+              <br />
+              <span className="text-zinc-500">and short form.</span>
+            </h1>
+            <div className="flex flex-wrap gap-x-8 gap-y-2 text-sm">
+              {[['#youtube', 'YouTube'], ['#vsl', 'VSL'], ['#shortform', 'Short form'], ['#data', 'Your data'], ['#frameworks', 'Frameworks']].map(([href, label]) => (
+                <a key={href} href={href} className="text-blue-400 hover:text-blue-300 font-medium">{label}</a>
+              ))}
+            </div>
+          </Section>
+        </div>
+      </section>
+
+      <div className="gradient-line" />
+
+      {/* YOUTUBE */}
+      <div id="youtube" />
+      <Wrap>
+        <Kicker>YouTube</Kicker>
+        <H2 className="mb-6">Rip two in same time, then have 2 weeks to work short form.</H2>
+        <div className="mb-10">
+          <List items={['2 x Podcasts on one day', '2 x Client breakdowns / Masterclasses on one day']} />
+        </div>
+
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-12">
+          {[['Week 1', 'Masterclass'], ['Week 2', 'Podcast'], ['Week 3', 'Client breakdown'], ['Week 4', 'Podcast']].map(([w, t]) => (
+            <div key={w} className="rounded-2xl border border-white/10 bg-white/[0.02] p-5">
+              <p className="text-xs font-medium text-zinc-500 uppercase tracking-widest mb-2">{w}</p>
+              <p className="font-display text-lg font-extrabold text-white">{t}</p>
+            </div>
+          ))}
+        </div>
+
+        <div className="space-y-4">
+          <Card title="For each podcast">
+            <List items={['1 x core purpose', '1 x specific topic', "1 x named person you're speaking to", '1 x specific belief that you want to shift']} />
+          </Card>
+          <Card title="For each Masterclass">
+            <List numbered items={['Current circumstance / frustration', "What they've been told", "Why it's wrong", 'What they need to do instead']} />
+          </Card>
+          <Card title="For each Client breakdown">
+            <List items={['Specific frustration', 'Specific aspiration']} />
+          </Card>
+        </div>
+      </Wrap>
+
+      <div className="gradient-line" />
+
+      {/* VSL */}
+      <div id="vsl" />
+      <Wrap>
+        <Kicker>VSL</Kicker>
+        <H2 className="mb-10">3 to 4 minutes.</H2>
+        <div className="space-y-8">
+          {[
+            ['Hook', "A claim that challenges what they assume. Tax example: CPAs and bookkeepers won't lower your tax burden, a tax strategist will."],
+            ['Credibility', 'Name, years, number of clients, who those clients are. Then move on.'],
+            ['Big picture', 'Presented as fact, not opinion. Tax example: the government taxes you less when your money goes where it wants money to go, such as charity, energy and real estate.'],
+            ['How you help', 'What you do for them inside that picture. Tax example: review past and current years and every asset, then find the legal opportunities.'],
+            ['Reasons', 'Short arguments strong enough that the other person in the conversation would agree. Built on step 3, and not the common ones everyone has heard.'],
+            ['Urgency', 'Drawn from real conditions. Golf cart example: stock on hand ships in days, a custom order takes 6 to 12 weeks.'],
+            ['Fit', "Describe the ideal client, then name who you don't want."],
+            ['CTA', 'Fill out the application below, answer accurately.'],
+          ].map(([t, d], i) => (
+            <div key={t}>
+              <H3 n={String(i + 1).padStart(2, '0')}>{t}</H3>
+              <P>{d}</P>
+            </div>
+          ))}
+        </div>
+      </Wrap>
+
+      <div className="gradient-line" />
+
+      {/* SHORT FORM */}
+      <div id="shortform" />
+      <Wrap>
+        <Kicker>Short form</Kicker>
+        <H2 className="mb-6">One week scripted. One week structured.</H2>
+        <div className="space-y-4 mb-12">
+          <Card title="One week scripted">
+            <P>Time in curating and crafting.</P>
+          </Card>
+          <Card title="One week structured">
+            <P>Time capturing.</P>
+          </Card>
+        </div>
+
+        <H3>Use data</H3>
+        <P className="mb-6">Pull best performing topics specifically from content which has performed above baseline.</P>
+        <div className="rounded-2xl border border-white/10 overflow-hidden mb-8">
+          <table className="w-full text-left text-[0.95rem]">
+            <thead className="bg-white/[0.03] text-zinc-500 text-xs uppercase tracking-widest">
+              <tr>
+                <th className="px-5 py-3 font-medium">Tier</th>
+                <th className="px-5 py-3 font-medium">What to do</th>
+                <th className="px-5 py-3 font-medium text-right">Your posts</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-white/5 text-zinc-300">
+              {[['10 x above baseline', 'Repurpose first', 5], ['5 x above baseline', 'Repurpose second', 10], ['3 x above baseline', 'Repurpose third', 6], ['1.5 x above baseline', '', 90]].map(([a, b, n]) => (
+                <tr key={String(a)}>
+                  <td className="px-5 py-3 text-white font-medium">{a}</td>
+                  <td className="px-5 py-3">{b}</td>
+                  <td className="px-5 py-3 text-right font-semibold text-blue-400">{n}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <P className="mb-4 text-white font-medium">Anything above a 3 x - Repurpose as a testing ground</P>
+        <List
+          items={[
+            'Take the hook structure and try it again with a different topic.',
+            'Take the topic and try it again with a different hook.',
+            'Take the angle and try it with a different format (Story, belief, teach, demonstrate).',
+          ]}
+        />
+      </Wrap>
+
+      <div className="gradient-line" />
+
+      {/* DATA */}
+      <div id="data" />
+      <Wrap>
+        <Kicker>Your data</Kicker>
+        <H2 className="mb-4">Your posts above 3 x.</H2>
+        <P className="mb-10 text-zinc-500 text-sm">
+          481 Instagram posts, 2 Dec 2025 to 30 Nov 2026. Each post is measured against the 30 posts around it, so a quiet month or a big month doesn't skew it.
+        </P>
+
+        <div className="space-y-12">
+          {TIERS.map((tier) => (
+            <div key={tier.label}>
+              <div className="flex flex-wrap items-baseline justify-between gap-2 mb-4">
+                <h3 className="font-display text-xl md:text-2xl font-extrabold text-white">{tier.label}</h3>
+                <span className="text-sm font-medium text-blue-400">{tier.action} - {tier.count} posts</span>
+              </div>
+              <div className="divide-y divide-white/5 rounded-2xl border border-white/10">
+                {tier.posts.map((p) => (
+                  <a
+                    key={p.url}
+                    href={p.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-start gap-4 px-5 py-4 hover:bg-white/[0.03] transition-colors"
+                  >
+                    <span className="font-display text-lg font-extrabold text-white w-14 flex-shrink-0">{p.x.toFixed(1)}x</span>
+                    <span className="flex-1 min-w-0">
+                      <span className="block text-zinc-200 leading-snug">"{p.line}"</span>
+                      <span className="block text-xs text-zinc-500 mt-1">
+                        {p.topic} - {p.views.toLocaleString('en-AU')} views - {p.date}
+                      </span>
+                    </span>
+                    <ArrowUpRight className="w-4 h-4 text-zinc-500 mt-1 flex-shrink-0" />
+                  </a>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </Wrap>
+
+      <div className="gradient-line" />
+
+      {/* STEPS */}
+      <Wrap>
+        <Kicker>Steps</Kicker>
+        <H2 className="mb-10">Step 1 to 5.</H2>
+
+        <div className="space-y-12">
+          <div>
+            <H3 n="01">Pull core topics that have proven to perform.</H3>
+            <P className="mb-5">Your topics with the most posts above 2 x.</P>
+            <div className="rounded-2xl border border-white/10 overflow-hidden">
+              <table className="w-full text-left text-[0.95rem]">
+                <thead className="bg-white/[0.03] text-zinc-500 text-xs uppercase tracking-widest">
+                  <tr>
+                    <th className="px-5 py-3 font-medium">Topic</th>
+                    <th className="px-5 py-3 font-medium text-right">Posts</th>
+                    <th className="px-5 py-3 font-medium text-right">Above 2 x</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/5 text-zinc-300">
+                  {TOPICS.map(([t, n, h]) => (
+                    <tr key={t}>
+                      <td className="px-5 py-3 text-white font-medium">{t}</td>
+                      <td className="px-5 py-3 text-right">{n}</td>
+                      <td className="px-5 py-3 text-right font-semibold text-blue-400">{h}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <H3 n="02">Select 3-4 core buckets which are of interest.</H3>
+          </div>
+
+          <div>
+            <H3 n="03">List the sub-topics inside each bucket.</H3>
+            <P className="mb-5">This doesn't mean you can't steer outside of them, but they become your guard rails.</P>
+            <p className="text-sm text-zinc-500 mb-3">For example</p>
+            <List items={['Lifestyle', 'Content', 'Business design']} />
+          </div>
+
+          <div>
+            <H3 n="04">Allocate weeks to types of content.</H3>
+            <div className="space-y-4">
+              <Card title="Two script (High effort + high leverage)">
+                <P>This will likely be signature series / Teach</P>
+              </Card>
+              <Card title="Two structure (Hook + dot points)">
+                <P>This will likely be story / belief</P>
+              </Card>
+            </div>
+          </div>
+
+          <div>
+            <H3 n="05">Select core environments.</H3>
+            <P className="mb-6">
+              These can change, and they don't need to be set, they simply give you a foundation to come back to. The point is we just want to ensure differentiation between environments to reduce creative fatigue.
+            </P>
+            <p className="text-sm text-zinc-500 mb-3">This could be:</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {[['Belief', 'Outdoors (These can be phone)'], ['Story', 'Loungeroom (These can be phone)'], ['Teach', 'Office'], ['Signature series', 'Separate area in house']].map(([a, b]) => (
+                <div key={a} className="rounded-2xl border border-white/10 bg-white/[0.02] p-5">
+                  <p className="font-display text-lg font-extrabold text-white mb-1">{a}</p>
+                  <p className="text-zinc-400 text-sm">{b}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </Wrap>
+
+      <div className="gradient-line" />
+
+      {/* FRAMEWORKS */}
+      <div id="frameworks" />
+      <Wrap>
+        <Kicker>Step 06</Kicker>
+        <H2 className="mb-10">Frameworks.</H2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <Card title="Signature series (Repeatable)">
+            <List
+              numbered
+              items={['Hit a core frustration / common enemy', "Take common belief > why it's wrong", 'What to do instead (Validate)', 'Unique mechanism', 'Steps']}
+            />
+          </Card>
+          <Card title="Belief">
+            <List
+              numbered
+              items={[
+                'Frustration / Aspiration',
+                <>Current belief<span className="block text-zinc-500 text-sm mt-1">Cost</span></>,
+                <>New belief<span className="block text-zinc-500 text-sm mt-1">Benefit</span></>,
+                'Reinforcer (Analogy, story, real world example, metaphor, case study, data)',
+              ]}
+            />
+          </Card>
+          <Card title="Story">
+            <List numbered items={['Hook', 'Circumstance', 'Tension / conflict', 'Stakes / cost', 'Moment / realisation', 'Lesson', 'Payoff']} />
+          </Card>
+          <Card title="Teach">
+            <List
+              numbered
+              items={[
+                'Hook (Open loop)',
+                "Explain (Expand with context - why you're qualified)",
+                'Illustrate (Metaphor, story, analogy, historic example, a vs b, draw, show, visual, data, this vs that)',
+                <>
+                  Teach (What to do with the information)
+                  <span className="block text-zinc-500 text-sm mt-2">Option 1: Include a mechanism and named steps</span>
+                  <span className="block text-zinc-500 text-sm">Option 2: Listicle</span>
+                  <span className="block text-zinc-500 text-sm">Option 3: Principle</span>
+                </>,
+              ]}
+            />
+          </Card>
+        </div>
+      </Wrap>
+
+      <div className="gradient-line" />
+
+      {/* EXERCISES */}
+      <Wrap>
+        <Kicker>Helpful exercises</Kicker>
+        <H2 className="mb-8">Buying beliefs.</H2>
+        <List
+          numbered
+          items={['Current beliefs the audience holds', 'Required beliefs to make a purchase', 'Reinforcer (Case study, story, data, example)']}
+        />
+      </Wrap>
+
+      <Footer />
+    </div>
+  );
+}
