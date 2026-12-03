@@ -486,11 +486,11 @@ export default function TomPlan() {
             <div className="space-y-8">
               {[
                 ['Hook', "Say something that breaks what they think is true. Tax example: your accountant or bookkeeper isn't going to lower your tax, a tax strategist will."],
-                ['Credibility', 'Who you are, how long you've been doing it, how many clients, and who they are. Keep it quick, then get on with it.'],
-                ['Big picture', 'How it actually works. Say it like it's just a fact. Tax example: the government taxes you less when your money goes where they want it to go, like charity, energy, property.'],
-                ['How you help', 'What you actually do for them inside that. Tax example: we go through this year and the last few, every asset, and find the legal stuff you're missing.'],
-                ['Reasons', 'Short reasons, the kind they'd nod along to if you said it to them over a coffee. Build them off the big picture, and skip the ones everyone's already heard a hundred times.'],
-                ['Urgency', 'Has to be real. Golf cart example: if it's in stock it ships in a few days, if it's custom you're waiting 6 to 12 weeks.'],
+                ['Credibility', "Who you are, how long you've been doing it, how many clients, and who they are. Keep it quick, then get on with it."],
+                ['Big picture', "How it actually works. Say it like it's just a fact. Tax example: the government taxes you less when your money goes where they want it to go, like charity, energy, property."],
+                ['How you help', "What you actually do for them inside that. Tax example: we go through this year and the last few, every asset, and find the legal stuff you're missing."],
+                ['Reasons', "Short reasons, the kind they'd nod along to if you said it to them over a coffee. Build them off the big picture, and skip the ones everyone's already heard a hundred times."],
+                ['Urgency', "Has to be real. Golf cart example: if it's in stock it ships in a few days, if it's custom you're waiting 6 to 12 weeks."],
                 ['Fit', "Describe who it's for, then call out who you don't want."],
                 ['CTA', 'Fill out the application below, and answer it properly.'],
               ].map(([t, d], i) => (
