@@ -338,6 +338,7 @@ export default function TomPlan() {
           {/* YOUTUBE */}
           <Wrap>
             <Kicker>YouTube</Kicker>
+            <H2 className="mb-8">Simplicity is key.</H2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-14">
               {['2 x Podcasts per month', '2 x Client breakdowns / Masterclasses per month'].map((t) => (
                 <div key={t} className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6 md:p-7">
