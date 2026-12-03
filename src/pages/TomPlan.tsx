@@ -501,6 +501,24 @@ export default function TomPlan() {
                 </div>
               ))}
             </div>
+            <div className="mt-16"><H3>After it's live</H3></div>
+            <div className="grid gap-4 md:grid-cols-2">
+              <Card title="Shooting it">
+                <P>Your iPhone is fine. No need for multiple angles. If you struggle to flow through the 8 steps, use a deck or a teleprompter. Jump cuts and captions on it.</P>
+              </Card>
+              <Card title="The two numbers">
+                <P>Play rate and engagement rate. Aim for about 50% each. Wait until you've got a couple hundred plays before you change anything.</P>
+              </Card>
+              <Card title="If they drop at the start">
+                <P>If the graph drops hard at the start and the rest looks good, fix the opening only. Don't change everything after it.</P>
+              </Card>
+              <Card title="Low play rate">
+                <P>The more info you put on the page around it, the lower the play rate. If you've tried everything, break the 8 steps out as sections on the page instead.</P>
+              </Card>
+              <Card title="Chapters">
+                <P>Chapter the video. People scrub through anyway, so let them jump to the part they care about.</P>
+              </Card>
+            </div>
           </Wrap>
 
         </>
