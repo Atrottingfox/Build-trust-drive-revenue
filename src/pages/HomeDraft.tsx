@@ -145,19 +145,19 @@ export default function HomeDraft({ live = false }: { live?: boolean } = {}) {
             <p className="text-zinc-400 text-lg leading-relaxed mt-6 max-w-2xl mx-auto">We give you the plan, the playbooks and the standards so your team makes short and long videos that build trust before anyone gets on a sales call. You don't have to make every decision.</p>
           </Fade>
           {/* Sean, 30 Nov: no colours, no videos here. Videos live in How it works only. */}
-          <div className="mt-14 grid md:grid-cols-3 rounded-2xl border border-zinc-800/70 bg-[#0e0e10] md:divide-x divide-zinc-800/70 overflow-hidden">
+          <div className="mt-14 grid md:grid-cols-3 md:grid-rows-[repeat(5,auto)] rounded-2xl border border-zinc-800/70 bg-[#0e0e10] md:divide-x divide-zinc-800/70 overflow-hidden">
             {GROUPS.map((g, k) => {
               const Icon = [Users, GraduationCap, Compass][k];
               return (
                 /* Sean, 3 Dec: each one comes up in turn as you scroll. */
-                <Fade key={g.name} delay={k * 0.25} y={40} className={`group p-8 md:p-10 transition-colors duration-500 hover:bg-white/[0.02] ${k ? 'border-t md:border-t-0 border-zinc-800/70' : ''}`}>
+                <Fade key={g.name} delay={k * 0.25} y={40} className={`group p-8 md:p-10 md:grid md:grid-rows-subgrid md:row-span-5 md:gap-0 transition-colors duration-500 hover:bg-white/[0.02] ${k ? 'border-t md:border-t-0 border-zinc-800/70' : ''}`}>
                   <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-900/60 text-zinc-300 transition-colors duration-500 group-hover:text-white group-hover:border-zinc-700">
                     <Icon className="w-5 h-5" strokeWidth={1.75} />
                   </div>
                   <p className="mt-8 font-display text-4xl md:text-[44px] font-extrabold text-white tracking-[-0.03em] leading-none">{g.name}</p>
                   <p className="mt-3 text-[12px] font-semibold uppercase tracking-[0.2em] text-zinc-500">{g.sub}</p>
-                  <p className="mt-5 text-zinc-300 text-[15px] leading-relaxed md:min-h-[72px]">{g.line}</p>
-                  <ul className="mt-6 border-t border-zinc-800/70">
+                  <p className="mt-5 text-zinc-300 text-[15px] leading-relaxed">{g.line}</p>
+                  <ul className="mt-6 self-start border-t border-zinc-800/70">
                     {g.items.map((t) => <li key={t} className="border-b border-zinc-800/50 py-3.5 text-zinc-400 text-[14px] leading-snug">{t}</li>)}
                   </ul>
                 </Fade>
