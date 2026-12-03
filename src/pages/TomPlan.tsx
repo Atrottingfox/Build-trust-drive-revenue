@@ -666,31 +666,13 @@ export default function TomPlan() {
                   ["Reasons and justifications", "Turn them into a salesperson. Give them one liners they can take home to their wife or their business partner and win the argument with. Build them off the big picture, and skip the common ones everyone's heard. Tax example: you owe the IRS a million, put that million into tax strategies instead, and it goes into your net worth with some cash flow."],
                   ["Urgency", "Real urgency reasons, pulled from the real world the same way as the big picture. Tax example: the tax code changes with elections, the loopholes there now might be gone next year. Golf cart example: if it's in stock it ships in days, custom takes 6 to 12 weeks, plus customs delays."],
                   ["Who it's for", "Describe the ideal client, then who you don't want. A bit of qualifying for the people who stay to the end."],
-                  ["CTA", "One final action. Fill out the application below. Give them a reason not to lie, it decides whether you'll work with them, so answer it accurately."],
+                  ["CTA", "One final action. Tell them to take it."],
                 ].map(([t, d], i) => (
                 <div key={t}>
                   <H3 n={String(i + 1).padStart(2, '0')}>{t}</H3>
                   <P>{d}</P>
                 </div>
               ))}
-            </div>
-            <div className="mt-16"><H3>After it's live</H3></div>
-            <div className="grid gap-4 md:grid-cols-2">
-              <Card title="Shooting it">
-                <P>Your iPhone is fine. No need for multiple angles. If you struggle to flow through the 8 steps, use a deck or a teleprompter. Jump cuts and captions on it.</P>
-              </Card>
-              <Card title="The two numbers">
-                <P>Play rate and engagement rate. Aim for about 50% each. Wait until you've got a couple hundred plays before you change anything.</P>
-              </Card>
-              <Card title="If they drop at the start">
-                <P>If the graph drops hard at the start and the rest looks good, fix the opening only. Don't change everything after it.</P>
-              </Card>
-              <Card title="Low play rate">
-                <P>The more info you put on the page around it, the lower the play rate. If you've tried everything, break the 8 steps out as sections on the page instead.</P>
-              </Card>
-              <Card title="Chapters">
-                <P>Chapter the video. People scrub through anyway, so let them jump to the part they care about.</P>
-              </Card>
             </div>
           </Wrap>
 
