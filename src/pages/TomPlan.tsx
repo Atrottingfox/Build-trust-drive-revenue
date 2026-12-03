@@ -126,6 +126,123 @@ const TOPICS: [string, number, string][] = [
   ['Views vs revenue', 10, '20%'],
 ];
 
+const TOPIC_POSTS: Record<string, Post[]> = {
+  "Revenue goal maths": [
+    { x: 7.9, views: 130647, date: "29 Mar", topic: "Revenue goal maths", line: "If you want to figure out your exact numbers, based on your exact offer, I\u2019ve built a free tool that helps you build...", url: "https://www.instagram.com/reel/DWd2Arvk3rc/" },
+    { x: 3.9, views: 70152, date: "18 Apr", topic: "Revenue goal maths", line: "What is your idealistic hourly rate?", url: "https://www.instagram.com/reel/DXRZEXGk7G2/" },
+    { x: 2.9, views: 53847, date: "11 Apr", topic: "Revenue goal maths", line: "Make sure you know what you\u2019re working for \ud83e\udee1", url: "https://www.instagram.com/reel/DW-pV3WE8ya/" },
+    { x: 2.7, views: 49695, date: "26 Feb", topic: "Revenue goal maths", line: "If you want my help building your knowledge business, comment \u201cBuild\u201d down below \ud83d\udc47", url: "https://www.instagram.com/reel/DVM4SYbE7FX/" },
+    { x: 2.6, views: 37252, date: "12 May", topic: "Revenue goal maths", line: "The math on my $10M/yr revenue goal Comment \u201cBuild\u201d to join us \u2705", url: "https://www.instagram.com/reel/DYO2pDEThJV/" },
+    { x: 2.2, views: 34672, date: "20 Jan", topic: "Revenue goal maths", line: "Based on my 2025 numbers, my hourly rate was $722.10 for every hour I worked. In order to reach my goals for 2026, my...", url: "https://www.instagram.com/reel/DTueQNKkxwR/" },
+    { x: 2.2, views: 38931, date: "8 Jun", topic: "Revenue goal maths", line: "Make sure you know what you\u2019re actually working for \ud83e\udee1", url: "https://www.instagram.com/reel/DZUqsPbztnQ/" },
+    { x: 1.9, views: 31746, date: "17 Mar", topic: "Revenue goal maths", line: "I just wanna do my long runs at 8am, eat out every night and drive a 911.", url: "https://www.instagram.com/reel/DV-5SYek595/" },
+    { x: 0.9, views: 8491, date: "7 Oct", topic: "Revenue goal maths", line: "More content, an easy first yes & a product that makes more than $1,000 per customer. Rinse and repeat till you hit $...", url: "https://www.instagram.com/reel/DeLecroug8E/" },
+  ],
+  "Packaging, production and writing": [
+    { x: 11.7, views: 194746, date: "13 Jan", topic: "Packaging, production and writing", line: "Packaging > everything. An incredible video with average packaging won\u2019t be seen. Incredible packaging, with an avera...", url: "https://www.instagram.com/reel/DTbtDNsk4YF/" },
+    { x: 5.7, views: 109841, date: "10 Apr", topic: "Packaging, production and writing", line: "Prioritize the stuff that moved the needle", url: "https://www.instagram.com/reel/DW7zkJoE1OS/" },
+    { x: 2.2, views: 20507, date: "18 Nov", topic: "Packaging, production and writing", line: "\u201cBeing a content creator is easy\u201d", url: "https://www.instagram.com/reel/Df5FkjQq12u/" },
+    { x: 1.6, views: 22561, date: "17 Jul", topic: "Packaging, production and writing", line: "Learn the skill, master the game", url: "https://www.instagram.com/reel/Da5Hu42zEpM/" },
+    { x: 1.2, views: 18061, date: "26 May", topic: "Packaging, production and writing", line: "A great question to ask yourself is: \u201cWhat would my dream YouTube channel look like\u201d If success were guaranteed and a...", url: "https://www.instagram.com/reel/DYzKsWHTGVo/" },
+    { x: 1.0, views: 10624, date: "19 Sep", topic: "Packaging, production and writing", line: "Most people read at a fifth grade level", url: "https://www.instagram.com/reel/DdfJD50BNcI/" },
+    { x: 0.8, views: 15675, date: "17 Dec 25", topic: "Packaging, production and writing", line: "Learn to play the game.", url: "https://www.instagram.com/reel/DSXT85sE9a7/" },
+    { x: 0.7, views: 12690, date: "8 Apr", topic: "Packaging, production and writing", line: "Are you baking a cake? Or putting icing on a piece of dog sh*t? Btw, I just gave my students an entire masterclass on...", url: "https://www.instagram.com/reel/DW2j9yaE6oF/" },
+    { x: 0.7, views: 12937, date: "22 Feb", topic: "Packaging, production and writing", line: "Stop being a dork, write how you speak. Warmest regards, Tom \ud83e\udd0d Comment \u201cBuild\u201d to work with me to grow your knowledge...", url: "https://www.instagram.com/reel/DVDVoLmE7ri/" },
+    { x: 0.7, views: 10456, date: "3 Aug", topic: "Packaging, production and writing", line: "Are you writing copy that describes the fresh pair of undies you finally change into after a long haul flight in econ...", url: "https://www.instagram.com/reel/DbkxU-gzRCX/" },
+  ],
+  "Money mindset and ambition": [
+    { x: 9.7, views: 165834, date: "6 Apr", topic: "Money mindset and ambition", line: "I firmly believe there is a greater ROI in renting in a wealthy suburb vs buying a home in a shitty suburb.", url: "https://www.instagram.com/reel/DWzkLpqkxoa/" },
+    { x: 6.1, views: 114453, date: "2 Dec 25", topic: "Money mindset and ambition", line: "Never settle.", url: "https://www.instagram.com/reel/DRxhIG3k-T7/" },
+    { x: 5.3, views: 41455, date: "11 Oct", topic: "Money mindset and ambition", line: "Make sure you actually enjoy the journey whilst you\u2019re on the the way there.", url: "https://www.instagram.com/reel/DeWFnL8BX6S/" },
+    { x: 3.5, views: 32190, date: "20 Nov", topic: "Money mindset and ambition", line: "Not the advice I\u2019d give everyone, but to some of you, it\u2019s definitely worth it.", url: "https://www.instagram.com/reel/Df-kbEBz-i8/" },
+    { x: 2.8, views: 22712, date: "9 Oct", topic: "Money mindset and ambition", line: "If I were to boil this video down to one sentence for my guys and gals here stuck at the starting line: Find someone...", url: "https://www.instagram.com/reel/DeSk6LszqZt/" },
+    { x: 2.7, views: 38528, date: "2 Jul", topic: "Money mindset and ambition", line: "This advice isn\u2019t for everyone, but for those of you who grew up like I did, and have made a bit of money; maybe go s...", url: "https://www.instagram.com/reel/DaTtp9KztpN/" },
+    { x: 2.4, views: 26742, date: "14 Sep", topic: "Money mindset and ambition", line: "The power of having no backstop", url: "https://www.instagram.com/reel/DdSRDw5h0su/" },
+    { x: 2.4, views: 24633, date: "1 Oct", topic: "Money mindset and ambition", line: "Are you someone you would admire?", url: "https://www.instagram.com/reel/Dd9LlYOBTsd/" },
+    { x: 2.3, views: 42473, date: "5 Dec 25", topic: "Money mindset and ambition", line: "If you\u2019ve been following me long enough, you\u2019ve witnessed my own scarcity mindset melt away in real time.", url: "https://www.instagram.com/reel/DR5S86QE1i_/" },
+    { x: 1.8, views: 21402, date: "30 Sep", topic: "Money mindset and ambition", line: "You\u2019re terrified of making money", url: "https://www.instagram.com/reel/Dd5jMf_xdfV/" },
+    { x: 1.5, views: 24051, date: "2 Jun", topic: "Money mindset and ambition", line: "All the traits you admire in others, you too have in yourself.", url: "https://www.instagram.com/reel/DZFP7mrTxEK/" },
+    { x: 1.4, views: 18446, date: "6 May", topic: "Money mindset and ambition", line: "The thing that really surprised me when I first started meeting super successful people, is that they\u2019re all normal....", url: "https://www.instagram.com/reel/DX_s_CEzY-m/" },
+    { x: 1.4, views: 24950, date: "11 Apr", topic: "Money mindset and ambition", line: "Profit is freedom", url: "https://www.instagram.com/reel/DXAcX1KE5m6/" },
+    { x: 1.3, views: 21566, date: "17 Jan", topic: "Money mindset and ambition", line: "Definitely not the advice I\u2019d give everyone; but if you\u2019re someone who\u2019s givin\u2019 this life a bit of a nudge, then mayb...", url: "https://www.instagram.com/reel/DTmab4aE_AT/" },
+    { x: 1.3, views: 11121, date: "9 Oct", topic: "Money mindset and ambition", line: "Does seeing other people succeed make you feel inspired? Or resentful?", url: "https://www.instagram.com/reel/DeQ2FvutPZr/" },
+    { x: 1.1, views: 19801, date: "20 Feb", topic: "Money mindset and ambition", line: "Run your own business, it\u2019s way better.", url: "https://www.instagram.com/reel/DU-n7Bvk9Vn/" },
+    { x: 1.1, views: 9365, date: "9 Oct", topic: "Money mindset and ambition", line: "4 money beliefs you need\u2026", url: "https://www.instagram.com/reel/DeRx-EzBD06/" },
+    { x: 1.1, views: 9502, date: "7 Oct", topic: "Money mindset and ambition", line: "Life after hitting $100k a month", url: "https://www.instagram.com/reel/DeNfUIRhTe3/" },
+    { x: 1.0, views: 15764, date: "7 Feb", topic: "Money mindset and ambition", line: "Your income is extremely fair. If you want to make more; be the cause of more change.", url: "https://www.instagram.com/reel/DUdDUIQE8B-/" },
+    { x: 1.0, views: 14290, date: "23 Jan", topic: "Money mindset and ambition", line: "Your goals are gonna require nothing short of obsession.", url: "https://www.instagram.com/reel/DT2f9MGExU5/" },
+    { x: 1.0, views: 14379, date: "3 Feb", topic: "Money mindset and ambition", line: "Repeat after me; you can be a good person AND want to get disgustingly rich.", url: "https://www.instagram.com/reel/DUSrhc0E6F2/" },
+    { x: 1.0, views: 14975, date: "9 Feb", topic: "Money mindset and ambition", line: "The greatest wealth building opportunity of our lifetimes.", url: "https://www.instagram.com/reel/DUh6Jf_kxVL/" },
+    { x: 0.9, views: 17791, date: "4 Dec 25", topic: "Money mindset and ambition", line: "No one buys a ticket to some place better.", url: "https://www.instagram.com/reel/DR2qqMPE_HQ/" },
+    { x: 0.9, views: 9265, date: "26 Oct", topic: "Money mindset and ambition", line: "The thing I wish I knew sooner\u2026", url: "https://www.instagram.com/reel/De9qYucB_tf/" },
+    { x: 0.9, views: 13642, date: "9 Feb", topic: "Money mindset and ambition", line: "You might be addicted to an identity that is no longer serving you.", url: "https://www.instagram.com/reel/DUh7YDck6St/" },
+    { x: 0.8, views: 15790, date: "16 Dec 25", topic: "Money mindset and ambition", line: "Nothing is ever wasted, put your resources to good use.", url: "https://www.instagram.com/reel/DSUXBqNE6z-/" },
+    { x: 0.8, views: 12599, date: "5 Apr", topic: "Money mindset and ambition", line: "The moment you label someone as having something you don\u2019t, you\u2019ve put yourself down by comparison. If you want to wi...", url: "https://www.instagram.com/reel/DWu8bkCE3Kw/" },
+    { x: 0.7, views: 11617, date: "20 Jan", topic: "Money mindset and ambition", line: "The law of affection; if you want to make millions, help millions. So it\u2019s okay to be selfish, and want to get rich,...", url: "https://www.instagram.com/reel/DTt3CrRkxfv/" },
+    { x: 0.7, views: 7160, date: "5 Oct", topic: "Money mindset and ambition", line: "More confidence = more money", url: "https://www.instagram.com/reel/DeHeyT_hSk0/" },
+    { x: 0.7, views: 9784, date: "3 Feb", topic: "Money mindset and ambition", line: "Your results are directly proportional to the results you create for others. Therefor, to get what you want out of li...", url: "https://www.instagram.com/reel/DUSoszfk0xn/" },
+    { x: 0.7, views: 9690, date: "4 Feb", topic: "Money mindset and ambition", line: "If you can be the source of more change in the world, you will make more money.", url: "https://www.instagram.com/reel/DUVROrIExNv/" },
+  ],
+  "Milestones and life moments": [
+    { x: 7.5, views: 126565, date: "15 Jun", topic: "Milestones and life moments", line: "In case any of you are looking to get yourselves something special \ud83e\udee1", url: "https://www.instagram.com/reel/DZmr8NhTKk4/" },
+    { x: 2.5, views: 39247, date: "20 Jan", topic: "Milestones and life moments", line: "Do I grip it and rip it? Or be a responsible, boring adult \ud83d\udc68", url: "https://www.instagram.com/reel/DTuk0Sik9WJ/" },
+    { x: 2.5, views: 27602, date: "22 Sep", topic: "Milestones and life moments", line: "I cannot be the only one who feels this way \ud83e\udd14", url: "https://www.instagram.com/reel/DdlR3ZMzt31/" },
+    { x: 2.5, views: 32483, date: "4 Sep", topic: "Milestones and life moments", line: "Married my best friend \ud83e\udd0d", url: "https://www.instagram.com/reel/Dc2FU8uTChd/" },
+    { x: 1.7, views: 28010, date: "31 Jul", topic: "Milestones and life moments", line: "Flex the delta", url: "https://www.instagram.com/reel/DbdKxjuT5N-/" },
+    { x: 1.6, views: 14270, date: "7 Oct", topic: "Milestones and life moments", line: "Send help", url: "https://www.instagram.com/reel/DeLbJWrTBlV/" },
+    { x: 1.5, views: 12011, date: "13 Oct", topic: "Milestones and life moments", line: "5 must read books.", url: "https://www.instagram.com/reel/DecFKw2BMfB/" },
+    { x: 1.2, views: 22071, date: "21 Feb", topic: "Milestones and life moments", line: "Shoutout to @higherupwellness & @leoskepi - love your work boys", url: "https://www.instagram.com/reel/DVAhtCtk4oH/" },
+    { x: 1.2, views: 22680, date: "27 Feb", topic: "Milestones and life moments", line: "29 today \ud83e\udee1", url: "https://www.instagram.com/reel/DVRfteBEwEW/" },
+    { x: 1.2, views: 18392, date: "20 Jan", topic: "Milestones and life moments", line: "Btw, the books I\u2019ve read this year so far are: 1\ufe0f\u20e3 The Millionaire Fastlane, by MJ DeMarco (10/10 brilliant) 2\ufe0f\u20e3 Psyc...", url: "https://www.instagram.com/reel/DTuAo3TE4tM/" },
+    { x: 1.1, views: 18175, date: "5 Apr", topic: "Milestones and life moments", line: "Be honest, what was your answer?", url: "https://www.instagram.com/reel/DWvGjM8k8qX/" },
+    { x: 1.0, views: 18993, date: "18 Dec 25", topic: "Milestones and life moments", line: "Feeling healthier, happier, and more fulfilled leaving 2025 than I started it. And all things considered, I\u2019m bloody...", url: "https://www.instagram.com/reel/DSatnD9E-EU/" },
+    { x: 1.0, views: 16277, date: "14 Feb", topic: "Milestones and life moments", line: "Love u Kyle", url: "https://www.instagram.com/reel/DUu9x5kE_dZ/" },
+    { x: 0.9, views: 16281, date: "23 Mar", topic: "Milestones and life moments", line: "To this day I am still left handed for writing and right handed for everything else \ud83e\udd37\u200d\u2642\ufe0f", url: "https://www.instagram.com/reel/DWOZzUwE6YC/" },
+    { x: 0.5, views: 4463, date: "9 Oct", topic: "Milestones and life moments", line: "Little breathe of fresh air", url: "https://www.instagram.com/reel/DeQ31xJvKoq/" },
+  ],
+  "Audience targeting": [
+    { x: 11.5, views: 166666, date: "30 Apr", topic: "Audience targeting", line: "Speak at the level of your audiences pain.", url: "https://www.instagram.com/reel/DXwWNElzVaf/" },
+    { x: 2.2, views: 25518, date: "24 Sep", topic: "Audience targeting", line: "You\u2019re only ever speaking to your recent 10% of followers", url: "https://www.instagram.com/reel/DdsBDlqBHQG/" },
+    { x: 1.6, views: 27214, date: "19 Mar", topic: "Audience targeting", line: "I don\u2019t have a niche, I have Ben and Grace.", url: "https://www.instagram.com/reel/DWEFon1kyiU/" },
+    { x: 1.2, views: 17152, date: "16 Jul", topic: "Audience targeting", line: "Comment \u201cViewer\u201d and I\u2019ll send it over \ud83e\udee1", url: "https://www.instagram.com/reel/Da2Tgg9zMZq/" },
+    { x: 1.1, views: 16392, date: "12 Feb", topic: "Audience targeting", line: "Make content your younger self needed most.", url: "https://www.instagram.com/reel/DUp1-Y6E12f/" },
+    { x: 0.9, views: 9919, date: "21 Sep", topic: "Audience targeting", line: "Get clear about who you\u2019re talking to and start posting.", url: "https://www.instagram.com/reel/DdkTQ5sTZ8e/" },
+    { x: 0.7, views: 11443, date: "26 Jul", topic: "Audience targeting", line: "If it sounds like you fit the bill, comment \u201cBuild\u201d down below, I\u2019d love to help you \ud83e\udd1d", url: "https://www.instagram.com/reel/DbQcSIdTXtE/" },
+    { x: 0.7, views: 6225, date: "27 Nov", topic: "Audience targeting", line: "What people get wrong about personal branding. #explore #contentcreator", url: "https://www.instagram.com/reel/DgQGCGbIKTa/" },
+    { x: 0.6, views: 10562, date: "29 Jul", topic: "Audience targeting", line: "Comment \u201cBuild\u201d down below, let\u2019s work together to grow your education business \ud83e\udd1d", url: "https://www.instagram.com/reel/DbX9EROzPoz/" },
+  ],
+  "Your journey and backstory": [
+    { x: 12.0, views: 213844, date: "1 Jan", topic: "Your journey and backstory", line: "If 2026 becomes the year you finally start chasing your own dream, trust me, it\u2019s worth it \ud83e\udd1d", url: "https://www.instagram.com/reel/DS9kETbk1Pl/" },
+    { x: 2.4, views: 45779, date: "13 Mar", topic: "Your journey and backstory", line: "It\u2019s been quite the journey from June 2022 till today.", url: "https://www.instagram.com/reel/DV0mz9iEx0b/" },
+    { x: 2.1, views: 21068, date: "8 Nov", topic: "Your journey and backstory", line: "The art of choosing", url: "https://www.instagram.com/reel/Dfda4lLBSb3/" },
+    { x: 1.8, views: 26984, date: "7 Feb", topic: "Your journey and backstory", line: "I\u2019ve never seen myself as talented or gifted at anything. I\u2019m a painfully normal dude with a slightly above average w...", url: "https://www.instagram.com/reel/DUdJU4kE3eu/" },
+    { x: 1.4, views: 20663, date: "23 Jul", topic: "Your journey and backstory", line: "My entire life was changed forever 10 years ago, from one decision", url: "https://www.instagram.com/reel/DbIoyU1TDGq/" },
+    { x: 1.1, views: 12062, date: "18 Sep", topic: "Your journey and backstory", line: "The hunger of impact", url: "https://www.instagram.com/reel/DdckNduBq0z/" },
+    { x: 1.1, views: 15453, date: "4 Feb", topic: "Your journey and backstory", line: "I think a lot of you would be surprised by how much I\u2019m just winging this shit \ud83e\udee1", url: "https://www.instagram.com/reel/DUVTGPsE49X/" },
+    { x: 1.0, views: 19132, date: "26 Feb", topic: "Your journey and backstory", line: "Consider this my receipts \ud83e\uddfe", url: "https://www.instagram.com/reel/DVNY-CQkzHI/" },
+    { x: 1.0, views: 17771, date: "30 Dec 25", topic: "Your journey and backstory", line: "I owe everything to content.", url: "https://www.instagram.com/reel/DS4A2P5EzKl/" },
+    { x: 0.9, views: 16271, date: "16 Mar", topic: "Your journey and backstory", line: "Bit of a vulnerable one for you today.", url: "https://www.instagram.com/reel/DV8M7FEE8Ug/" },
+    { x: 0.8, views: 9712, date: "10 Sep", topic: "Your journey and backstory", line: "The person people saw me as vs who I thought I was", url: "https://www.instagram.com/reel/DdHpUNtBKEK/" },
+    { x: 0.7, views: 7243, date: "22 Sep", topic: "Your journey and backstory", line: "Some backstory on my journey.", url: "https://www.instagram.com/reel/DdlvUuLBWU6/" },
+    { x: 0.1, views: 799, date: "16 Oct", topic: "Your journey and backstory", line: "You can do it too.", url: "https://www.instagram.com/reel/Deku0ZczKPa/" },
+    { x: 0.0, views: 248, date: "16 Oct", topic: "Your journey and backstory", line: "You can do this too.", url: "https://www.instagram.com/reel/DekdOcmzg9Z/" },
+  ],
+  "Views vs revenue": [
+    { x: 2.2, views: 23318, date: "20 Sep", topic: "Views vs revenue", line: "Views do NOT equal dollars\u2026", url: "https://www.instagram.com/reel/Ddg27iDhM_B/" },
+    { x: 2.0, views: 28256, date: "15 Jul", topic: "Views vs revenue", line: "Comment \u201cBuild\u201d if you want to build a business, not just a following \ud83e\udd1d", url: "https://www.instagram.com/reel/DazhvB5zSb-/" },
+    { x: 1.4, views: 16070, date: "18 Oct", topic: "Views vs revenue", line: "An uncomfortable truth you need to hear", url: "https://www.instagram.com/reel/Deo9KQmhNtZ/" },
+    { x: 1.4, views: 12014, date: "3 Oct", topic: "Views vs revenue", line: "Less views sometimes = more money", url: "https://www.instagram.com/reel/DeDMMc-BWyP/" },
+    { x: 1.3, views: 17897, date: "12 May", topic: "Views vs revenue", line: "Comment \u201c901\u201d and I\u2019ll send you the full YT video \u2705", url: "https://www.instagram.com/reel/DYPEQo3zDGv/" },
+    { x: 1.1, views: 19002, date: "12 Apr", topic: "Views vs revenue", line: "Are we making money here? Or just making sh*t for the sake of making sh*t", url: "https://www.instagram.com/reel/DXBvs9_Ewqv/" },
+    { x: 0.9, views: 14268, date: "20 May", topic: "Views vs revenue", line: "I ran a free masterclass on building a brand people beg to buy from, if you want the replay, comment \u201cBUYER\u201d down bel...", url: "https://www.instagram.com/reel/DYjscx1TkWh/" },
+    { x: 0.7, views: 10319, date: "14 May", topic: "Views vs revenue", line: "Viewership doesn\u2019t build personal brands.", url: "https://www.instagram.com/reel/DYUQz7WTRkU/" },
+    { x: 0.7, views: 6946, date: "13 Nov", topic: "Views vs revenue", line: "Comment \u201cBuild\u201d to join Time to Build \ud83e\udee1", url: "https://www.instagram.com/reel/DfsAta2h6rr/" },
+    { x: 0.2, views: 1724, date: "13 Oct", topic: "Views vs revenue", line: "Comment \u201cBuild\u201d if you want my help building a business that doesn\u2019t rely on massive views \ud83e\udee1", url: "https://www.instagram.com/reel/DedAVs5Tnmi/" },
+  ],
+};
+
+const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+
 const TABS = [
   { id: 'youtube', label: 'YouTube' },
   { id: 'shortform', label: 'Short form' },
@@ -158,6 +275,18 @@ export default function TomPlan() {
     window.addEventListener('scroll', on, { passive: true });
     return () => window.removeEventListener('scroll', on);
   }, []);
+  const [target, setTarget] = React.useState<string | null>(null);
+  React.useEffect(() => {
+    if (!target) return;
+    const el = document.getElementById(target);
+    if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 90, behavior: 'smooth' });
+    setTarget(null);
+  }, [target, tab]);
+  const goTo = (id: string, anchor: string) => {
+    setTab(id);
+    window.history.replaceState(null, '', `#${id}`);
+    setTarget(anchor);
+  };
   const change = (id: string) => {
     setTab(id);
     window.history.replaceState(null, '', `#${id}`);
@@ -342,6 +471,43 @@ export default function TomPlan() {
             </div>
           </Wrap>
 
+          <div className="gradient-line" />
+          {/* BY TOPIC */}
+          <Wrap>
+            <Kicker>By topic</Kicker>
+            <H2 className="mb-10">Your core topics.</H2>
+            <div className="space-y-12">
+              {TOPICS.map(([t, n, h]) => (
+                <div key={t} id={`topic-${slug(t)}`}>
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 mb-4">
+                    <h3 className="font-display text-xl md:text-2xl font-extrabold text-white">{t}</h3>
+                    <span className="text-sm font-medium text-blue-400">{n} posts - {h} above 2 x</span>
+                  </div>
+                  <div className="divide-y divide-white/5 rounded-2xl border border-white/10">
+                    {(TOPIC_POSTS[t] || []).map((p) => (
+                      <a
+                        key={p.url}
+                        href={p.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-start gap-4 px-5 py-4 hover:bg-white/[0.03] transition-colors"
+                      >
+                        <span className={`font-display text-lg font-extrabold w-14 flex-shrink-0 ${p.x >= 2 ? 'text-white' : 'text-zinc-600'}`}>{p.x.toFixed(1)}x</span>
+                        <span className="flex-1 min-w-0">
+                          <span className="block text-zinc-200 leading-snug">"{p.line}"</span>
+                          <span className="block text-xs text-zinc-500 mt-1">
+                            {p.views.toLocaleString('en-AU')} views - {p.date}
+                          </span>
+                        </span>
+                        <ArrowUpRight className="w-4 h-4 text-zinc-500 mt-1 flex-shrink-0" />
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </Wrap>
+
         </>
       )}
       {tab === 'steps' && (
@@ -354,7 +520,7 @@ export default function TomPlan() {
             <div className="space-y-12">
               <div>
                 <H3 n="01">Pull core topics that have proven to perform.</H3>
-                <P className="mb-5">Your topics with the most posts above 2 x.</P>
+                <P className="mb-5">Your topics with the most posts above 2 x. Click one to see its posts.</P>
                 <div className="rounded-2xl border border-white/10 overflow-hidden">
                   <table className="w-full text-left text-[0.95rem]">
                     <thead className="bg-white/[0.03] text-zinc-500 text-xs uppercase tracking-widest">
@@ -366,8 +532,10 @@ export default function TomPlan() {
                     </thead>
                     <tbody className="divide-y divide-white/5 text-zinc-300">
                       {TOPICS.map(([t, n, h]) => (
-                        <tr key={t}>
-                          <td className="px-5 py-3 text-white font-medium">{t}</td>
+                        <tr key={t} onClick={() => goTo('data', `topic-${slug(t)}`)} className="cursor-pointer hover:bg-white/[0.03] transition-colors">
+                          <td className="px-5 py-3 text-white font-medium">
+                            <span className="inline-flex items-center gap-2">{t}<ArrowUpRight className="w-3.5 h-3.5 text-zinc-500" /></span>
+                          </td>
                           <td className="px-5 py-3 text-right">{n}</td>
                           <td className="px-5 py-3 text-right font-semibold text-blue-400">{h}</td>
                         </tr>
@@ -390,10 +558,10 @@ export default function TomPlan() {
                 <H3 n="04">Allocate weeks to types of content.</H3>
                 <div className="space-y-4">
                   <Card title="Two script (High effort + high leverage)">
-                    <P>This will likely be signature series / Teach</P>
+                    <P>This will likely be <button type="button" onClick={() => goTo('frameworks', 'fw-signature-series')} className="text-blue-400 hover:text-blue-300 underline underline-offset-4">signature series</button> / <button type="button" onClick={() => goTo('frameworks', 'fw-teach')} className="text-blue-400 hover:text-blue-300 underline underline-offset-4">Teach</button></P>
                   </Card>
                   <Card title="Two structure (Hook + dot points)">
-                    <P>This will likely be story / belief</P>
+                    <P>This will likely be <button type="button" onClick={() => goTo('frameworks', 'fw-story')} className="text-blue-400 hover:text-blue-300 underline underline-offset-4">story</button> / <button type="button" onClick={() => goTo('frameworks', 'fw-belief')} className="text-blue-400 hover:text-blue-300 underline underline-offset-4">belief</button></P>
                   </Card>
                 </div>
               </div>
@@ -406,10 +574,15 @@ export default function TomPlan() {
                 <p className="text-sm text-zinc-500 mb-3">This could be:</p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {[['Belief', 'Outdoors (These can be phone)'], ['Story', 'Loungeroom (These can be phone)'], ['Teach', 'Office'], ['Signature series', 'Separate area in house']].map(([a, b]) => (
-                    <div key={a} className="rounded-2xl border border-white/10 bg-white/[0.02] p-5">
-                      <p className="font-display text-lg font-extrabold text-white mb-1">{a}</p>
+                    <button
+                      type="button"
+                      key={a}
+                      onClick={() => goTo('frameworks', `fw-${slug(a)}`)}
+                      className="text-left rounded-2xl border border-white/10 bg-white/[0.02] p-5 hover:bg-white/[0.05] hover:border-white/20 transition-colors"
+                    >
+                      <p className="font-display text-lg font-extrabold text-white mb-1 flex items-center justify-between">{a}<ArrowUpRight className="w-4 h-4 text-zinc-500" /></p>
                       <p className="text-zinc-400 text-sm">{b}</p>
-                    </div>
+                    </button>
                   ))}
                 </div>
               </div>
@@ -425,13 +598,13 @@ export default function TomPlan() {
             <Kicker>Step 6</Kicker>
             <H2 className="mb-10">Frameworks.</H2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <Card title="Signature series (Repeatable)">
+              <div id="fw-signature-series"><Card title="Signature series (Repeatable)">
                 <List
                   numbered
                   items={['Hit a core frustration / common enemy', "Take common belief > why it's wrong", 'What to do instead (Validate)', 'Unique mechanism', 'Steps']}
                 />
-              </Card>
-              <Card title="Belief">
+              </Card></div>
+              <div id="fw-belief"><Card title="Belief">
                 <List
                   numbered
                   items={[
@@ -441,11 +614,11 @@ export default function TomPlan() {
                     'Reinforcer (Analogy, story, real world example, metaphor, case study, data)',
                   ]}
                 />
-              </Card>
-              <Card title="Story">
+              </Card></div>
+              <div id="fw-story"><Card title="Story">
                 <List numbered items={['Hook', 'Circumstance', 'Tension / conflict', 'Stakes / cost', 'Moment / realisation', 'Lesson', 'Payoff']} />
-              </Card>
-              <Card title="Teach">
+              </Card></div>
+              <div id="fw-teach"><Card title="Teach">
                 <List
                   numbered
                   items={[
@@ -460,7 +633,7 @@ export default function TomPlan() {
                     </>,
                   ]}
                 />
-              </Card>
+              </Card></div>
             </div>
           </Wrap>
 
