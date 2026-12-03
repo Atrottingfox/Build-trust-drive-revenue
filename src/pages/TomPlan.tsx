@@ -482,25 +482,7 @@ export default function TomPlan() {
           {/* VSL */}
           <Wrap>
             <Kicker>VSL</Kicker>
-            <H2 className="mb-3">3 to 4 minutes.</H2>
-            <P className="mb-10 text-zinc-500">This is ripped straight from Jeremy Haynes video</P>
-            <div className="space-y-8">
-              {[
-                ['Hook', "A claim that challenges what they assume. Tax example: CPAs and bookkeepers won't lower your tax burden, a tax strategist will."],
-                ['Credibility', 'Name, years, number of clients, who those clients are. Then move on.'],
-                ['Big picture', 'Presented as fact, not opinion. Tax example: the government taxes you less when your money goes where it wants money to go, such as charity, energy and real estate.'],
-                ['How you help', 'What you do for them inside that picture. Tax example: review past and current years and every asset, then find the legal opportunities.'],
-                ['Reasons', 'Short arguments strong enough that the other person in the conversation would agree. Built on step 3, and not the common ones everyone has heard.'],
-                ['Urgency', 'Drawn from real conditions. Golf cart example: stock on hand ships in days, a custom order takes 6 to 12 weeks.'],
-                ['Fit', "Describe the ideal client, then name who you don't want."],
-                ['CTA', 'Fill out the application below, answer accurately.'],
-              ].map(([t, d], i) => (
-                <div key={t}>
-                  <H3 n={String(i + 1).padStart(2, '0')}>{t}</H3>
-                  <P>{d}</P>
-                </div>
-              ))}
-            </div>
+            <H2 className="mb-0">This is ripped straight from Jeremy Haynes video</H2>
           </Wrap>
 
         </>
