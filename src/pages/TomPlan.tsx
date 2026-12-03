@@ -210,7 +210,7 @@ export default function TomPlan() {
           <Wrap>
             <Kicker>YouTube</Kicker>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-14">
-              {['2 x Podcasts on one day', '2 x Client breakdowns / Masterclasses on one day'].map((t) => (
+              {['2 x Podcasts per month', '2 x Client breakdowns / Masterclasses per month'].map((t) => (
                 <div key={t} className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6 md:p-7">
                   <p className="font-display text-2xl md:text-[1.7rem] font-extrabold text-white leading-tight">{t}</p>
                 </div>
