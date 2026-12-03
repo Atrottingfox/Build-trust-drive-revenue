@@ -108,8 +108,8 @@ const Media = ({ src, alt = '', className = '' }: { src: string; alt?: string; c
 const Go = () => (
   <a href="/apply" className="btn-shine inline-flex items-center gap-2 bg-white text-black px-8 py-4 rounded-full text-[15px] font-semibold hover:bg-zinc-100 transition-colors">Apply now</a>
 );
-const Fade = ({ children, className = '' }: { children: React.ReactNode; className?: string }) => (
-  <motion.div className={className} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.6 }}>
+const Fade = ({ children, className = '', delay = 0, y = 20 }: { children: React.ReactNode; className?: string; delay?: number; y?: number }) => (
+  <motion.div className={className} initial={{ opacity: 0, y }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] }}>
     {children}
   </motion.div>
 );
@@ -149,7 +149,8 @@ export default function HomeDraft({ live = false }: { live?: boolean } = {}) {
             {GROUPS.map((g, k) => {
               const Icon = [Users, GraduationCap, Compass][k];
               return (
-                <Fade key={g.name} className={`group p-8 md:p-10 transition-colors duration-500 hover:bg-white/[0.02] ${k ? 'border-t md:border-t-0 border-zinc-800/70' : ''}`}>
+                /* Sean, 3 Dec: each one comes up in turn as you scroll. */
+                <Fade key={g.name} delay={k * 0.25} y={40} className={`group p-8 md:p-10 transition-colors duration-500 hover:bg-white/[0.02] ${k ? 'border-t md:border-t-0 border-zinc-800/70' : ''}`}>
                   <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-900/60 text-zinc-300 transition-colors duration-500 group-hover:text-white group-hover:border-zinc-700">
                     <Icon className="w-5 h-5" strokeWidth={1.75} />
                   </div>
