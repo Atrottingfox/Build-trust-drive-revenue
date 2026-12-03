@@ -485,14 +485,14 @@ export default function TomPlan() {
             <H2 className="mb-10">This is ripped straight from Jeremy Haynes video</H2>
             <div className="space-y-8">
               {[
-                ['Hook', "A claim that challenges what they assume. Tax example: CPAs and bookkeepers won't lower your tax burden, a tax strategist will."],
-                ['Credibility', 'Name, years, number of clients, who those clients are. Then move on.'],
-                ['Big picture', 'Presented as fact, not opinion. Tax example: the government taxes you less when your money goes where it wants money to go, such as charity, energy and real estate.'],
-                ['How you help', 'What you do for them inside that picture. Tax example: review past and current years and every asset, then find the legal opportunities.'],
-                ['Reasons', 'Short arguments strong enough that the other person in the conversation would agree. Built on step 3, and not the common ones everyone has heard.'],
-                ['Urgency', 'Drawn from real conditions. Golf cart example: stock on hand ships in days, a custom order takes 6 to 12 weeks.'],
-                ['Fit', "Describe the ideal client, then name who you don't want."],
-                ['CTA', 'Fill out the application below, answer accurately.'],
+                ['Hook', "Say something that breaks what they think is true. Tax example: your accountant or bookkeeper isn't going to lower your tax, a tax strategist will."],
+                ['Credibility', 'Who you are, how long you've been doing it, how many clients, and who they are. Keep it quick, then get on with it.'],
+                ['Big picture', 'How it actually works. Say it like it's just a fact. Tax example: the government taxes you less when your money goes where they want it to go, like charity, energy, property.'],
+                ['How you help', 'What you actually do for them inside that. Tax example: we go through this year and the last few, every asset, and find the legal stuff you're missing.'],
+                ['Reasons', 'Short reasons, the kind they'd nod along to if you said it to them over a coffee. Build them off the big picture, and skip the ones everyone's already heard a hundred times.'],
+                ['Urgency', 'Has to be real. Golf cart example: if it's in stock it ships in a few days, if it's custom you're waiting 6 to 12 weeks.'],
+                ['Fit', "Describe who it's for, then call out who you don't want."],
+                ['CTA', 'Fill out the application below, and answer it properly.'],
               ].map(([t, d], i) => (
                 <div key={t}>
                   <H3 n={String(i + 1).padStart(2, '0')}>{t}</H3>
