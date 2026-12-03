@@ -482,18 +482,19 @@ export default function TomPlan() {
           {/* VSL */}
           <Wrap>
             <Kicker>VSL</Kicker>
-            <H2 className="mb-10">This is ripped straight from Jeremy Haynes video</H2>
+            <H2 className="mb-3">This is ripped straight from Jeremy Haynes video</H2>
+            <P className="mb-10 text-zinc-500">Aim for 2 to 3 minutes. Hook and CTA 10 to 30 seconds each, every other step 20 to 50 seconds.</P>
             <div className="space-y-8">
               {[
-                ['Hook', "Say something that breaks what they think is true. Tax example: your accountant or bookkeeper isn't going to lower your tax, a tax strategist will."],
-                ['Credibility', "Who you are, how long you've been doing it, how many clients, and who they are. Keep it quick, then get on with it."],
-                ['Big picture', "How it actually works. Say it like it's just a fact. Tax example: the government taxes you less when your money goes where they want it to go, like charity, energy, property."],
-                ['How you help', "What you actually do for them inside that. Tax example: we go through this year and the last few, every asset, and find the legal stuff you're missing."],
-                ['Reasons', "Short reasons, the kind they'd nod along to if you said it to them over a coffee. Build them off the big picture, and skip the ones everyone's already heard a hundred times."],
-                ['Urgency', "Has to be real. Golf cart example: if it's in stock it ships in a few days, if it's custom you're waiting 6 to 12 weeks."],
-                ['Fit', "Describe who it's for, then call out who you don't want."],
-                ['CTA', 'Fill out the application below, and answer it properly.'],
-              ].map(([t, d], i) => (
+                  ["Hook", "Hook them straight away, or the retention graph falls off a cliff. Tax example: CPAs and bookkeepers aren't what you need to lower your tax, a tax strategist is."],
+                  ["Credibility", "Who you are, and why you're the person to help with the thing you just hooked them on. Show the proof if you've got it, he pulls up his Stripe on camera. Keep it short, then get straight past it."],
+                  ["Big picture", "Sell them on the big picture. Something that feels like a third party fact everyone agrees with, a hidden fact they didn't know, so they go 'wow, that actually makes sense'. Tax example: the government taxes you less when your money goes where they want it to go, like charity, energy, real estate."],
+                  ["How you help", "How you get them the help to actually take part in that big picture. Tax example: we look at this year and past years, every asset you've got or want to get, and find the legal loopholes."],
+                  ["Reasons and justifications", "Turn them into a salesperson. Give them one liners they can take home to their wife or their business partner and win the argument with. Build them off the big picture, and skip the common ones everyone's heard. Tax example: you owe the IRS a million, put that million into tax strategies instead, and it goes into your net worth with some cash flow."],
+                  ["Urgency", "Real urgency reasons, pulled from the real world the same way as the big picture. Tax example: the tax code changes with elections, the loopholes there now might be gone next year. Golf cart example: if it's in stock it ships in days, custom takes 6 to 12 weeks, plus customs delays."],
+                  ["Who it's for", "Describe the ideal client, then who you don't want. A bit of qualifying for the people who stay to the end."],
+                  ["CTA", "One final action. Fill out the application below. Give them a reason not to lie, it decides whether you'll work with them, so answer it accurately."],
+                ].map(([t, d], i) => (
                 <div key={t}>
                   <H3 n={String(i + 1).padStart(2, '0')}>{t}</H3>
                   <P>{d}</P>
