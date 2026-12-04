@@ -793,20 +793,6 @@ export default function TomPlan() {
             </div>
           </Wrap>
 
-          <div className="gradient-line" />
-          <Wrap>
-            <Kicker>Other names</Kicker>
-            <List
-              items={[
-                'The one problem business model.',
-                'Scale by numbers.',
-                'The 100. 100 customers. 100 days. $100.',
-                'The Offer Led Creator.',
-                'The audience funded business model',
-              ]}
-            />
-          </Wrap>
-
         </>
       )}
 
