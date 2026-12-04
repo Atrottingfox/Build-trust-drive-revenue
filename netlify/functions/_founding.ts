@@ -188,6 +188,7 @@ export async function handleFoundingSale(session: any, via: "thank-you page" | "
   const start = cohortStart((session.created ? session.created * 1000 : Date.now()), intake);
   const portal = await provisionPortal({ email: d.email, name: d.name }, {
     start,
+    upgrade: session?.metadata?.upgrade,
     paid: { product: `Founding 90 Day (${intake === "february" ? "February" : "January"} intake)`, amount, session: session.id, phone: d.phone || undefined },
   });
 

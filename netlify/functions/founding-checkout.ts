@@ -167,6 +167,8 @@ const handler: Handler = async (event) => {
       "invoice_creation[invoice_data][metadata][payment]": PAYMENT_KIND,
       "metadata[payment]": PAYMENT_KIND,
       "metadata[intake]": s.intake || "january",
+      /* Sean, 4 Dec: signed tag from a contentengine.live workspace. Checked there, not here. */
+      ...(typeof body.upgrade === "string" && /^[a-z0-9-]{2,60}\.[A-Za-z0-9_-]{43}$/.test(body.upgrade) ? { "metadata[upgrade]": body.upgrade } : {}),
       "payment_intent_data[metadata][intake]": s.intake || "january",
       /* On the PaymentIntent too, which is what the spot count searches. */
       "payment_intent_data[metadata][payment]": isTest ? `${PAYMENT_KIND}-test` : PAYMENT_KIND,
@@ -229,7 +231,7 @@ const handler: Handler = async (event) => {
        every client. The thank you page hands them their one time "set your
        password" link straight away. Safe to ask twice: an unused link is
        reused, and an existing account gets a log in link instead. */
-    const portal = paid ? await provisionPortal({ email: d.email, name: d.name }) : {};
+    const portal = paid ? await provisionPortal({ email: d.email, name: d.name }, { upgrade: session?.metadata?.upgrade }) : {};
 
     return json({ paid, firstName, portalUrl: portal.claimUrl || portal.loginUrl || null, credit: session?.metadata?.credit === "brand-day" });
   }

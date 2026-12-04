@@ -77,6 +77,9 @@ export type Status = { open: boolean; remaining: number | null; total: number; c
 
 /* Personal link contact id (?c=). The server decides if it carries a Brand Day credit. */
 const contactId = () => (typeof window === 'undefined' ? undefined : new URLSearchParams(window.location.search).get('c') || undefined);
+/* Sean, 4 Dec: Upgrade in a strategy only workspace on contentengine.live
+   sends ?ce=<slug>.<sig>. Buying through it unlocks that workspace. */
+const ceTag = () => (typeof window === 'undefined' ? undefined : new URLSearchParams(window.location.search).get('ce') || undefined);
 
 /* Same deadline the checkout enforces. The server's value wins when it loads. */
 const CLOSES_AT = '2026-12-01T00:00:00+10:00';
@@ -241,7 +244,7 @@ export function StickyBar({ status, revealAt, jump = false, apply = false }: { s
       const r = await fetch(FN, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'checkout', contactId: contactId(), testEmail: new URLSearchParams(window.location.search).get('test') || undefined }),
+        body: JSON.stringify({ action: 'checkout', contactId: contactId(), upgrade: ceTag(), testEmail: new URLSearchParams(window.location.search).get('test') || undefined }),
       });
       const d = await r.json();
       if (d.url) {
@@ -313,7 +316,7 @@ export function BuyButton({ status, location, className = '', label: labelIn, no
       const r = await fetch(FN, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'checkout', contactId: contactId(), agreedVersion: agree && agreed ? agree.version : undefined, testEmail: new URLSearchParams(window.location.search).get('test') || undefined }),
+        body: JSON.stringify({ action: 'checkout', contactId: contactId(), upgrade: ceTag(), agreedVersion: agree && agreed ? agree.version : undefined, testEmail: new URLSearchParams(window.location.search).get('test') || undefined }),
       });
       const d = await r.json();
       if (d.url) {
@@ -492,7 +495,7 @@ export function SectionCta({ status, location, label = 'Secure your January plac
     if (jump) { document.getElementById('price')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     setBusy(true);
     try {
-      const r = await fetch(FN, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'checkout', contactId: contactId(), testEmail: new URLSearchParams(window.location.search).get('test') || undefined }) });
+      const r = await fetch(FN, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'checkout', contactId: contactId(), upgrade: ceTag(), testEmail: new URLSearchParams(window.location.search).get('test') || undefined }) });
       const d = await r.json();
       if (d.url) { window.location.href = d.url; return; }
     } catch {

@@ -20,7 +20,7 @@ const PROVISION_URL =
    (2026-11-23). */
 export type PaidInfo = { product?: string; amount?: string; session?: string; phone?: string };
 
-export async function provisionPortal(contact: { email?: string; firstName?: string; lastName?: string; name?: string } | null, extra: { brandDay?: string; start?: string; paid?: PaidInfo } = {}): Promise<{ claimUrl?: string; loginUrl?: string; whatsappUrl?: string; slug?: string; error?: string }> {
+export async function provisionPortal(contact: { email?: string; firstName?: string; lastName?: string; name?: string } | null, extra: { brandDay?: string; start?: string; paid?: PaidInfo; upgrade?: string } = {}): Promise<{ claimUrl?: string; loginUrl?: string; whatsappUrl?: string; slug?: string; error?: string }> {
   /* The secret contentengine and this site already share (it is how
      contentengine asks client-upcoming for call times). A new variable pushed
      this site over Netlify's 4KB function environment limit and stopped every
@@ -34,7 +34,7 @@ export async function provisionPortal(contact: { email?: string; firstName?: str
     const r = await fetch(PROVISION_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-provision-secret": secret },
-      body: JSON.stringify({ email, name, brandDay: extra.brandDay, start: extra.start, paid: extra.paid }),
+      body: JSON.stringify({ email, name, brandDay: extra.brandDay, start: extra.start, paid: extra.paid, upgrade: extra.upgrade }),
       signal: AbortSignal.timeout(8000),
     });
     const body = await r.json().catch(() => ({}));
