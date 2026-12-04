@@ -250,6 +250,7 @@ const TABS = [
   { id: 'steps', label: 'Steps' },
   { id: 'frameworks', label: 'Frameworks' },
   { id: 'vsl', label: 'VSL' },
+  { id: 'positioning', label: 'Positioning' },
 ];
 
 export default function TomPlan() {
@@ -675,6 +676,135 @@ export default function TomPlan() {
                 </div>
               ))}
             </div>
+          </Wrap>
+
+        </>
+      )}
+      {tab === 'positioning' && (
+        <>
+          {/* POSITIONING */}
+          <Wrap>
+            <Kicker>Positioning</Kicker>
+            <H2 className="mb-3">Paid To Teach.</H2>
+            <P className="mb-10 text-zinc-500">Become the obvious solution to one valuable problem.</P>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-14">
+              <Card title="Category">
+                <p className="font-display text-xl font-extrabold text-white mb-2">The One Problem Business Model</p>
+                <P>Become the solution to your audience's most valuable problem.</P>
+              </Card>
+              <Card title="Mechanism">
+                <p className="font-display text-xl font-extrabold text-white mb-2">The 100</p>
+                <P>One problem. One offer. 100 customers (Maybe in under 100 days)</P>
+              </Card>
+            </div>
+            <List
+              numbered
+              items={[
+                'Choose one specific problem.',
+                'Create one offer that solves it.',
+                'Use content to attract people with that problem.',
+                'Sell and deliver the offer repeatedly.',
+                'Reach 100 customers.',
+                'Use what those customers teach you to improve and expand.',
+              ]}
+            />
+          </Wrap>
+
+          <div className="gradient-line" />
+          <Wrap>
+            <Kicker>Core line</Kicker>
+            <H2 className="mb-12">You don't need a bigger audience. You need one problem, one offer, and your first 100 customers.</H2>
+            <div className="space-y-10">
+              <div>
+                <H3 n="01">Old way</H3>
+                <P>Grow a big audience first, go viral, then build 1000 products and hope something eventually sells. (Your story fits into this)</P>
+              </div>
+              <div>
+                <H3 n="02">New way</H3>
+                <P>Choose one valuable problem, create one clear offer and build the core business to solve it repeatedly.</P>
+              </div>
+              <div>
+                <H3 n="03">Enemy</H3>
+                <P>The content trap. 10 posts per day just to get burned out and hate the things you've always loved.</P>
+              </div>
+              <div>
+                <H3 n="04">Core mechanism</H3>
+                <P className="mb-4">One problem &gt; one offer &gt; 100 customers. Reverse engineer the model based on their dream outcome.</P>
+                <P className="mb-4">You together pick the goal, then reverse engineer what they need for 100 customers to get them there. With our Paid To Teach content model you'll attract people with the exact problem you solve, sell the offer, deliver the result, and improve it through repetition.</P>
+                <P>Content has one job: attract people with the exact problem your offer solves.</P>
+              </div>
+              <div>
+                <H3 n="05">Core metaphor / story</H3>
+                <P className="mb-4 text-zinc-500">(Build this as you wish just use this quick example as reference)</P>
+                <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6 md:p-7 space-y-4">
+                  <P>Think of building your business like building a home.</P>
+                  <P>Often people build the entire house so it looks impressive from the outside. Unknowingly, I did the exact same thing - I built a personal brand, grew a large audience, and created multiple offers.</P>
+                  <P>From the outside, it looked like a solid business, But every month I had to start again from scratch and hope the algorithm didn't shit the bed. I tried to create a new offer every week, on systems that weren't connected and growth turned me into a full time creator for 50 hours per week</P>
+                  <P>Finally I broke. Which was when I realised I needed a better foundation. I needed to build it one brick at a time. Which is why we now run the one problem business model. So if I started again now - this is what I'd do.</P>
+                  <P>I'd start with one painful problem. Build one offer around it. Sell it, deliver it, and prove it works.</P>
+                  <P>Then build on top of what is proven.</P>
+                  <P>That is how I went from being a creator, to a business owner.</P>
+                  <P>With something that didn't just look good from the outside but a business that was built by design to serve one clear person.</P>
+                </div>
+              </div>
+              <div>
+                <H3 n="06">Consequence</H3>
+                <P>Or - if you do not own one valuable problem, your audience - content and offers will keep resetting around whatever the algorithm rewards next.</P>
+              </div>
+              <div>
+                <H3 n="07">Identity shift</H3>
+                <P>From scattered creator to owner of a one problem business owner. Aka - 'I have a one problem business' / I am 'paid to teach'</P>
+              </div>
+              <div>
+                <H3 n="08">Proof</H3>
+                <P className="mb-4">Show evidence and point to authorities. Biggest creators in the world. "This is what everybody misses" Create Youtube videos explicitly to shift the beliefs of what everyone's missing from the biggest businesses in the world and borrow their authority. Case study up.</P>
+                <P className="mb-6">Option - use Taki as an example and pair as friend.</P>
+                <p className="text-sm font-semibold text-zinc-300 uppercase tracking-widest mb-4">Objection breakers</p>
+                <List
+                  items={[
+                    'Do your maths live and tie into outcome',
+                    'Show supply/demand as to why we only want 100',
+                    'Positioning (this vs that benefits with examples everyone knows)',
+                    'Delivery simplicity (Lifestyle benefits)',
+                    'Pricing (Why it works + math)',
+                    'Objections (map all objections into core beliefs)',
+                    'Craft Testimonials around the one big idea',
+                    "Repeatability - it's bottomless. Reinforcers of your big idea are everywhere. You just have to own it.",
+                  ]}
+                />
+                <P className="mt-6">Current students are just plucked to become proof of people turning specific expertise into paid offers, workshops, cohorts, and products.</P>
+              </div>
+              <div>
+                <H3 n="09">Language</H3>
+                <List
+                  items={[
+                    "'What's your one problem?'",
+                    "'How many customers you at?'",
+                    "'Get to 100'",
+                    "'All you need is 100'",
+                    "'One problem. One offer. 100 customers'",
+                  ]}
+                />
+              </div>
+              <div>
+                <H3 n="10">Immediate action</H3>
+                <P>Choose one problem, write one offer, and sell it to the first 10 customers before creating anything else.</P>
+              </div>
+            </div>
+          </Wrap>
+
+          <div className="gradient-line" />
+          <Wrap>
+            <Kicker>Other names</Kicker>
+            <List
+              items={[
+                'The one problem business model.',
+                'Scale by numbers.',
+                'The 100. 100 customers. 100 days. $100.',
+                'The Offer Led Creator.',
+                'The audience funded business model',
+              ]}
+            />
           </Wrap>
 
         </>
