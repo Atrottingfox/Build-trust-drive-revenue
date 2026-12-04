@@ -687,12 +687,12 @@ export default function TomPlan() {
             <Kicker>Positioning</Kicker>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-14">
               <Card title="Category">
-                <p className="font-display text-xl font-extrabold text-white mb-2">The One Problem Business Model</p>
-                <P>Become the solution to your audience's most valuable problem.</P>
-              </Card>
-              <Card title="Idea">
                 <p className="font-display text-xl font-extrabold text-white mb-2">Paid To Teach</p>
                 <P>Become the obvious solution to one valuable problem.</P>
+              </Card>
+              <Card title="Idea">
+                <p className="font-display text-xl font-extrabold text-white mb-2">The One Problem Business Model</p>
+                <P>Become the solution to your audience's most valuable problem.</P>
               </Card>
               <Card title="Mechanism">
                 <p className="font-display text-xl font-extrabold text-white mb-2">The 100</p>
