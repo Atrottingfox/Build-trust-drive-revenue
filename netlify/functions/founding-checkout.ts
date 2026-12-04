@@ -64,6 +64,12 @@ const CREDIT_CONTACTS: Record<string, string> = {
   "4h47HYqgK7VD4eaExDAI": "Erina Roch, UpScale. Brand Day already paid.",
   "eSfrsm52xbz2pNxE7v7j": "Jack O'Brien, Clinic Mastery. Brand Day already paid.",
 };
+/* Sean, 4 Dec 2026: Jack missed the January window, but his January place was
+   held. He pays the February price ($15,000 + GST) less his Brand Day credit,
+   so $10,000 + GST, and starts with the January intake. "I just need to hold
+   my word, and need the money transparently." */
+const JANUARY_HELD = new Set(["eSfrsm52xbz2pNxE7v7j"]);
+const heldJanuary = (id: unknown) => typeof id === "string" && JANUARY_HELD.has(id);
 const CREDIT_AUD_CENTS = 550000; /* $5,000 + 10% GST */
 const hasCredit = (id: unknown) => typeof id === "string" && Object.prototype.hasOwnProperty.call(CREDIT_CONTACTS, id);
 
@@ -112,7 +118,7 @@ const handler: Handler = async (event) => {
   }
 
   if (event.httpMethod === "GET") {
-    return json({ configured: true, ...(await status()), credit: hasCredit(event.queryStringParameters?.c) });
+    return json({ configured: true, ...(await status()), credit: hasCredit(event.queryStringParameters?.c), held: heldJanuary(event.queryStringParameters?.c) });
   }
 
   if (event.httpMethod !== "POST") {
@@ -138,15 +144,17 @@ const handler: Handler = async (event) => {
     const isTest = testEmail ? await isTestEmail(testEmail) : false;
     const feb = s.intake === "february";
     const credit = !isTest && hasCredit(body.contactId);
+    const held = credit && heldJanuary(body.contactId);
+    const intakeName = held ? "January intake" : feb ? "February intake" : "Founding";
     const full = feb ? FEB_PRICE_AUD_CENTS : PRICE_AUD_CENTS;
     const cents = isTest ? TEST_CENTS : credit ? full - CREDIT_AUD_CENTS : full;
     const money = (c: number) => c.toLocaleString("en-AU", { maximumFractionDigits: 0 });
     const ex = money(cents / 110), gst = money(cents / 1100), total = money(cents / 100);
     const productName = credit
-      ? `Authority Engine 90 Day Install. ${feb ? "February intake" : "Founding"}, Brand Day already paid ($${ex} + GST)`
+      ? `Authority Engine 90 Day Install. ${intakeName}, Brand Day already paid ($${ex} + GST)`
       : feb ? FEB_PRODUCT_NAME : PRODUCT_NAME;
     const invoiceDescription = credit
-      ? `90 days of implementation. ${feb ? "February intake" : "Founding price"}, paid in full, Brand Day already paid and taken off. $${ex} plus 10% GST ($${gst}), $${total} total.`
+      ? `90 days of implementation. ${held ? "January intake at the February price" : feb ? "February intake" : "Founding price"}, paid in full, Brand Day already paid and taken off. $${ex} plus 10% GST ($${gst}), $${total} total.`
       : feb ? FEB_INVOICE_DESCRIPTION : INVOICE_DESCRIPTION;
 
     const form = new URLSearchParams({
@@ -166,10 +174,10 @@ const handler: Handler = async (event) => {
       "invoice_creation[invoice_data][description]": invoiceDescription,
       "invoice_creation[invoice_data][metadata][payment]": PAYMENT_KIND,
       "metadata[payment]": PAYMENT_KIND,
-      "metadata[intake]": s.intake || "january",
+      "metadata[intake]": held ? "january" : s.intake || "january",
       /* Sean, 4 Dec: signed tag from a contentengine.live workspace. Checked there, not here. */
       ...(typeof body.upgrade === "string" && /^[a-z0-9-]{2,60}\.[A-Za-z0-9_-]{43}$/.test(body.upgrade) ? { "metadata[upgrade]": body.upgrade } : {}),
-      "payment_intent_data[metadata][intake]": s.intake || "january",
+      "payment_intent_data[metadata][intake]": held ? "january" : s.intake || "january",
       /* On the PaymentIntent too, which is what the spot count searches. */
       "payment_intent_data[metadata][payment]": isTest ? `${PAYMENT_KIND}-test` : PAYMENT_KIND,
       "payment_intent_data[description]": invoiceDescription,

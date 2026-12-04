@@ -73,7 +73,7 @@ export const Ticks = ({ items }: { items: React.ReactNode[] }) => (
   </ul>
 );
 
-export type Status = { open: boolean; remaining: number | null; total: number; configured?: boolean; closesAt?: string | null; intake?: 'january' | 'february' | null; credit?: boolean };
+export type Status = { open: boolean; remaining: number | null; total: number; configured?: boolean; closesAt?: string | null; intake?: 'january' | 'february' | null; credit?: boolean; held?: boolean };
 
 /* Personal link contact id (?c=). The server decides if it carries a Brand Day credit. */
 const contactId = () => (typeof window === 'undefined' ? undefined : new URLSearchParams(window.location.search).get('c') || undefined);
@@ -91,7 +91,7 @@ export function useStatus() {
     const c = contactId();
     fetch(c ? `${FN}?c=${encodeURIComponent(c)}` : FN)
       .then((r) => r.json())
-      .then((d) => setStatus({ open: Boolean(d.open), remaining: d.remaining ?? null, total: d.total ?? 5, configured: d.configured, closesAt: d.closesAt ?? null, intake: d.intake ?? null, credit: Boolean(d.credit) }))
+      .then((d) => setStatus({ open: Boolean(d.open), remaining: d.remaining ?? null, total: d.total ?? 5, configured: d.configured, closesAt: d.closesAt ?? null, intake: d.intake ?? null, credit: Boolean(d.credit), held: Boolean(d.held) }))
       .catch(() => setStatus({ open: true, remaining: null, total: 5 }));
   }, []);
   return status;

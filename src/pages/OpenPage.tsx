@@ -108,6 +108,9 @@ export default function OpenPage({ live = false, advisory = false, growth = fals
   usePageVisits('/founding', '90 Day Install', live && !advisory && !growth && !paid);
   const status = useStatus();
   const feb = status?.intake === 'february';
+  /* Sean, 4 Dec: Jack's held January place. His link shows January, at the February price less his credit. */
+  const held = !!status?.held;
+  const month = (t: string) => (held ? t.replace(/February/g, 'January') : t);
   const loc = growth ? 'growth' : advisory ? 'advisory' : live ? 'founding' : 'open';
 
   if (paid) return <Paid />;
@@ -251,7 +254,7 @@ export default function OpenPage({ live = false, advisory = false, growth = fals
             {/* Review notes, 22 Nov: one clear message, join now, implementation in January. */}
             <Eyebrow dark>Access today</Eyebrow>
             {/* Sean, 22 Nov: two lines. */}
-            <H dark className="mt-4">Get access now.<br />Begin 1:1 implementation in February.</H>
+            <H dark className="mt-4">Get access now.<br />{month('Begin 1:1 implementation in February.')}</H>
           </Section>
           <StartTodayShowcase />
         </div>
@@ -377,8 +380,8 @@ export default function OpenPage({ live = false, advisory = false, growth = fals
           <Section className="rounded-3xl bg-white border-2 border-[#3B7DFF] p-7 md:p-12 text-center shadow-[0_30px_80px_-40px_rgba(59,125,255,0.6)]">
             {/* Sean, 22 Nov: "i think we still need this", his /founding price box. */}
             {/* Sean, 2 Dec: "saying jan has closed". */}
-            {feb && <p className="text-[#3B7DFF] text-[13px] font-semibold uppercase tracking-[0.18em] mb-3">January has closed</p>}
-            <p className="text-zinc-900 text-[17px] font-semibold">{feb ? 'February intake, paid in full' : 'Founding 5, paid in full by 30 November'}</p>
+            {feb && !held && <p className="text-[#3B7DFF] text-[13px] font-semibold uppercase tracking-[0.18em] mb-3">January has closed</p>}
+            <p className="text-zinc-900 text-[17px] font-semibold">{held ? 'January intake, paid in full' : feb ? 'February intake, paid in full' : 'Founding 5, paid in full by 30 November'}</p>
             {/* Sean, 24 Nov: show why it's $5,000, above the price. Brand Day credit links only. */}
             {status?.credit && (
               <div className="mt-5 max-w-xs mx-auto text-[16px] text-zinc-500 space-y-1.5">
@@ -388,7 +391,7 @@ export default function OpenPage({ live = false, advisory = false, growth = fals
             )}
             <p className="font-display text-5xl md:text-7xl font-extrabold tracking-[-0.03em] mt-3 whitespace-nowrap">{status?.credit ? (feb ? '$10,000' : '$5,000') : feb ? '$15,000' : '$10,000'} <span className="text-zinc-400 text-[0.3em] font-semibold tracking-normal">AUD + GST</span></p>
             {!feb && <p className="text-zinc-500 text-[16px] leading-relaxed mt-4">Once 5 are sold, price increases to <span className="text-zinc-900 font-semibold">$15,000 + GST</span> for February.</p>}
-            <p className="text-zinc-500 text-[16px] mt-2">1:1 guided implementation starts in the next available intake month, beginning February.</p>
+            <p className="text-zinc-500 text-[16px] mt-2">{month('1:1 guided implementation starts in the next available intake month, beginning February.')}</p>
             <div className="flex justify-center">
               <BuyButton status={status} location={`${loc}-price`} label={CTA} hideSpots className={`mt-7 ${BLUE}`} />
             </div>
@@ -458,7 +461,7 @@ export default function OpenPage({ live = false, advisory = false, growth = fals
                   <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#3B7DFF]/10"><Icon className="w-5 h-5 text-[#3B7DFF]" strokeWidth={1.75} /></span>
                   <div className="min-w-0">
                     <p className="text-[#3B7DFF] text-[12px] uppercase tracking-widest font-semibold">Step {i + 1}</p>
-                    <p className="text-zinc-900 text-lg leading-snug mt-0.5">{t}</p>
+                    <p className="text-zinc-900 text-lg leading-snug mt-0.5">{month(t)}</p>
                   </div>
                 </li>
               ))}
