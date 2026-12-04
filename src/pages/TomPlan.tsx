@@ -298,7 +298,7 @@ export default function TomPlan() {
   return (
     <PasswordGate storageKey="tom-unlocked">
     <div className="min-h-screen bg-base">
-      <SEO title="Tom - YouTube, short form and VSL" description="YouTube, short form and VSL plan." path="/tom" noIndex />
+      <SEO title="Tom - Brand, content & positioning" description="Brand, content & positioning plan." path="/tom" noIndex />
       <div className="fixed top-0 left-0 right-0 z-[60] gradient-border-top" />
 
       {/* HERO */}
@@ -308,9 +308,9 @@ export default function TomPlan() {
             <div className="accent-line mb-8" />
             <p className="text-sm font-medium text-zinc-500 uppercase tracking-widest mb-5">For Tom</p>
             <h1 className="font-display text-3xl md:text-4xl lg:text-5xl font-extrabold tracking-[-0.03em] text-white leading-[1.08] mb-2">
-              YouTube, short form
+              Brand, content
               <br />
-              <span className="text-zinc-500">and VSL.</span>
+              <span className="text-zinc-500">&amp; positioning.</span>
             </h1>
           </Section>
         </div>
