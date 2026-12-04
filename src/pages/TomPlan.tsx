@@ -692,7 +692,7 @@ export default function TomPlan() {
               </Card>
               <Card title="Idea">
                 <p className="font-display text-xl font-extrabold text-white mb-2">The One Problem Business Model</p>
-                <P>Become the solution to your audience's most valuable problem.</P>
+                <P>(Not sold on the name) but the idea is own a problem.</P>
               </Card>
               <Card title="Mechanism">
                 <p className="font-display text-xl font-extrabold text-white mb-2">The 100</p>
