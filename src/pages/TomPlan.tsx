@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Check, Copy } from 'lucide-react';
 import Footer from '../components/Footer';
 import SEO from '../components/SEO';
 import { Tabs } from '../components/undeniable/Bits';
@@ -251,7 +251,71 @@ const TABS = [
   { id: 'frameworks', label: 'Frameworks' },
   { id: 'vsl', label: 'VSL' },
   { id: 'positioning', label: 'Positioning' },
+  { id: 'prompts', label: 'Prompts' },
 ];
+
+/* ---------------- Prompts. Sean's pasted text, kept word for word (5 Dec). Add more to the list and each gets its own copy button. ---------------- */
+
+const PROMPTS: { title: string; text: string }[] = [
+  {
+    title: 'Content data pull',
+    text: `Run the content data pull for (name), Instagram @(handle).
+
+I want true data on views, topic and hook across all the pieces of content they've put out over the past 365 days. Topic is very important. Don't use all the tokens on every single thing. Pull it once to a CSV with a subagent, then work off the aggregate patterns.
+
+1. Pull. Add the handle to the Sandcastles watchlist and pull every post from the past 365 days with search_my_videos. Keep views, likes, comments, date, caption, format, hook category and the link.
+
+2. Tag. Read the captions and build 7 to 10 topics for this person, each with 2 to 5 subtopics. Topics are what the post is about, specific enough to make more of. Every post gets one topic and one subtopic. Keep "Personal life and BTS" as the catch all.
+
+3. Baseline. Score every post against a rolling baseline, the median views of the 15 posts before it and the 15 after it. Don't use the yearly median.
+
+4. Rank. Rank the topics by hit rate, the share of a topic's posts at 2 x or more above baseline. Give me the top 7 topics that are absolutely cranking the most, with post count, hit rate and the subtopics under each.
+
+5. Hooks and angles. For each of the top 7 topics, a table of the top 5 performers with the specific hook, the specific angle, views, x above baseline, date and link. Use the spoken hook where Sandcastles already has it. Where it doesn't, spend up to (number) analyze_video credits, one per video. Past that, use the caption and mark it.
+
+6. Tiers. List every post at 10 x, 5 x, 3 x and 1.5 x above baseline with topic, hook, views, date and link. Then a separate list from 90 days and older of the highest performers that are 3 x above baseline.
+
+7. Put it in a Notion doc as a private draft, tables first, and send me the link.
+
+Sandcastles only has views, likes and comments. Shares, saves and sales aren't in it, so say that plainly and don't estimate them. If I've attached their Insights export, rank topics by shares per reach and use watch time to judge the hooks.`,
+  },
+];
+
+function PromptCard({ title, text }: { title: string; text: string }) {
+  const [copied, setCopied] = React.useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const el = document.createElement('textarea');
+      el.value = text;
+      el.style.position = 'fixed';
+      el.style.opacity = '0';
+      document.body.appendChild(el);
+      el.select();
+      document.execCommand('copy');
+      document.body.removeChild(el);
+    }
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 2000);
+  };
+  return (
+    <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6 md:p-7 shadow-[0_1px_0_rgba(255,255,255,0.04)_inset]">
+      <div className="flex items-center justify-between gap-4 mb-5 pb-4 border-b border-zinc-800">
+        <p className="font-display text-xl font-extrabold text-white">{title}</p>
+        <button
+          type="button"
+          onClick={copy}
+          className="inline-flex flex-shrink-0 items-center gap-2 rounded-lg border border-zinc-700 bg-zinc-800/60 px-3.5 py-2 text-sm font-semibold text-white transition-colors hover:border-blue-500/50 hover:bg-blue-500/10"
+        >
+          {copied ? <Check className="w-4 h-4 text-blue-400" /> : <Copy className="w-4 h-4" />}
+          {copied ? 'Copied' : 'Copy'}
+        </button>
+      </div>
+      <pre className="whitespace-pre-wrap break-words font-mono text-[0.875rem] leading-relaxed text-zinc-300">{text}</pre>
+    </div>
+  );
+}
 
 export default function TomPlan() {
   const ids = TABS.map((t) => t.id);
@@ -795,6 +859,20 @@ export default function TomPlan() {
             </div>
           </Wrap>
 
+        </>
+      )}
+
+      {tab === 'prompts' && (
+        <>
+          {/* PROMPTS */}
+          <Wrap>
+            <Kicker>Prompts</Kicker>
+            <div className="space-y-8">
+              {PROMPTS.map((p) => (
+                <PromptCard key={p.title} title={p.title} text={p.text} />
+              ))}
+            </div>
+          </Wrap>
         </>
       )}
 
