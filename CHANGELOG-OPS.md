@@ -185,3 +185,8 @@ lives at "Margot - Call breakdown" under Extra pages.
 - Tests: vitest 201/201.
 - Rollback: git revert 96e04e0 && git push origin main.
 - Why: Sean, 29 Nov ruling (no calendar invites to clients) and 2 Dec: "they just need to be able to get the access in their calendar".
+
+## 2026-12-06 · portal-invite-email: optional steps wording for team members
+- What: portal-invite-email takes `steps: true` and swaps the "Everything for the build lives there" line for Sean's three lines. Default email unchanged. Sent by contentengine.live portal-add-person.
+- Why: Sean, 6 Dec: "just say something along the lines of 'First step - watch the welcome video' Step two - watch the training videos we've assigned for you' Any questions or troubles, let me know'".
+- Rollback: git revert this commit and push, or Netlify Publish deploy on 0cf5f10.

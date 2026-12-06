@@ -9,7 +9,7 @@ import { contactUrl, findOrCreateByEmail, sendEmail } from "./_ghl";
   tradie the opportunity to get linked directly in".
 
   POST, header x-call-context-key: <CALL_CONTEXT_SECRET>
-  { name, email, url, existing }  ->  { sent, reason? }
+  { name, email, url, existing, steps? }  ->  { sent, reason? }
   Same wording as portal-chase. Reuses CALL_CONTEXT_SECRET (no new variable:
   this site is at Netlify's 4KB function environment limit).
 */
@@ -44,7 +44,16 @@ export const handler: Handler = async (event) => {
     body.existing
       ? `<p>Your portal is ready. <a href="${esc(url)}">Log in here</a>.</p>`
       : `<p>Your portal is set up and waiting. <a href="${esc(url)}">Set your password</a> and you are in.</p>`,
-    `<p>Everything for the build lives there: your calls, your plan, the short form playbooks and the training.</p>`,
+    // Team members added to a live portal get the steps instead (Sean, 6 Dec 2026:
+    // "First step - watch the welcome video. Step two - watch the training videos
+    // we've assigned for you. Any questions or troubles, let me know").
+    ...(body.steps
+      ? [
+          `<p>First step - watch the welcome video.</p>`,
+          `<p>Step two - watch the training videos we've assigned for you.</p>`,
+          `<p>Any questions or troubles, let me know.</p>`,
+        ]
+      : [`<p>Everything for the build lives there: your calls, your plan, the short form playbooks and the training.</p>`]),
     `<p>Sean</p>`,
   ].join(""));
   console.log("portal-invite-email", sent ? "sent" : `not sent: ${reason}`, contactUrl(contactId));
