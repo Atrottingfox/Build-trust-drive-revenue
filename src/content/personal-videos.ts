@@ -22,6 +22,22 @@ export const PERSONAL_VIDEOS: Record<string, PersonalVideo> = {
     name: 'Jay',
     length: '5:39',
   },
+  ben: {
+    name: 'Ben Nash',
+    length: '5:32',
+  },
+  jack: {
+    name: 'Jack Henderson',
+    length: '8:05',
+  },
+  jeremy: {
+    name: 'Jeremy',
+    length: '10:25',
+  },
+  'redom-and-christian': {
+    name: 'Redom & Christian',
+    length: '17:41',
+  },
   // example: {
   //   name: 'Jacob',
   //   length: '4:12',
