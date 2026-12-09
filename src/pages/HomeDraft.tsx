@@ -121,7 +121,7 @@ export default function HomeDraft({ live = false }: { live?: boolean } = {}) {
       {live ? (
         <SEO
           title="Own Your Category. The Content Authority Engine for 7 & 8 figure founders"
-          description="The media infrastructure behind Australia's fastest growing companies."
+          description="Sean Fox builds Authority Engines. A 90 day content system that turns founder expertise into a media operating system. Without you becoming a full time creator."
           path="/"
         />
       ) : (
