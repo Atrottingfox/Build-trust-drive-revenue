@@ -48,6 +48,7 @@ Disallow: /undeniable-notes
 Disallow: /linkninja
 Disallow: /theprofitanalyst
 Disallow: /thenextstage
+Disallow: /v/
 # Anchored: a bare /brand would prefix-match /brand-day, which is Allow-listed above.
 Disallow: /brand$
 

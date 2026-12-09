@@ -1,6 +1,7 @@
 import React, { Suspense, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 const Home = React.lazy(() => import('./pages/Home'));
+const PersonalVideo = React.lazy(() => import('./pages/PersonalVideo'));
 const HomeDraft = React.lazy(() => import('./pages/HomeDraft'));
 const DFY = React.lazy(() => import('./pages/DFY'));
 const Accelerator = React.lazy(() => import('./pages/Accelerator'));
@@ -93,6 +94,7 @@ const Brand = React.lazy(() => import('./pages/Brand'));
 
 
 import { Navigation } from './components/ui/Navigation';
+import { SiteOpener } from './components/Opener';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -106,6 +108,8 @@ export default function App() {
   return (
     <Router>
       <ScrollToTop />
+      {/* Sean, 10 Dec: the logo opener, first time only (shared with /v/ pages). */}
+      <SiteOpener />
       <Navigation />
       <Suspense fallback={
         <div className="flex justify-center items-center min-h-screen bg-base text-white text-xl">
@@ -114,6 +118,8 @@ export default function App() {
       }>
         <Routes>
           <Route path="/" element={<HomeDraft live />} />
+          {/* Personal videos, one per person. List in src/content/personal-videos.ts. Unlisted, noindex. */}
+          <Route path="/v/:slug" element={<PersonalVideo />} />
           <Route path="/dfy" element={<DFY />} />
           <Route path="/accelerator" element={<Accelerator />} />
           <Route path="/content-archetype" element={<ContentArchetypeAssessment />} />
