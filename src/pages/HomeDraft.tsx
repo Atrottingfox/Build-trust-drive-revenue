@@ -130,7 +130,7 @@ export default function HomeDraft({ live = false }: { live?: boolean } = {}) {
       <div className="fixed top-0 left-0 right-0 z-[60] gradient-border-top" />
       {/* Sean, 27 Nov: "it also needs to show private content advisory" */}
       {/* Sean, 27 Nov: plain words across the top of the page, "that's fine" to the drafted version. */}
-      <Hero eyebrow="Private content advisory" sub="The media infrastructure behind Australia's fastest growing companies." cta="Apply now" />
+      <Hero eyebrow="Private content advisory" sub="We help Australia's most established founders scale media to own their category." cta="Apply now" />
 
 
 
@@ -204,7 +204,6 @@ export default function HomeDraft({ live = false }: { live?: boolean } = {}) {
         <section className="py-24 md:py-32 relative" aria-label="Trusted by">
           {/* Trust line. Sean, 27 Nov: "just make it 100M+", then "there's a better place": with the logos. */}
           <h2 className="max-w-3xl mx-auto px-6 text-center font-display text-2xl md:text-4xl font-extrabold tracking-[-0.02em] leading-[1.15] mb-14" style={{ color: '#a1a1aa' }}>Built from experience behind companies representing <span className="text-white">$100M+</span> in combined revenue per year.</h2>
-          <p className="text-center text-sm font-medium text-zinc-500 uppercase tracking-widest">Trusted by</p>
           <ul className="max-w-5xl mx-auto px-6 lg:px-8 mt-12 grid grid-cols-2 md:grid-cols-5 gap-x-8 gap-y-12 items-center justify-items-center">
             {LOGOS.map((l) => (
               <li key={l.name} className="flex h-14 items-center">
@@ -237,7 +236,6 @@ export default function HomeDraft({ live = false }: { live?: boolean } = {}) {
       {/* Trusted by, down the bottom (Sean, 26 Nov) */}
       <div className="pt-24 md:pt-32">
         <section className="pb-24 md:pb-32" aria-label="Founders we have worked with">
-          <p className="text-center text-sm font-medium text-zinc-500 uppercase tracking-widest">Trusted by</p>
           <div className="trusted-marquee mt-8 overflow-hidden py-4">
             <div className="trusted-track faces-track flex w-max">
               <FaceRow />
@@ -253,7 +251,7 @@ export default function HomeDraft({ live = false }: { live?: boolean } = {}) {
         <div className="max-w-6xl mx-auto px-6 lg:px-8 text-center">
           <Fade>
             <p className="text-sm font-medium text-zinc-500 uppercase tracking-[0.25em]">The Authority Engine</p>
-            <h2 className="mt-8 font-display text-5xl md:text-7xl lg:text-[88px] font-extrabold tracking-[-0.045em] leading-[0.95] bg-gradient-to-b from-white via-white to-zinc-500 bg-clip-text text-transparent pb-3">It's time to own your category.</h2>
+            <h2 className="mt-8 font-display text-5xl md:text-7xl lg:text-[88px] font-extrabold tracking-[-0.045em] leading-[0.95] bg-gradient-to-b from-white via-white to-zinc-500 bg-clip-text text-transparent pb-3">Own your category.</h2>
           </Fade>
           {/* Sean, 27 Nov, his words: one line each under Own your category. */}
           {/* Sean, 30 Nov: the three lines stacked, one above the other. */}
