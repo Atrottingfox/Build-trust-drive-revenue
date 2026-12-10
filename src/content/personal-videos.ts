@@ -38,7 +38,7 @@ export const PERSONAL_VIDEOS: Record<string, PersonalVideo> = {
   },
   'scott-oneil': {
     name: 'Scott Oneil',
-    length: '4:36',
+    length: '4:19',
   },
   'nathan-perdriau': {
     name: 'Nathan Perdriau',
