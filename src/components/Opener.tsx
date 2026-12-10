@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useLocation } from 'react-router-dom';
 
@@ -8,13 +8,27 @@ import { useLocation } from 'react-router-dom';
   behind it. Then the lockup lifts away. About 2 seconds, then a clean focus pull to the page. A tap skips it,
   reduced motion never sees it.
 
-  Used two ways:
-  - <Opener> on the personal video pages (/v/:slug).
-  Both first time only (Sean, 10 Dec): one shared flag, so once someone has
-  seen it anywhere on the site they never see it again.
+  Used two ways, both first time only (Sean, 10 Dec): one shared flag, so once
+  someone has seen it anywhere on the site they never see it again.
+  - <VideoOpener> in App, on the personal video pages (/v/:slug).
   - <SiteOpener> in App, once per browser: the first time someone lands on the
     site. Never on page to page clicks, never on a return visit.
+
+  Both live in the main bundle, so the opener IS the loading screen (Sean,
+  10 Dec: no "Loading..." before the A). On a video page it starts the moment
+  the page opens and holds until the video page has arrived. Anyone who has
+  already seen it gets <LoadingMark>: the still A, only if loading is slow.
 */
+
+/* This page's video, written into the HTML by
+   netlify/edge-functions/personal-video.ts. null: not a video. Absent: vite
+   dev, where no edge function runs. */
+export type VideoInfo = { slug: string; name: string; length: string };
+declare global {
+  interface Window {
+    __AE_VIDEO__?: VideoInfo | null;
+  }
+}
 
 const OUTER = 'M16 2 L30 33 L18 33 L16 28 L14 33 L2 33 Z';
 const INNER = 'M16 12 L20 22 L12 22 Z';
@@ -121,6 +135,92 @@ export function markSeen() {
   } catch {
     /* ignore */
   }
+}
+
+/* The video pages' two colours, shared with src/pages/PersonalVideo.tsx.
+   ?tone=light is the preview of the light version. */
+export const VIDEO_TONE = {
+  dark: { bg: '#0B0B0A', fg: '#ECE8E0' },
+  light: { bg: '#EEEAE3', fg: '#22201C' },
+};
+export function videoTone(search: string) {
+  return new URLSearchParams(search).get('tone') === 'light' ? VIDEO_TONE.light : VIDEO_TONE.dark;
+}
+
+/* Between <VideoOpener> (main bundle) and the video page (its own chunk):
+   whether the opener is showing, and whether the page has arrived. */
+let videoIntro = false;
+let videoReady = false;
+const listeners = new Set<() => void>();
+const emit = () => listeners.forEach((fn) => fn());
+const subscribe = (fn: () => void) => {
+  listeners.add(fn);
+  return () => {
+    listeners.delete(fn);
+  };
+};
+export const useVideoIntro = () => useSyncExternalStore(subscribe, () => videoIntro);
+const useVideoReady = () => useSyncExternalStore(subscribe, () => videoReady);
+export function markVideoReady() {
+  if (videoReady) return;
+  videoReady = true;
+  emit();
+}
+
+/* The personal video pages, first visit only. Lifts away once it has run its
+   two seconds AND the page is there behind it, never before. */
+export function VideoOpener() {
+  const { pathname, search } = useLocation();
+  const reduce = useReducedMotion();
+  /* null from the server means the link is not a video: no opener, straight
+     to "no longer active", as before. */
+  const known = typeof window === 'undefined' || window.__AE_VIDEO__ !== null;
+  const [show, setShow] = useState(() => {
+    const s = pathname.startsWith('/v/') && known && !reduce && !seen();
+    videoIntro = s;
+    return s;
+  });
+  const [timeUp, setTimeUp] = useState(false);
+  const ready = useVideoReady();
+  const tone = videoTone(search);
+
+  useEffect(() => {
+    if (show) markSeen();
+  }, [show]);
+  useEffect(() => {
+    if (show && timeUp && ready) setShow(false);
+  }, [show, timeUp, ready]);
+  useEffect(() => {
+    if (videoIntro !== show) {
+      videoIntro = show;
+      emit();
+    }
+  }, [show]);
+
+  return (
+    <AnimatePresence>
+      {show && <Opener key="video-opener" bg={tone.bg} fg={tone.fg} rest={0.35} onDone={() => setTimeUp(true)} />}
+    </AnimatePresence>
+  );
+}
+
+/* The Suspense fallback. Never words: the A, still, fading in only if the
+   page takes more than a moment. While the opener is playing it is just the
+   background, so there is only ever one A on screen. */
+export function LoadingMark({ bg, fg, cover }: { bg: string; fg: string; cover: boolean }) {
+  const intro = useVideoIntro();
+  return (
+    <div
+      className={cover ? 'fixed inset-0 z-[100] flex items-center justify-center' : 'flex min-h-screen items-center justify-center'}
+      style={{ background: bg }}
+    >
+      {!intro && (
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.9, delay: 0.4, ease: SOFT }}>
+          <Mark color={fg} draw={false} size={44} />
+        </motion.div>
+      )}
+    </div>
+  );
 }
 
 /* Site wide, first visit only. The personal video pages run their own. */
