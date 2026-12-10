@@ -4,7 +4,7 @@ import { useInView } from 'react-intersection-observer';
 import { ArrowRight, Check, X } from 'lucide-react';
 import Footer from '../components/Footer';
 import SEO from '../components/SEO';
-import { trackCta, SRC_PARAM } from '../lib/track';
+import { trackCta } from '../lib/track';
 
 function Section({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   const [ref, inView] = useInView({ triggerOnce: true, threshold: 0.05 });
@@ -52,18 +52,23 @@ const Crosses = ({ items }: { items: string[] }) => (
 );
 
 /*
-  Same contract as /offer: every CTA lands on /builder, and `location` names the
-  block that did the convincing so it shows up in GA4 and on the application.
+  Pay direct (Sean, 10 Dec 2026): every CTA goes to the $5,000 Strategy Day
+  Stripe link, the same one /lock-in and /geronimo used. `location` still names
+  the block that did the convincing so it shows up in GA4.
 */
+const STRIPE_LINK = 'https://buy.stripe.com/14A3co6uA0Vi5Swfdh0000h';
+
 const Cta = ({
-  label = 'Apply now',
+  label = 'Book the Strategy Day',
   location,
   note,
   className = '',
 }: { label?: string; location: string; note?: string; className?: string }) => (
   <div className={className}>
     <a
-      href={`/builder?${SRC_PARAM}=${location}`}
+      href={STRIPE_LINK}
+      target="_blank"
+      rel="noopener noreferrer"
       onClick={() => trackCta(location)}
       className="btn-shine inline-flex items-center gap-2 bg-white text-black px-7 py-3.5 rounded-full text-[15px] font-semibold hover:bg-zinc-100 transition-colors shadow-[0_0_30px_-5px_rgba(255,255,255,0.12)]"
     >
@@ -139,7 +144,7 @@ export default function BrandDayOffer() {
             <p className="text-zinc-400 leading-relaxed">
               We map your brand, your exact ideal buyer, the beliefs that drive their purchase, and the specific content required to take somebody from stranger to advocate.
             </p>
-            <Cta label="Apply for a Strategy Day" location="brandday-hero" className="mt-10" />
+            <Cta location="brandday-hero" className="mt-10" />
           </Section>
         </div>
       </section>
@@ -399,9 +404,7 @@ export default function BrandDayOffer() {
             <H2>What happens next.</H2>
             <ol className="space-y-4 mt-8">
               {[
-                'Apply.',
-                'We review your offer, audience, content, and current sales path.',
-                'If there is a fit, you secure your day with a $5,000 AUD payment.',
+                'Secure your day with a $5,000 AUD payment.',
                 'We complete a short preparation process.',
                 'We spend one focused day mapping the content required to create qualified demand.',
               ].map((t, i) => (
@@ -422,7 +425,7 @@ export default function BrandDayOffer() {
         <div className="max-w-3xl mx-auto px-6 lg:px-8 text-center">
           <Section>
             <div className="accent-line mx-auto mb-10" />
-            <H2>Apply for a Strategy Day.</H2>
+            <H2>Book the Strategy Day.</H2>
             <p className="text-zinc-400 leading-relaxed mt-6 max-w-xl mx-auto">
               The goal is not more content. The goal is content that makes the right people understand:
             </p>
@@ -439,7 +442,7 @@ export default function BrandDayOffer() {
               <p>One strategy to connect content to revenue.</p>
               <p>One clear system for creating demand.</p>
             </div>
-            <Cta label="Apply now" location="brandday-apply" />
+            <Cta location="brandday-apply" />
           </Section>
         </div>
       </section>
