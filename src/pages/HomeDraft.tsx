@@ -134,6 +134,38 @@ export default function HomeDraft({ live = false }: { live?: boolean } = {}) {
 
 
 
+      {/* Sean, 10 Dec: flip What you get and How it works. How it works first. */}
+      {/* Sean, 27 Nov: "i'm not selling the program. i'm selling that i know my shit ... we could keep the old how it works" */}
+      {/* HOW IT WORKS: Brand, Content, Scale */}
+      {/* Sean, 30 Nov: back to the alternating layout with videos. Media Operating System line stays out. */}
+      <section id="engine" className="py-24 md:py-32 relative">
+        <div className="max-w-6xl mx-auto px-6 lg:px-8">
+          <Fade>
+            <Kicker>How it works</Kicker>
+            <H2>Brand. Content. Scale.</H2>
+          </Fade>
+          <div className="mt-16 space-y-16 md:space-y-24">
+            {PILLARS.map((st, i) => (
+              <Fade key={st.title} className="grid md:grid-cols-2 gap-8 md:gap-14 items-center">
+                <div className={i % 2 ? 'md:order-2' : ''}>
+                  <p aria-hidden="true" className="font-display text-[72px] md:text-[96px] font-extrabold leading-none tracking-[-0.05em] text-zinc-800 select-none">{String(i + 1).padStart(2, '0')}</p>
+                  <p className="text-sm font-medium text-zinc-500 uppercase tracking-widest mt-2">{st.title}</p>
+                  <h3 className="font-display text-3xl md:text-4xl font-extrabold tracking-[-0.03em] leading-[1.08] text-white mt-3">{st.line}</h3>
+                  <p className="text-zinc-400 text-[16px] leading-relaxed mt-4">{st.body}</p>
+                  <ul className="mt-6 space-y-2">{st.items.map((t) => <li key={t} className="flex items-start gap-2.5 text-zinc-300 text-[15px]"><Check className="w-4 h-4 mt-0.5 shrink-0 text-zinc-500" strokeWidth={2.5} />{t}</li>)}</ul>
+                </div>
+                <div className={i % 2 ? 'md:order-1' : ''}>
+                  <Media src={st.img} alt={st.alt} className={`w-full aspect-video rounded-2xl border border-zinc-800/60 ${'full' in st ? 'object-contain bg-[#0d0f14]' : 'object-cover object-top'}`} />
+                </div>
+              </Fade>
+            ))}
+          </div>
+        </div>
+        <div className="absolute bottom-0 left-0 right-0 gradient-line" />
+      </section>
+
+      {/* Client results removed, Sean 28 Nov: "i think we can remove". */}
+
       {/* Sean, 27 Nov: "get rid of trust gap section, we move up the private growth advisory section" */}
       {/* WHAT YOU GET, his /founding cards */}
       <section className="py-24 md:py-32 relative">
@@ -166,37 +198,6 @@ export default function HomeDraft({ live = false }: { live?: boolean } = {}) {
           </div>
           <div className="mt-12 flex justify-center"><Go /></div>
         </div>
-      </section>
-
-      {/* Client results removed, Sean 28 Nov: "i think we can remove". */}
-
-      {/* Sean, 27 Nov: "i'm not selling the program. i'm selling that i know my shit ... we could keep the old how it works" */}
-      {/* HOW IT WORKS: Brand, Content, Scale */}
-      {/* Sean, 30 Nov: back to the alternating layout with videos. Media Operating System line stays out. */}
-      <section id="engine" className="py-24 md:py-32 relative">
-        <div className="max-w-6xl mx-auto px-6 lg:px-8">
-          <Fade>
-            <Kicker>How it works</Kicker>
-            <H2>Brand. Content. Scale.</H2>
-          </Fade>
-          <div className="mt-16 space-y-16 md:space-y-24">
-            {PILLARS.map((st, i) => (
-              <Fade key={st.title} className="grid md:grid-cols-2 gap-8 md:gap-14 items-center">
-                <div className={i % 2 ? 'md:order-2' : ''}>
-                  <p aria-hidden="true" className="font-display text-[72px] md:text-[96px] font-extrabold leading-none tracking-[-0.05em] text-zinc-800 select-none">{String(i + 1).padStart(2, '0')}</p>
-                  <p className="text-sm font-medium text-zinc-500 uppercase tracking-widest mt-2">{st.title}</p>
-                  <h3 className="font-display text-3xl md:text-4xl font-extrabold tracking-[-0.03em] leading-[1.08] text-white mt-3">{st.line}</h3>
-                  <p className="text-zinc-400 text-[16px] leading-relaxed mt-4">{st.body}</p>
-                  <ul className="mt-6 space-y-2">{st.items.map((t) => <li key={t} className="flex items-start gap-2.5 text-zinc-300 text-[15px]"><Check className="w-4 h-4 mt-0.5 shrink-0 text-zinc-500" strokeWidth={2.5} />{t}</li>)}</ul>
-                </div>
-                <div className={i % 2 ? 'md:order-1' : ''}>
-                  <Media src={st.img} alt={st.alt} className={`w-full aspect-video rounded-2xl border border-zinc-800/60 ${'full' in st ? 'object-contain bg-[#0d0f14]' : 'object-cover object-top'}`} />
-                </div>
-              </Fade>
-            ))}
-          </div>
-        </div>
-        <div className="absolute bottom-0 left-0 right-0 gradient-line" />
       </section>
 
 
