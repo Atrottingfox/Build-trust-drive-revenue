@@ -1,5 +1,6 @@
 import type { Handler } from "@netlify/functions";
 import { getContact } from "./_ghl";
+import { isVideoPath } from "../../src/lib/videoPath";
 
 /*
   Posts visits to unlisted client pages into Slack. Called by usePageVisits,
@@ -97,7 +98,7 @@ const handler: Handler = async (event) => {
 
   let text: string;
   const v = b.video;
-  if (b.kind === "summary" && path.startsWith("/v/") && v && typeof v === "object") {
+  if (b.kind === "summary" && isVideoPath(path) && v && typeof v === "object") {
     /* Sean, 10 Dec: one line per video page visit. Name, how much, what speed. */
     const num = (x: unknown, max: number) => Math.max(0, Math.min(max, Number(x) || 0));
     const total = num(v.duration, 36000);

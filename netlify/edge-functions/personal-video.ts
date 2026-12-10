@@ -3,6 +3,7 @@ import {
   PERSONAL_VIDEOS,
   PERSONAL_VIDEO_ALIASES,
 } from "../../src/content/personal-videos.ts";
+import { videoSlugFromPath } from "../../src/lib/videoPath.ts";
 
 /*
   /v/<slug>: the personal video pages. Sean, 10 Dec: nobody should be able to
@@ -36,12 +37,7 @@ export default async (request: Request, context: Context) => {
     return new Response(res.body, { status: res.status, headers });
   }
 
-  let asked = "";
-  try {
-    asked = decodeURIComponent(pathname.slice("/v/".length)).replace(/\/+$/, "").toLowerCase();
-  } catch {
-    /* a malformed address is just an unknown one */
-  }
+  const asked = videoSlugFromPath(pathname) ?? "";
   const key = Object.hasOwn(PERSONAL_VIDEO_ALIASES, asked) ? PERSONAL_VIDEO_ALIASES[asked] : asked;
   const entry = Object.hasOwn(PERSONAL_VIDEOS, key) ? PERSONAL_VIDEOS[key] : undefined;
   const video = entry ? { slug: key, name: entry.name, length: entry.length } : null;
@@ -57,6 +53,7 @@ export default async (request: Request, context: Context) => {
 };
 
 export const config = {
-  path: "/v/*",
+  /* /todelete: a video page at the top of the site (src/lib/videoPath.ts). */
+  path: ["/v/*", "/todelete"],
   excludedPath: ["/v/*.mp4", "/v/*.jpg"],
 };

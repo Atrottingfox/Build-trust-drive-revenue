@@ -1,6 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useLocation } from 'react-router-dom';
+import { isVideoPath } from '../lib/videoPath';
 
 /*
   The logo opener (Sean, 10 Dec): the A outline draws quickly, then the fill
@@ -176,7 +177,7 @@ export function VideoOpener() {
      to "no longer active", as before. */
   const known = typeof window === 'undefined' || window.__AE_VIDEO__ !== null;
   const [show, setShow] = useState(() => {
-    const s = pathname.startsWith('/v/') && known && !reduce && !seen();
+    const s = isVideoPath(pathname) && known && !reduce && !seen();
     videoIntro = s;
     return s;
   });
@@ -227,7 +228,7 @@ export function LoadingMark({ bg, fg, cover }: { bg: string; fg: string; cover: 
 export function SiteOpener() {
   const { pathname } = useLocation();
   const reduce = useReducedMotion();
-  const [show, setShow] = useState(() => !reduce && !pathname.startsWith('/v/') && !seen());
+  const [show, setShow] = useState(() => !reduce && !isVideoPath(pathname) && !seen());
 
   useEffect(() => {
     if (show) markSeen();

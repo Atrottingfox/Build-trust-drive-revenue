@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { isVideoPath, videoSlugFromPath } from "../src/lib/videoPath";
 
 /*
   The personal video pages (/v/<slug>) must only be found by the person Sean
@@ -43,5 +44,18 @@ describe("personal video pages stay unlisted", () => {
   it("every /v/ response is noindex", () => {
     expect(readFileSync(join(root, "netlify.toml"), "utf8")).toMatch(/for = "\/v\/\*"[\s\S]{0,80}X-Robots-Tag = "noindex/);
     expect(readFileSync(join(root, "netlify/edge-functions/personal-video.ts"), "utf8")).toMatch(/X-Robots-Tag/);
+  });
+
+  /* Sean, 11 Dec: authorityengine.com.au/todelete, no /v/. The edge function
+     must be told about the address or the page gets no entry and reads
+     "no longer active". */
+  it("the top level video page is wired end to end", () => {
+    expect(videoSlugFromPath("/todelete")).toBe("todelete");
+    expect(videoSlugFromPath("/todelete/")).toBe("todelete");
+    expect(videoSlugFromPath("/v/jay")).toBe("jay");
+    expect(videoSlugFromPath("/brand-day")).toBeNull();
+    expect(isVideoPath("/")).toBe(false);
+    expect(readFileSync(join(root, "netlify/edge-functions/personal-video.ts"), "utf8")).toMatch(/path: \["\/v\/\*", "\/todelete"\]/);
+    expect(readFileSync(join(root, "src/App.tsx"), "utf8")).toMatch(/path="\/todelete" element={<PersonalVideo slug="todelete" \/>}/);
   });
 });

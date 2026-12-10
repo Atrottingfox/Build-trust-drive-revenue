@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useParams, useSearchParams } from 'react-router-dom';
+import { useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { motion } from 'framer-motion';
 import SEO from '../components/SEO';
@@ -237,8 +237,13 @@ function useVideo(slug: string): VideoInfo | null | undefined {
   return video;
 }
 
-export default function PersonalVideo() {
-  const { slug = '' } = useParams();
+/* slug is passed in for the pages that sit at the top of the site with no
+   /v/ (src/lib/videoPath.ts). Otherwise it comes from the address. */
+export default function PersonalVideo({ slug: fixed }: { slug?: string } = {}) {
+  const { slug: asked = '' } = useParams();
+  const slug = fixed ?? asked;
+  const { pathname } = useLocation();
+  const here = pathname.replace(/\/+$/, '').toLowerCase();
   const [params] = useSearchParams();
   const tone = params.get('tone') === 'light' ? TONES.light : TONES.dark;
   const video = useVideo(slug);
@@ -263,7 +268,7 @@ export default function PersonalVideo() {
   if (!video) {
     return (
       <main className={shell} style={{ background: tone.bg, color: tone.fg }}>
-        <SEO title="Video" description="A private video from The Authority Engine." path={`/v/${slug.toLowerCase()}`} noIndex />
+        <SEO title="Video" description="A private video from The Authority Engine." path={here} noIndex />
         {meta}
         <div className="flex min-h-full items-center justify-center px-6">
           <p className={caps} style={{ color: tone.soft }}>This link is no longer active</p>
@@ -277,7 +282,7 @@ export default function PersonalVideo() {
       <SEO
         title={video.name}
         description={`A private video for ${video.name}.`}
-        path={`/v/${video.slug}`}
+        path={here}
         image={`https://authorityengine.com.au/v/${video.slug}.jpg`}
         noIndex
       />
