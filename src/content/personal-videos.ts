@@ -18,11 +18,10 @@ export type PersonalVideo = {
 };
 
 export const PERSONAL_VIDEOS: Record<string, PersonalVideo> = {
-  /* Sean, 10 Dec: the Drive "Prospect video" folder. Jay is still the
-     9 Dec cut until the newer Drive file is on this Mac. */
+  /* Sean, 10 Dec: the Drive "Prospect video" folder. */
   'jay': {
     name: 'Jay',
-    length: '5:39',
+    length: '5:30',
   },
   'nick-sinclair': {
     name: 'Nick Sinclair',
