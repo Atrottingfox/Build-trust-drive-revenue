@@ -99,6 +99,23 @@ function send(body: Record<string, unknown>, leaving = false) {
   }
 }
 
+/*
+  Video watching, for the prospect video pages (Sean, 10 Dec: "I need to know
+  when someone goes onto their page and views the video and how much of the
+  video they view"). The player in src/pages/PersonalVideo.tsx reports here:
+  the first play sends its own Slack line straight away, and how much they
+  watched rides on the summary line when they leave.
+*/
+export type VideoWatch = { watched: number; furthest: number; duration: number };
+let videoWatch: VideoWatch | null = null;
+let videoPlayed: (() => void) | null = null;
+export function reportVideoWatch(v: VideoWatch) {
+  videoWatch = v;
+}
+export function reportVideoPlay() {
+  videoPlayed?.();
+}
+
 function clickLabel(el: Element): string {
   const text = (el.getAttribute('aria-label') || el.textContent || '').replace(/\s+/g, ' ').trim();
   return (text || el.getAttribute('href') || el.tagName.toLowerCase()).slice(0, 60);
@@ -131,7 +148,15 @@ export function usePageVisits(path: string, title: string, enabled: boolean) {
     let visibleSince = document.visibilityState === 'visible' ? Date.now() : 0;
     let maxScroll = 0;
     let sentSeconds = 0;
+    let sentWatched = -1;
     const clicks: string[] = [];
+    videoWatch = null;
+    let played = false;
+    videoPlayed = () => {
+      if (played) return;
+      played = true;
+      send({ ...base, kind: 'play' });
+    };
 
     const seconds = () => Math.round((activeMs + (visibleSince ? Date.now() - visibleSince : 0)) / 1000);
 
@@ -151,9 +176,11 @@ export function usePageVisits(path: string, title: string, enabled: boolean) {
 
     const summary = () => {
       const s = seconds();
-      if (s - sentSeconds < UPDATE_AFTER_SECONDS && !clicks.length) return;
+      const watched = videoWatch ? videoWatch.watched : -1;
+      if (s - sentSeconds < UPDATE_AFTER_SECONDS && !clicks.length && watched === sentWatched) return;
       sentSeconds = s;
-      send({ ...base, kind: 'summary', seconds: s, scroll: maxScroll, clicks: [...clicks] }, true);
+      sentWatched = watched;
+      send({ ...base, kind: 'summary', seconds: s, scroll: maxScroll, clicks: [...clicks], video: videoWatch ? { ...videoWatch } : null }, true);
       clicks.length = 0;
     };
 
@@ -180,6 +207,7 @@ export function usePageVisits(path: string, title: string, enabled: boolean) {
       document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('pagehide', summary);
       summary();
+      videoPlayed = null;
     };
   }, [path, title, enabled]);
 }

@@ -96,15 +96,34 @@ const handler: Handler = async (event) => {
   const from = [where(event.headers), device(event.headers["user-agent"] || "")].filter(Boolean).join(", ");
 
   let text: string;
-  if (b.kind === "summary") {
+  if (b.kind === "play") {
+    /* Prospect video pages: the moment they press play (Sean, 10 Dec). */
+    text = `${tag}${who || page}${title ? ` (${title})` : ""}: pressed play on the video (visit ${visit})`;
+  } else if (b.kind === "summary") {
     const seconds = Math.max(0, Math.min(86400, Number(b.seconds) || 0));
     const scroll = Math.max(0, Math.min(100, Number(b.scroll) || 0));
     const clicks = (Array.isArray(b.clicks) ? b.clicks : [])
       .slice(0, 20)
       .map((c: unknown) => clean(c, 60))
       .filter(Boolean);
+    /* Prospect video pages: how much of the video they watched. Watched is
+       seconds actually played through, so skipping ahead does not count. */
+    let watch = "";
+    if (b.video && typeof b.video === "object") {
+      const total = Math.max(0, Math.min(36000, Math.round(Number(b.video.duration) || 0)));
+      const cap = total || 36000;
+      const watched = Math.max(0, Math.min(cap, Math.round(Number(b.video.watched) || 0)));
+      const furthest = Math.max(0, Math.min(cap, Math.round(Number(b.video.furthest) || 0)));
+      if (!watched) watch = ", did not watch the video";
+      else {
+        watch = `, watched ${duration(watched)}` + (total ? ` of ${duration(total)} (${Math.round((watched / total) * 100)}%)` : "");
+        if (furthest - watched > 15) watch += `, skipped ahead as far as ${duration(furthest)}`;
+      }
+    }
     text =
-      `${tag}${who || page}: ${duration(seconds)} on the page, scrolled ${scroll}%` +
+      `${tag}${who || page}${title && b.video ? ` (${title})` : ""}: ${duration(seconds)} on the page` +
+      watch +
+      `, scrolled ${scroll}%` +
       (clicks.length ? `, clicked: ${clicks.map((c: string) => `"${c}"`).join(", ")}` : ", no clicks") +
       ` (visit ${visit}, Clarity tag visit=${visit})`;
   } else {

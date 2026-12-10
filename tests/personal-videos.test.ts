@@ -45,3 +45,30 @@ describe("personal video pages stay unlisted", () => {
     expect(readFileSync(join(root, "netlify/edge-functions/personal-video.ts"), "utf8")).toMatch(/X-Robots-Tag/);
   });
 });
+
+/* Sean, 10 Dec: Slack has to say when they press play and how much of the
+   video they watched. Skipping ahead must not count as watching. */
+describe("video watching reaches Slack", () => {
+  it("play and watched lines", async () => {
+    const posted: string[] = [];
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = (async (_u: unknown, o: { body: string }) => {
+      posted.push(JSON.parse(o.body).text);
+      return new Response("ok");
+    }) as unknown as typeof fetch;
+    process.env.SLACK_WEBHOOK_VISITS = "https://hooks.slack.test/x";
+    try {
+      const { handler } = await import("../netlify/functions/page-visit");
+      const base = { visitId: "abc12345", path: "/v/jay", title: "Jay" };
+      const call = (b: object) => handler({ httpMethod: "POST", headers: {}, body: JSON.stringify(b) } as never, {} as never);
+      await call({ ...base, kind: "play" });
+      await call({ ...base, kind: "summary", seconds: 15, scroll: 0, clicks: [], video: { watched: 13, furthest: 123, duration: 331 } });
+      await call({ ...base, kind: "summary", seconds: 22, scroll: 0, clicks: [], video: { watched: 0, furthest: 0, duration: 331 } });
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+    expect(posted[0]).toContain("pressed play on the video");
+    expect(posted[1]).toContain("watched 13s of 5m 31s (4%), skipped ahead as far as 2m 03s");
+    expect(posted[2]).toContain("did not watch the video");
+  });
+});

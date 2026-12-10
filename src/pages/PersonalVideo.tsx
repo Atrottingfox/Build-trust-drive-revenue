@@ -4,6 +4,7 @@ import { Helmet } from 'react-helmet-async';
 import { motion } from 'framer-motion';
 import SEO from '../components/SEO';
 import { Mark, VIDEO_TONE, markVideoReady, useVideoIntro, type VideoInfo } from '../components/Opener';
+import { reportVideoPlay, reportVideoWatch } from '../lib/pageVisits';
 
 /*
   /v/:slug - a private video for one person (CEOs of 9 figure companies).
@@ -47,6 +48,47 @@ function Player({ slug, length, tone, ready }: { slug: string; length: string; t
   const [started, setStarted] = useState(false);
   const [rate, setRate] = useState(1);
   const sent = useRef(new Set<number>());
+
+  /* Slack (Sean, 10 Dec): did they press play, and how much did they watch.
+     Watched counts each second of the video they actually played through, so
+     skipping ahead or rewatching does not inflate it. Furthest is the latest
+     point they reached. */
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    let watchedSecs = new Set<number>();
+    let last = 0;
+    let furthest = 0;
+    const report = () =>
+      reportVideoWatch({ watched: watchedSecs.size, furthest: Math.round(furthest), duration: Math.round(v.duration || 0) });
+    report();
+    const onMeta = () => report();
+    const onPlay = () => reportVideoPlay();
+    const onTrack = () => {
+      const t = v.currentTime;
+      /* Small forward steps are playback; anything else is a seek. */
+      if (!v.seeking && t > last && t - last < 2) {
+        for (let s = Math.floor(last); s <= Math.floor(t); s++) watchedSecs.add(s);
+      }
+      last = t;
+      if (t > furthest) furthest = t;
+      report();
+    };
+    const onSeeked = () => {
+      last = v.currentTime;
+    };
+    v.addEventListener('loadedmetadata', onMeta);
+    v.addEventListener('play', onPlay);
+    v.addEventListener('timeupdate', onTrack);
+    v.addEventListener('seeked', onSeeked);
+    return () => {
+      v.removeEventListener('loadedmetadata', onMeta);
+      v.removeEventListener('play', onPlay);
+      v.removeEventListener('timeupdate', onTrack);
+      v.removeEventListener('seeked', onSeeked);
+      watchedSecs = new Set();
+    };
+  }, [slug]);
 
   useEffect(() => {
     const v = ref.current;
