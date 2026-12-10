@@ -47,7 +47,8 @@ const PILLARS = [
     title: 'Brand',
     line: 'Know exactly what you stand for',
     body: 'We uncover your voice, your positioning, and your story. We build your Buying Belief Map, then turn it into a documented brand your team executes from.',
-    items: ['Your Buying Belief Map', 'Your proof, organised', 'Your story, documented'],
+    /* Sean, 10 Dec: the old three were "terrible". Swapped for the day's outputs, his words from the Brand Demand Workbook list. */
+    items: ['Your exact avatar', 'Your positioning and category map', 'Your Buying Belief Map'],
     img: '/founding/step2-build-l.mp4',
     alt: 'Sean running a Strategy Day',
   },
