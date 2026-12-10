@@ -1,14 +1,19 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import SEO from '../components/SEO';
-import { Mark, Opener, markSeen, seen } from '../components/Opener';
-import { PERSONAL_VIDEOS, PERSONAL_VIDEO_ALIASES } from '../content/personal-videos';
+import { Mark, VIDEO_TONE, markVideoReady, useVideoIntro, type VideoInfo } from '../components/Opener';
 
 /*
   /v/:slug - a private video for one person (CEOs of 9 figure companies).
-  Entries live in src/content/personal-videos.ts. Unlisted, noindex.
+  Entries live in src/content/personal-videos.ts, but this page never imports
+  that list: the edge function (netlify/edge-functions/personal-video.ts)
+  writes this one entry into the HTML, so nobody holding one link can read the
+  other names. Unlisted, noindex.
+
+  The logo opener is <VideoOpener> in App, so it starts before this page has
+  even loaded and doubles as the loading screen.
 
   Design (Sean, 10 Dec): luxury brand, Aesop / Rolex. Just the video, done
   right. Almost no words, lots of space, sharp edges, slow fades. No site
@@ -21,8 +26,8 @@ import { PERSONAL_VIDEOS, PERSONAL_VIDEO_ALIASES } from '../content/personal-vid
 */
 
 const TONES = {
-  dark: { bg: '#0B0B0A', fg: '#ECE8E0', soft: 'rgba(236,232,224,0.5)', line: 'rgba(236,232,224,0.35)', logo: 'brightness(0) invert(0.92)' },
-  light: { bg: '#EEEAE3', fg: '#22201C', soft: 'rgba(34,32,28,0.5)', line: 'rgba(34,32,28,0.35)', logo: 'brightness(0) opacity(0.85)' },
+  dark: { ...VIDEO_TONE.dark, soft: 'rgba(236,232,224,0.5)', line: 'rgba(236,232,224,0.35)', logo: 'brightness(0) invert(0.92)' },
+  light: { ...VIDEO_TONE.light, soft: 'rgba(34,32,28,0.5)', line: 'rgba(34,32,28,0.35)', logo: 'brightness(0) opacity(0.85)' },
 };
 type Tone = (typeof TONES)['dark'];
 
@@ -180,21 +185,38 @@ const fade = (delay: number) => ({
   transition: { duration: 1.6, delay, ease: [0.25, 0.1, 0.25, 1] },
 });
 
+/* This page's entry: from the HTML in production. Under vite dev there is no
+   edge function, so the list is loaded there instead. import.meta.env.DEV is
+   false in a build, so that import never reaches the browser. */
+function useVideo(slug: string): VideoInfo | null | undefined {
+  const [video, setVideo] = useState<VideoInfo | null | undefined>(() =>
+    window.__AE_VIDEO__ !== undefined ? window.__AE_VIDEO__ : import.meta.env.DEV ? undefined : null,
+  );
+  useEffect(() => {
+    if (!import.meta.env.DEV || window.__AE_VIDEO__ !== undefined) return;
+    import('../content/personal-videos').then(({ PERSONAL_VIDEOS, PERSONAL_VIDEO_ALIASES }) => {
+      const asked = slug.toLowerCase();
+      const own = (o: object, k: string) => Object.prototype.hasOwnProperty.call(o, k);
+      const key = own(PERSONAL_VIDEO_ALIASES, asked) ? PERSONAL_VIDEO_ALIASES[asked] : asked;
+      const entry = own(PERSONAL_VIDEOS, key) ? PERSONAL_VIDEOS[key] : undefined;
+      setVideo(entry ? { slug: key, name: entry.name, length: entry.length } : null);
+    });
+  }, [slug]);
+  return video;
+}
+
 export default function PersonalVideo() {
   const { slug = '' } = useParams();
   const [params] = useSearchParams();
   const tone = params.get('tone') === 'light' ? TONES.light : TONES.dark;
-  const asked = slug.toLowerCase();
-  const key = PERSONAL_VIDEO_ALIASES[asked] ?? asked;
-  const entry = PERSONAL_VIDEOS[key];
-  const reduce = useReducedMotion();
-  /* First time only, shared with the site opener. */
-  const [intro, setIntro] = useState(() => !reduce && !seen());
+  const video = useVideo(slug);
+  /* The opener (in App) is showing. */
+  const intro = useVideoIntro();
   const [opened] = useState(intro);
+  /* Tells the opener the page is here, so it can lift away. */
   useEffect(() => {
-    if (opened) markSeen();
-  }, [opened]);
-  const endIntro = useCallback(() => setIntro(false), []);
+    if (video !== undefined) markVideoReady();
+  }, [video]);
 
   /* Covers the site header: this page stands alone. */
   const shell = 'fixed inset-0 z-[100] overflow-y-auto antialiased';
@@ -204,10 +226,12 @@ export default function PersonalVideo() {
     </Helmet>
   );
 
-  if (!entry) {
+  if (video === undefined) return <main className={shell} style={{ background: tone.bg }} />;
+
+  if (!video) {
     return (
       <main className={shell} style={{ background: tone.bg, color: tone.fg }}>
-        <SEO title="Video" description="A private video from The Authority Engine." path={`/v/${key}`} noIndex />
+        <SEO title="Video" description="A private video from The Authority Engine." path={`/v/${slug.toLowerCase()}`} noIndex />
         {meta}
         <div className="flex min-h-full items-center justify-center px-6">
           <p className={caps} style={{ color: tone.soft }}>This link is no longer active</p>
@@ -219,14 +243,13 @@ export default function PersonalVideo() {
   return (
     <main className={shell} style={{ background: tone.bg, color: tone.fg }}>
       <SEO
-        title={entry.name}
-        description={`A private video for ${entry.name}.`}
-        path={`/v/${key}`}
-        image={`https://authorityengine.com.au/v/${key}.jpg`}
+        title={video.name}
+        description={`A private video for ${video.name}.`}
+        path={`/v/${video.slug}`}
+        image={`https://authorityengine.com.au/v/${video.slug}.jpg`}
         noIndex
       />
       {meta}
-      <AnimatePresence>{intro && <Opener key="intro" bg={tone.bg} fg={tone.fg} rest={0.35} onDone={endIntro} />}</AnimatePresence>
 
       <div className="flex min-h-full flex-col">
         <header className="flex justify-center pt-9 md:pt-12">
@@ -246,7 +269,7 @@ export default function PersonalVideo() {
             transition={{ duration: opened ? 1.9 : 1.6, delay: opened ? 0.45 : 0.9, ease: [0.25, 0.1, 0.25, 1] }}
             className="w-full max-w-[1040px] md:px-10"
           >
-            <Player slug={key} length={entry.length} tone={tone} ready={!intro} />
+            <Player slug={video.slug} length={video.length} tone={tone} ready={!intro} />
           </motion.div>
 
         </section>

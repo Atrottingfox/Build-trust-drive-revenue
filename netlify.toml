@@ -178,6 +178,16 @@
   force = true
 
 # Community call invites. Served as calendar files so phones offer to add them.
+# Personal videos (/v/*): nobody finds or indexes them but the person sent the
+# link (Sean, 10 Dec). This header covers the .mp4 and .jpg files; the pages get
+# theirs from netlify/edge-functions/personal-video.ts. Do NOT add /v/ to
+# robots.txt: a Disallow stops Google reading this noindex, so a link posted in
+# public could still be listed as a bare address with the person's name in it.
+[[headers]]
+  for = "/v/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow, noarchive, nosnippet, noimageindex"
+
 [[headers]]
   for = "/calls/*.ics"
   [headers.values]

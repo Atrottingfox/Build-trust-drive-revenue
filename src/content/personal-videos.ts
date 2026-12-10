@@ -6,8 +6,13 @@
 
     scripts/add-video.sh <slug> <path to the raw video>
 
-  Every page is unlisted: noindex, disallowed in robots.txt, reached by link only.
-  A slug that is not in this list shows a plain "this link has expired" page.
+  Every page is unlisted and reached by link only (Sean, 10 Dec):
+  - This list never reaches a browser. netlify/edge-functions/personal-video.ts
+    reads it on the server and gives each page only its own entry. Never import
+    it into the page or anything else in src.
+  - Every page, .mp4 and .jpg sends X-Robots-Tag: noindex. /v/ is deliberately
+    not in robots.txt (see netlify.toml for why).
+  A slug that is not in this list is a 404 showing "this link is no longer active".
 */
 
 export type PersonalVideo = {

@@ -94,7 +94,7 @@ const Brand = React.lazy(() => import('./pages/Brand'));
 
 
 import { Navigation } from './components/ui/Navigation';
-import { SiteOpener } from './components/Opener';
+import { LoadingMark, SiteOpener, VideoOpener, videoTone } from './components/Opener';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -104,18 +104,28 @@ function ScrollToTop() {
   return null;
 }
 
+/* While a page's code loads (Sean, 10 Dec): no "Loading..." words, the A
+   instead. On a video page it covers the site header, in the video's colours. */
+function RouteFallback() {
+  const { pathname, search } = useLocation();
+  if (pathname.startsWith('/v/')) {
+    const tone = videoTone(search);
+    return <LoadingMark bg={tone.bg} fg={tone.fg} cover />;
+  }
+  return <LoadingMark bg="#09090b" fg="#ECE8E0" cover={false} />;
+}
+
 export default function App() {
   return (
     <Router>
       <ScrollToTop />
       {/* Sean, 10 Dec: the logo opener, first time only (shared with /v/ pages). */}
       <SiteOpener />
+      {/* The video pages' opener, here rather than in the page so it is also
+          the loading screen. */}
+      <VideoOpener />
       <Navigation />
-      <Suspense fallback={
-        <div className="flex justify-center items-center min-h-screen bg-base text-white text-xl">
-          Loading...
-        </div>
-      }>
+      <Suspense fallback={<RouteFallback />}>
         <Routes>
           <Route path="/" element={<HomeDraft live />} />
           {/* Personal videos, one per person. List in src/content/personal-videos.ts. Unlisted, noindex. */}
