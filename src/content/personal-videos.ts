@@ -42,7 +42,7 @@ export const PERSONAL_VIDEOS: Record<string, PersonalVideo> = {
   },
   'nathan-perdriau': {
     name: 'Nathan Perdriau',
-    length: '4:58',
+    length: '4:50',
   },
   'davie-fogarty': {
     name: 'Davie Fogarty',
@@ -54,7 +54,7 @@ export const PERSONAL_VIDEOS: Record<string, PersonalVideo> = {
   },
   'harry-sanders': {
     name: 'Harry Sanders',
-    length: '5:45',
+    length: '5:30',
   },
   'strategy-day-overview': {
     name: 'Strategy Day overview',
@@ -74,7 +74,7 @@ export const PERSONAL_VIDEOS: Record<string, PersonalVideo> = {
   },
   'jeremy': {
     name: 'Jeremy',
-    length: '10:25',
+    length: '9:04',
   },
   'redom-and-christian': {
     name: 'Redom & Christian',
