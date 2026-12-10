@@ -20,6 +20,23 @@ import { useEffect } from 'react';
 */
 
 const ENDPOINT = '/.netlify/functions/page-visit';
+
+/* Sean, 10 Dec: on a /v/ video page he wants ONE Slack line per visit, sent
+   when they leave: how much of the video they watched and at what speed. The
+   video page hands its numbers over through setVisitExtra. No open line there,
+   and the first summary always goes, even a 3 second bounce, so a visit is
+   never silent. */
+let extra: (() => Record<string, unknown>) | null = null;
+export function setVisitExtra(fn: (() => Record<string, unknown>) | null) {
+  extra = fn;
+}
+function readExtra(): Record<string, unknown> | undefined {
+  try {
+    return extra ? extra() : undefined;
+  } catch {
+    return undefined;
+  }
+}
 const TEAM_KEY = 'ae_team';
 /* Sean, 25 Nov: "track who they are and what they're doing". A personal link
    (?c= or ?for=) is remembered in this browser, so later visits without the
@@ -133,6 +150,10 @@ export function usePageVisits(path: string, title: string, enabled: boolean) {
     let sentSeconds = 0;
     const clicks: string[] = [];
 
+    const videoPage = path.startsWith('/v/');
+    let sentAny = false;
+    let lastVideo = '';
+
     const seconds = () => Math.round((activeMs + (visibleSince ? Date.now() - visibleSince : 0)) / 1000);
 
     const onScroll = () => {
@@ -151,9 +172,16 @@ export function usePageVisits(path: string, title: string, enabled: boolean) {
 
     const summary = () => {
       const s = seconds();
-      if (s - sentSeconds < UPDATE_AFTER_SECONDS && !clicks.length) return;
+      const video = videoPage ? readExtra() : undefined;
+      const videoKey = video ? JSON.stringify(video) : '';
+      if (videoPage) {
+        /* First leave always sends. After that only when they watched more. */
+        if (sentAny && videoKey === lastVideo) return;
+      } else if (s - sentSeconds < UPDATE_AFTER_SECONDS && !clicks.length) return;
       sentSeconds = s;
-      send({ ...base, kind: 'summary', seconds: s, scroll: maxScroll, clicks: [...clicks] }, true);
+      sentAny = true;
+      lastVideo = videoKey;
+      send({ ...base, kind: 'summary', seconds: s, scroll: maxScroll, clicks: [...clicks], ...(video ? { video } : {}) }, true);
       clicks.length = 0;
     };
 
@@ -167,7 +195,7 @@ export function usePageVisits(path: string, title: string, enabled: boolean) {
       }
     };
 
-    send({ ...base, kind: 'open' });
+    if (!videoPage) send({ ...base, kind: 'open' });
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     document.addEventListener('click', onClick, true);

@@ -3,6 +3,7 @@ import { useParams, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { motion } from 'framer-motion';
 import SEO from '../components/SEO';
+import { setVisitExtra } from '../lib/pageVisits';
 import { Mark, VIDEO_TONE, markVideoReady, useVideoIntro, type VideoInfo } from '../components/Opener';
 
 /*
@@ -101,7 +102,38 @@ function Player({ slug, length, tone, ready }: { slug: string; length: string; t
     };
   }, [rate]);
 
+  /* What the Slack visit line reports (pageVisits.ts): seconds of the video
+     actually played (each part counted once), the furthest point reached,
+     the speed and whether they got to the end. */
+  const speeds = useRef(new Set<number>([1]));
+  const startedRef = useRef(false);
+  startedRef.current = started;
+  useEffect(() => {
+    setVisitExtra(() => {
+      const v = ref.current;
+      let watched = 0;
+      let furthest = 0;
+      if (v) {
+        for (let i = 0; i < v.played.length; i++) {
+          watched += v.played.end(i) - v.played.start(i);
+          furthest = Math.max(furthest, v.played.end(i));
+        }
+      }
+      return {
+        started: startedRef.current,
+        watched: Math.round(watched),
+        furthest: Math.round(furthest),
+        duration: v && v.duration ? Math.round(v.duration) : 0,
+        rate: v ? v.playbackRate : 1,
+        speeds: [...speeds.current],
+        ended: sent.current.has(100),
+      };
+    });
+    return () => setVisitExtra(null);
+  }, []);
+
   const pick = (r: number) => {
+    speeds.current.add(r);
     setRate(r);
     ga('personal_video_speed', slug, { rate: r });
   };

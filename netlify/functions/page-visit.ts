@@ -96,7 +96,37 @@ const handler: Handler = async (event) => {
   const from = [where(event.headers), device(event.headers["user-agent"] || "")].filter(Boolean).join(", ");
 
   let text: string;
-  if (b.kind === "summary") {
+  const v = b.video;
+  if (b.kind === "summary" && path.startsWith("/v/") && v && typeof v === "object") {
+    /* Sean, 10 Dec: one line per video page visit. Name, how much, what speed. */
+    const num = (x: unknown, max: number) => Math.max(0, Math.min(max, Number(x) || 0));
+    const total = num(v.duration, 36000);
+    const watched = Math.min(num(v.watched, 36000), total || 36000);
+    const furthest = Math.min(num(v.furthest, 36000), total || 36000);
+    const seconds = num(b.seconds, 86400);
+    const speedList = (Array.isArray(v.speeds) ? v.speeds : [])
+      .map((x: unknown) => num(x, 4))
+      .filter((x: number) => x > 0)
+      .slice(0, 6);
+    const rate = num(v.rate, 4) || 1;
+    const name = title && title !== "Video" ? title : page;
+    const pct = (s: number) => (total ? Math.round((s / total) * 100) : 0);
+    const watchedPart = !v.started && !watched
+      ? "opened their video page and did NOT press play"
+      : v.ended
+        ? `watched to the END: ${duration(watched)} of ${duration(total)} (${pct(watched)}%)`
+        : `watched ${duration(watched)} of ${duration(total)} (${pct(watched)}%), got as far as ${pct(furthest)}%`;
+    const speedPart = !v.started && !watched
+      ? ""
+      : speedList.some((x: number) => x !== 1)
+        ? `, speed ${rate}x (tried ${[...new Set(speedList)].sort().map((x) => `${x}x`).join(", ")})`
+        : ", at 1x";
+    text =
+      `${tag}${name} ${watchedPart}${speedPart}. ${duration(seconds)} on the page` +
+      nth +
+      (from ? `, from ${from}` : "") +
+      ` (visit ${visit})`;
+  } else if (b.kind === "summary") {
     const seconds = Math.max(0, Math.min(86400, Number(b.seconds) || 0));
     const scroll = Math.max(0, Math.min(100, Number(b.scroll) || 0));
     const clicks = (Array.isArray(b.clicks) ? b.clicks : [])
