@@ -80,7 +80,7 @@ export const PERSONAL_VIDEOS: Record<string, PersonalVideo> = {
     name: 'Redom & Christian',
     length: '17:41',
   },
-  /* Sean, 11 Dec: a copy of Scott's video under another name. */
+  /* Sean, 11 Dec. */
   'todelete': {
     name: 'todelete',
     length: '4:19',
