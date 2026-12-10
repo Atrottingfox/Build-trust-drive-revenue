@@ -4,7 +4,7 @@ import { Helmet } from 'react-helmet-async';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import SEO from '../components/SEO';
 import { Mark, Opener, markSeen, seen } from '../components/Opener';
-import { PERSONAL_VIDEOS } from '../content/personal-videos';
+import { PERSONAL_VIDEOS, PERSONAL_VIDEO_ALIASES } from '../content/personal-videos';
 
 /*
   /v/:slug - a private video for one person (CEOs of 9 figure companies).
@@ -16,7 +16,8 @@ import { PERSONAL_VIDEOS } from '../content/personal-videos';
 
   PREVIEW ONLY: ?tone=light shows the light version. Remove once he picks.
 
-  GA4: personal_video_play and personal_video_progress (25/50/75/100), each with video_title "Personal video - <slug>".
+  GA4: personal_video_play, personal_video_progress (25/50/75/100) and
+  personal_video_speed, each with video_title "Personal video - <slug>".
 */
 
 const TONES = {
@@ -25,6 +26,7 @@ const TONES = {
 };
 type Tone = (typeof TONES)['dark'];
 
+const SPEEDS = [1, 1.25, 1.5, 2];
 const caps = 'uppercase tracking-[0.32em] text-[10.5px] md:text-[11px] font-medium';
 
 function ga(event: string, slug: string, extra: Record<string, unknown> = {}) {
@@ -38,6 +40,7 @@ function ga(event: string, slug: string, extra: Record<string, unknown> = {}) {
 function Player({ slug, length, tone, ready }: { slug: string; length: string; tone: Tone; ready: boolean }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [started, setStarted] = useState(false);
+  const [rate, setRate] = useState(1);
   const sent = useRef(new Set<number>());
 
   useEffect(() => {
@@ -77,7 +80,29 @@ function Player({ slug, length, tone, ready }: { slug: string; length: string; t
     });
   };
 
+  /* Keep the chosen speed: the browser resets it when the video loads. */
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    const apply = () => {
+      v.playbackRate = rate;
+    };
+    apply();
+    v.addEventListener('loadedmetadata', apply);
+    v.addEventListener('play', apply);
+    return () => {
+      v.removeEventListener('loadedmetadata', apply);
+      v.removeEventListener('play', apply);
+    };
+  }, [rate]);
+
+  const pick = (r: number) => {
+    setRate(r);
+    ga('personal_video_speed', slug, { rate: r });
+  };
+
   return (
+    <div className="w-full">
     <div className="relative aspect-video w-full overflow-hidden bg-black">
       <video
         ref={ref}
@@ -120,7 +145,30 @@ function Player({ slug, length, tone, ready }: { slug: string; length: string; t
         </button>
       )}
       {/* Tone only touches the page, never the video. */}
-      <span className="hidden" style={{ color: tone.fg }} />
+    </div>
+      {/* Speed (Sean, 10 Dec). Always there, before and during play, one tap.
+          iPhone's own player has no speed menu, so this is the only way there. */}
+      <div role="group" aria-label="Playback speed" className="mt-5 flex items-center justify-center gap-1 md:mt-6">
+        <span className={`mr-3 ${caps}`} style={{ color: tone.soft }} aria-hidden="true">Speed</span>
+        {SPEEDS.map((r) => {
+          const on = r === rate;
+          return (
+            <button
+              key={r}
+              type="button"
+              onClick={() => pick(r)}
+              aria-pressed={on}
+              aria-label={`Play at ${r} times speed`}
+              className="min-w-[44px] px-2 py-3 text-[12px] font-medium tracking-[0.12em] tabular-nums transition-opacity duration-300 hover:opacity-100"
+              style={{ color: on ? tone.fg : tone.soft, opacity: on ? 1 : 0.85 }}
+            >
+              <span className="border-b pb-1" style={{ borderColor: on ? tone.line : 'transparent' }}>
+                {r}×
+              </span>
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -136,7 +184,8 @@ export default function PersonalVideo() {
   const { slug = '' } = useParams();
   const [params] = useSearchParams();
   const tone = params.get('tone') === 'light' ? TONES.light : TONES.dark;
-  const key = slug.toLowerCase();
+  const asked = slug.toLowerCase();
+  const key = PERSONAL_VIDEO_ALIASES[asked] ?? asked;
   const entry = PERSONAL_VIDEOS[key];
   const reduce = useReducedMotion();
   /* First time only, shared with the site opener. */

@@ -18,19 +18,57 @@ export type PersonalVideo = {
 };
 
 export const PERSONAL_VIDEOS: Record<string, PersonalVideo> = {
-  jay: {
+  /* Sean, 10 Dec: the Drive "Prospect video" folder. Jay is still the
+     9 Dec cut until the newer Drive file is on this Mac. */
+  'jay': {
     name: 'Jay',
     length: '5:39',
   },
-  ben: {
+  'nick-sinclair': {
+    name: 'Nick Sinclair',
+    length: '2:11',
+  },
+  'ben-nash': {
     name: 'Ben Nash',
-    length: '5:32',
+    length: '4:35',
   },
-  jack: {
+  'scott-oneil': {
+    name: 'Scott Oneil',
+    length: '4:36',
+  },
+  'nathan-perdriau': {
+    name: 'Nathan Perdriau',
+    length: '4:58',
+  },
+  'davie-fogarty': {
+    name: 'Davie Fogarty',
+    length: '5:15',
+  },
+  'calvin-coyles': {
+    name: 'Calvin Coyles',
+    length: '5:24',
+  },
+  'harry-sanders': {
+    name: 'Harry Sanders',
+    length: '5:45',
+  },
+  'strategy-day-overview': {
+    name: 'Strategy Day overview',
+    length: '6:42',
+  },
+  'jack-henderson': {
     name: 'Jack Henderson',
-    length: '8:05',
+    length: '7:24',
   },
-  jeremy: {
+  'matt-purcell': {
+    name: 'Matt Purcell',
+    length: '7:46',
+  },
+  'nathan-chan': {
+    name: 'Nathan Chan',
+    length: '9:04',
+  },
+  'jeremy': {
     name: 'Jeremy',
     length: '10:25',
   },
@@ -42,4 +80,10 @@ export const PERSONAL_VIDEOS: Record<string, PersonalVideo> = {
   //   name: 'Jacob',
   //   length: '4:12',
   // },
+};
+
+/* Old links that were already live, so anything already sent still opens. */
+export const PERSONAL_VIDEO_ALIASES: Record<string, string> = {
+  ben: 'ben-nash',
+  jack: 'jack-henderson',
 };
