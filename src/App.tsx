@@ -70,6 +70,7 @@ const ProfitAnalyst = React.lazy(() => import('./pages/ProfitAnalyst'));
 const TheNextStage = React.lazy(() => import('./pages/TheNextStage'));
 const Offer = React.lazy(() => import('./pages/Offer'));
 const BrandDayOffer = React.lazy(() => import('./pages/BrandDayOffer'));
+const StrategyDay = React.lazy(() => import('./pages/StrategyDay'));
 const FoundingV5 = React.lazy(() => import('./pages/FoundingV5'));
 const OpenPage = React.lazy(() => import('./pages/OpenPage'));
 const AdvisoryOutline = React.lazy(() => import('./pages/AdvisoryOutline'));
@@ -206,6 +207,8 @@ export default function App() {
           <Route path="/thenextstage" element={<TheNextStage />} />
           <Route path="/offer" element={<Offer />} />
           <Route path="/brandday" element={<BrandDayOffer />} />
+          {/* Sean, 11 Dec: /founding duplicate, focused on the day. */}
+          <Route path="/strategyday" element={<StrategyDay />} />
           {/* Sean, 16 Nov: v5 is /founding. The old tests point at it. Old pages are in git (tag pre-founding-v5-live-*). */}
           {/* Sean, 22 Nov: "swap the pages". /founding is the new design, the old /founding is at /open. Rollback: tag pre-founding-swap-20261122T2130. */}
           <Route path="/founding" element={<OpenPage live />} />

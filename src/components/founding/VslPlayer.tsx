@@ -28,6 +28,10 @@ type VslProps = {
   loopPoster?: string;
   length?: string;
   title?: string;
+  /* Videos with a logo in the bottom left corner put the label up top instead. */
+  labelTop?: boolean;
+  /* Sharp edges, no blue glow (the /brandday luxury look). */
+  square?: boolean;
 };
 
 export default function VslPlayer({
@@ -37,6 +41,8 @@ export default function VslPlayer({
   loopPoster = '/founding/vsl-loop.jpg',
   length = '3:40',
   title = 'Founding 5 VSL',
+  labelTop = false,
+  square = false,
 }: VslProps = {}) {
   const ref = useRef<HTMLVideoElement>(null);
   const [started, setStarted] = useState(false);
@@ -80,7 +86,7 @@ export default function VslPlayer({
   };
 
   return (
-    <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-white/10 bg-black shadow-[0_30px_80px_-30px_rgba(59,125,255,0.35)]">
+    <div className={`relative aspect-video w-full overflow-hidden bg-black ${square ? '' : 'rounded-2xl border border-white/10 shadow-[0_30px_80px_-30px_rgba(59,125,255,0.35)]'}`}>
       <video
         ref={ref}
         className={`absolute inset-0 h-full w-full object-contain ${started ? '' : 'invisible'}`}
@@ -115,7 +121,7 @@ export default function VslPlayer({
           <span className="flex h-20 w-20 items-center justify-center rounded-full bg-white/95 shadow-[0_0_40px_rgba(255,255,255,0.25)] transition-transform group-hover:scale-105">
             <Play className="ml-1 h-8 w-8 text-black" fill="currentColor" />
           </span>
-          <span className="absolute bottom-4 left-4 rounded-md bg-black/60 px-2.5 py-1 text-[12px] font-semibold text-white">Watch with sound</span>
+          <span className={`absolute ${labelTop ? 'top-4' : 'bottom-4'} left-4 rounded-md bg-black/60 px-2.5 py-1 text-[12px] font-semibold text-white`}>Watch with sound</span>
           <span className="absolute bottom-4 right-4 rounded-md bg-black/60 px-2 py-1 text-[12px] font-semibold text-white">{length}</span>
         </button>
       )}

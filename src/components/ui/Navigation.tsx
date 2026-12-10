@@ -12,6 +12,8 @@ export function Navigation() {
   const hideCta = NO_CTA_PATHS.includes(path);
   // Founding pages are buy direct, never apply (Sean, 13 Nov).
   const founding = path.startsWith('/founding') || path === '/open';
+  // Strategy Day page pays direct too (Sean, 10 Dec). Same top bar, its own label.
+  const brandday = path === '/brandday' || path === '/brand-day' || path === '/strategyday';
   const [scrolled, setScrolled] = useState(false);
   const [showMobile, setShowMobile] = useState(false);
   const lastScrollY = useRef(0);
@@ -47,7 +49,7 @@ export function Navigation() {
   return (
     <>
       <nav className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${
-        scrolled || (path === '/founding' || path === '/founding-draft' || path === '/founding-advisory' || path === '/founding-growth' || path === '/advisoryoutline' || path === '/founding-agreement' || path === '/home-draft' || path === '/') ? 'bg-base/80 backdrop-blur-xl border-b border-zinc-800/50' : ''
+        scrolled || (path === '/founding' || brandday || path === '/founding-draft' || path === '/founding-advisory' || path === '/founding-growth' || path === '/advisoryoutline' || path === '/founding-agreement' || path === '/home-draft' || path === '/') ? 'bg-base/80 backdrop-blur-xl border-b border-zinc-800/50' : ''
       }`}>
         <div className="max-w-6xl mx-auto px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
@@ -64,7 +66,15 @@ export function Navigation() {
                 {Date.now() < Date.parse('2026-12-01T00:00:00+10:00') ? 'Secure your January place' : 'Secure your February place'}
               </a>
             )}
-            {!hideCta && !founding && (
+            {!hideCta && brandday && (
+              <a
+                href="#price"
+                className="hidden sm:flex items-center px-5 py-2 text-sm font-semibold bg-white text-black rounded-full hover:bg-zinc-200 transition-all"
+              >
+                Book your Strategy Day
+              </a>
+            )}
+            {!hideCta && !founding && !brandday && (
               <a
                 href="/apply"
                 className="hidden sm:flex items-center px-5 py-2 text-sm font-medium text-white border border-zinc-800 rounded-full hover:border-zinc-600 hover:bg-elevated transition-all"
@@ -77,7 +87,7 @@ export function Navigation() {
       </nav>
 
       <AnimatePresence>
-        {showMobile && !hideCta && !founding && (
+        {showMobile && !hideCta && !founding && !brandday && (
           <motion.div
             className="fixed bottom-6 left-0 right-0 sm:hidden z-50 px-5 pointer-events-none"
             initial={{ y: 60, opacity: 0 }}
