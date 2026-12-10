@@ -2,6 +2,7 @@ import React, { Suspense, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 const Home = React.lazy(() => import('./pages/Home'));
 const PersonalVideo = React.lazy(() => import('./pages/PersonalVideo'));
+import { isVideoPath } from './lib/videoPath';
 const HomeDraft = React.lazy(() => import('./pages/HomeDraft'));
 const DFY = React.lazy(() => import('./pages/DFY'));
 const Accelerator = React.lazy(() => import('./pages/Accelerator'));
@@ -108,7 +109,7 @@ function ScrollToTop() {
    instead. On a video page it covers the site header, in the video's colours. */
 function RouteFallback() {
   const { pathname, search } = useLocation();
-  if (pathname.startsWith('/v/')) {
+  if (isVideoPath(pathname)) {
     const tone = videoTone(search);
     return <LoadingMark bg={tone.bg} fg={tone.fg} cover />;
   }
@@ -130,6 +131,8 @@ export default function App() {
           <Route path="/" element={<HomeDraft live />} />
           {/* Personal videos, one per person. List in src/content/personal-videos.ts. Unlisted, noindex. */}
           <Route path="/v/:slug" element={<PersonalVideo />} />
+          {/* Sean, 11 Dec: this one sits at the top of the site, no /v/. See src/lib/videoPath.ts. */}
+          <Route path="/todelete" element={<PersonalVideo slug="todelete" />} />
           <Route path="/dfy" element={<DFY />} />
           <Route path="/accelerator" element={<Accelerator />} />
           <Route path="/content-archetype" element={<ContentArchetypeAssessment />} />

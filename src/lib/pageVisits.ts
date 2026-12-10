@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { isVideoPath } from './videoPath';
 
 /*
   Visit tracking for every unlisted client page, posted to Slack.
@@ -150,7 +151,7 @@ export function usePageVisits(path: string, title: string, enabled: boolean) {
     let sentSeconds = 0;
     const clicks: string[] = [];
 
-    const videoPage = path.startsWith('/v/');
+    const videoPage = isVideoPath(path);
     let sentAny = false;
     let lastVideo = '';
 
