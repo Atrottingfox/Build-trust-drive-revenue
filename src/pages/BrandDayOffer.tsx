@@ -113,6 +113,18 @@ export default function BrandDayOffer() {
             <p className="font-display text-2xl md:text-3xl font-extrabold tracking-[-0.02em] text-zinc-500 leading-[1.15] mb-8">
               Build more revenue.
             </p>
+            {/* Sean, 10 Dec: the Strategy Day overview video, the same file as
+                /v/strategy-day-overview. Swap that file and both update. */}
+            <div className="glow-card overflow-hidden mb-10">
+              <video
+                className="block w-full aspect-video bg-black"
+                src="/v/strategy-day-overview.mp4"
+                poster="/v/strategy-day-overview.jpg"
+                controls
+                preload="metadata"
+                playsInline
+              />
+            </div>
             <p className="text-zinc-300 text-lg leading-relaxed mb-5">
               A private, one day strategic intensive for 7 and 8 figure B2B founders, coaches and consultants doing $200K/month+.
             </p>
