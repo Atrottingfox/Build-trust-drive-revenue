@@ -142,7 +142,7 @@ export default function HomeDraft({ live = false }: { live?: boolean } = {}) {
             <div className="accent-line mb-8 mx-auto" />
             <p className="text-sm font-medium text-zinc-500 uppercase tracking-widest mb-5">What you get</p>
             <H2>Private content advisory for founders<br className="hidden md:block" /> at the top of their industry.</H2>
-            <p className="text-zinc-400 text-lg leading-relaxed mt-6 max-w-2xl mx-auto">We give you the plan, the playbooks and the standards so your team makes short and long videos that build trust before anyone gets on a sales call. You don't have to make every decision.</p>
+            <p className="text-zinc-400 text-lg leading-relaxed mt-6 max-w-2xl mx-auto">We give you the plan, the playbooks and the standards so your team makes short and longform content that build trust before anyone gets on a sales call.</p>
           </Fade>
           {/* Sean, 30 Nov: no colours, no videos here. Videos live in How it works only. */}
           <div className="mt-14 grid md:grid-cols-3 md:grid-rows-[repeat(5,auto)] rounded-2xl border border-zinc-800/70 bg-[#0e0e10] md:divide-x divide-zinc-800/70 overflow-hidden">
