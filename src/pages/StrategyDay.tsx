@@ -7,6 +7,7 @@ import TrustedBy from '../components/founding/TrustedBy';
 import ClientFaces from '../components/founding/ClientFaces';
 import { Section } from './Founding';
 import { trackCta } from '../lib/track';
+import { AVATAR_PAGES, BRAND_PAGES, ConstraintScan, FillPage, PageDeck } from '../components/strategy-day/DayVisuals';
 
 /*
   /strategyday. Sean, 11 Dec 2026: "another version which is a duplicate of founding,
@@ -77,34 +78,30 @@ const GAP = [
 const MAP = ['Your positioning', 'Your ideal buyer', 'What they need to believe before buying', 'Why common solutions fail', 'What makes your approach different', 'The content that moves a stranger to a buyer'];
 
 /* How the day works, in the /founding step layout. His words from the walkthrough video. */
-const STEPS = [
+/* Sean, 11 Dec: "typically it's audit, brand, avatar, content". Booking and the prep call
+   sit in What happens next. */
+const STEPS: { tag: string; title: string; body: string[]; visual: React.ReactNode }[] = [
   {
-    tag: 'Today', title: 'Book your day',
-    body: ['Book your Strategy Day on the Stripe checkout.'],
-    img: '/strategy-day/strategy-day-loop.mp4', alt: 'Sean walking through the Strategy Day',
+    tag: 'Audit', title: 'We identify the constraint',
+    body: ['We get super clear on the exact bottleneck that is holding you back from building an acquisition pipeline that cracks.', "Right now, there's one of 4 things holding you back across each lane.", 'First step: We identify the constraint. Second. We attack it.'],
+    visual: <ConstraintScan />,
   },
   {
-    tag: 'Before the day', title: 'Prep call',
-    body: ["Once we've had our prep call, I pull out the pages that are going to be most relevant."],
-    img: '/strategy-day/wb-voice.jpg', alt: 'Your Brand Voice, a worksheet page, answers blurred',
+    tag: 'Brand', title: 'Brand',
+    body: ['We run through personality, perspective, positioning and narrative.'],
+    visual: <PageDeck pages={BRAND_PAGES} />,
   },
   {
-    tag: 'On the day', title: 'We identify the constraint',
-    body: ['We get super clear on the exact bottleneck that is holding you back from building an acquisition pipeline that cracks.'],
-    img: '/founding/step2-build-l.mp4', alt: 'Sean running a Strategy Day',
+    tag: 'Avatar', title: 'Avatar',
+    body: ['The avatar page is the foundation of everything that we build.', 'The fears, frustrations, wants and aspirations that become the foundation of every single templatised hook and ad structure that you run.'],
+    visual: <PageDeck pages={AVATAR_PAGES} />,
   },
   {
-    tag: 'On the day', title: 'We attack it',
-    body: ['In that one day we do everything we can to break it.', 'We inject them into the day, and then we just go and smash it out.'],
-    img: '/founding/sd-reel7.mp4', alt: 'Clips from Strategy Days',
+    tag: 'Content', title: 'Content',
+    body: ['When we know what their current beliefs are and what their required beliefs are in order to make a purchase, you can bridge that gap in your content with specific reinforcers, case studies, data and your own stories.', "This is then paired with the exact content that we're going to put into our asset bank that begins to feed every single lead that you have coming through your acquisition pipeline."],
+    visual: <FillPage />,
   },
 ];
-
-/* Sean, 11 Dec: "one of 4 things holding you back across each lane". */
-const LANES = [
-  ['Acquisition', ['Clarity', 'Visibility', 'Authority', 'Quality']],
-  ['Operation', ['Ideation', 'Direction', 'Execution', 'Approval']],
-] as const;
 
 /* What we work through, the /founding What you get cards. Lists are the real worksheet pages. */
 const GROUPS = [
@@ -201,7 +198,7 @@ export default function StrategyDay() {
         </div>
       </section>
 
-      <ClientFaces />
+      <ClientFaces mono />
 
       {/* THE TRUST GAP, dark band */}
       <section className="bg-[#0B0D12] text-white py-16 md:py-28">
@@ -256,45 +253,16 @@ export default function StrategyDay() {
               <Section key={s.title} className="grid md:grid-cols-2 gap-8 md:gap-14 items-center">
                 <div className={i % 2 ? 'md:order-2' : ''}>
                   <p aria-hidden="true" className="font-display text-[72px] md:text-[96px] font-extrabold leading-none tracking-[-0.05em] text-[#3B7DFF]/15 select-none">{String(i + 1).padStart(2, '0')}</p>
-                  <p className="text-[#3B7DFF] text-[13px] font-semibold uppercase tracking-[0.18em] mt-2">Step {i + 1} | {s.tag}</p>
+                  <p className="text-[#3B7DFF] text-[13px] font-semibold uppercase tracking-[0.18em] mt-2">Step {i + 1}{s.tag !== s.title && <> | {s.tag}</>}</p>
                   <h3 className="font-display text-3xl md:text-4xl font-extrabold tracking-[-0.03em] leading-[1.08] mt-3">{s.title}</h3>
                   {s.body.map((b) => <p key={b} className="text-zinc-600 text-[17px] leading-relaxed mt-4">{b}</p>)}
                 </div>
                 <div className={i % 2 ? 'md:order-1' : ''}>
-                  <Media src={s.img} alt={s.alt} className={`w-full rounded-2xl shadow-[0_20px_50px_-20px_rgba(0,0,0,0.35)] ${s.img.endsWith('.jpg') ? 'ring-1 ring-zinc-200' : 'aspect-video object-cover'}`} />
+                  {s.visual}
                 </div>
               </Section>
             ))}
           </div>
-        </div>
-      </section>
-
-      {/* YOUR EXACT BOTTLENECK, dark band, the /founding question cards */}
-      <section className="bg-[#0B0D12] text-white py-16 md:py-28">
-        <div className="max-w-5xl mx-auto px-5 lg:px-8">
-          <Section className="text-center max-w-3xl mx-auto">
-            <Eyebrow dark>Your exact bottleneck</Eyebrow>
-            <H dark className="mt-4">Every single piece of content needs to have a job.</H>
-            <p className="text-zinc-300 text-lg leading-relaxed mt-6">Right now, there's one of 4 things holding you back across each lane.</p>
-          </Section>
-          {LANES.map(([lane, items]) => (
-            <Section key={lane} className="mt-10">
-              <p className="text-zinc-400 text-[13px] font-semibold uppercase tracking-[0.18em] text-center">{lane}</p>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-4">
-                {items.map((q, i) => (
-                  <div key={q} className="rounded-2xl bg-white text-zinc-900 p-5">
-                    <p className="font-display text-sm font-extrabold text-[#3B7DFF]">{`0${i + 1}`}</p>
-                    <p className="font-semibold text-[18px] leading-snug mt-2">{q}</p>
-                  </div>
-                ))}
-              </div>
-            </Section>
-          ))}
-          <Section className="text-center max-w-2xl mx-auto mt-10">
-            <p className="text-zinc-300 text-lg leading-relaxed">First step: We identify the constraint.</p>
-            <p className="text-zinc-300 text-lg leading-relaxed mt-2">Second. We attack it.</p>
-          </Section>
-          <div className="mt-10 md:mt-12 flex justify-center"><Book dark location="strategyday-bottleneck" /></div>
         </div>
       </section>
 

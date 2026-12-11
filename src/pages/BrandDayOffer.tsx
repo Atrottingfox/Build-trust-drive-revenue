@@ -5,6 +5,7 @@ import SEO from '../components/SEO';
 import VslPlayer from '../components/founding/VslPlayer';
 import { Section } from './Founding';
 import { trackCta } from '../lib/track';
+import { AVATAR_PAGES, BRAND_PAGES, ConstraintScan, FillPage, PageDeck } from '../components/strategy-day/DayVisuals';
 
 /* The founding price count, from GHL (same endpoint as /lock-in). Shows nothing
    rather than a number that might be wrong. */
@@ -83,16 +84,18 @@ const PROBLEMS = [
   'Sending people into calls where they have to explain everything from scratch',
 ];
 
-/* The steps follow the video. Each shows the real worksheet pages from
-   brand.contentengine.live, filled as The Authority Engine's own example
-   (his ICP, IP bank and proof stack). Click a small page to open it. */
-const STEPS = [
+/* Sean, 11 Dec: "typically it's audit, brand, avatar, content". Each step has its own
+   moving picture (components/strategy-day/DayVisuals), same as /strategyday. */
+const STEPS: { title: string; body: string[]; visual: React.ReactNode }[] = [
+  {
+    title: 'Audit',
+    body: ['We get super clear on the exact bottleneck that is holding you back from building an acquisition pipeline that cracks.', "Right now, there's one of 4 things holding you back across each lane.", 'First step: We identify the constraint. Second. We attack it.'],
+    visual: <ConstraintScan />,
+  },
   {
     title: 'Brand',
     body: ['We run through personality, perspective, positioning and narrative.'],
-    pages: [
-      { img: '/strategy-day/wb-voice.jpg', name: 'Your brand voice' },
-    ],
+    visual: <PageDeck pages={BRAND_PAGES} />,
   },
   {
     title: 'Avatar',
@@ -100,43 +103,18 @@ const STEPS = [
       'The avatar page is the foundation of everything that we build.',
       'The fears, frustrations, wants and aspirations that become the foundation of every single templatised hook and ad structure that you run.',
     ],
-    pages: [
-      { img: '/strategy-day/wb-avatar.jpg', name: 'Your avatar' },
-    ],
+    visual: <PageDeck pages={AVATAR_PAGES} />,
   },
   {
-    /* Sean, 11 Dec: step 3 is Content, beliefs are a part of content. */
+    /* Sean, 11 Dec: beliefs are a part of content. */
     title: 'Content',
     body: [
       'When we know what their current beliefs are and what their required beliefs are in order to make a purchase, you can bridge that gap in your content with specific reinforcers, case studies, data and your own stories.',
       "This is then paired with the exact content that we're going to put into our asset bank that begins to feed every single lead that you have coming through your acquisition pipeline.",
     ],
-    pages: [
-      { img: '/strategy-day/wb-belief.jpg', name: 'Buying Belief Map' },
-    ],
-  },
-  {
-    title: 'What you walk out with',
-    body: [
-      "We've got the brand worksheet, we've also got the content worksheet, which is what we do as soon as we've done the brand piece.",
-    ],
-    pages: [{ img: '/strategy-day/wb-walkout.jpg', name: 'What you walk out with' }],
+    visual: <FillPage />,
   },
 ];
-
-/* Sean, 11 Dec: one smaller sheet per step, as in the earlier versions. */
-function Pages({ pages }: { pages: { img: string; name: string }[] }) {
-  return (
-    <img
-      src={pages[0].img}
-      alt={`${pages[0].name}, a filled page from the Strategy Day worksheet`}
-      width={1800}
-      height={1013}
-      loading="lazy"
-      className="w-full rounded-2xl ring-1 ring-zinc-200/70 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.35)]"
-    />
-  );
-}
 
 /* The day, start to finish, in his words from the walkthrough video. */
 const OUTCOME_FLOW: [string, string][] = [
@@ -303,39 +281,6 @@ export default function BrandDayOffer() {
             </ul>
           </Section>
 
-          <Section className="text-center max-w-3xl mx-auto mt-20 md:mt-28">
-            <Eyebrow dark>Your exact bottleneck</Eyebrow>
-            <H dark className="mt-4">Every single piece of content needs to have a job.</H>
-            {/* Sean, 11 Dec: "needs to be more direct". */}
-            <p className="text-zinc-300 text-lg leading-relaxed mt-6">Right now, there's one of 4 things holding you back across each lane.</p>
-          </Section>
-          <Section className="grid md:grid-cols-2 gap-5 mt-10">
-            {[
-              ['Acquisition', ['Clarity', 'Visibility', 'Authority', 'Quality']],
-              ['Operation', ['Ideation', 'Direction', 'Execution', 'Approval']],
-            ].map(([name, items]) => (
-              <div key={name as string} className="rounded-3xl bg-white text-zinc-900 p-6 md:p-8">
-                <Eyebrow>{name as string}</Eyebrow>
-                <div className="grid grid-cols-2 gap-3 mt-5">
-                  {(items as string[]).map((t, i) => (
-                    <div key={t} className="rounded-2xl bg-[#F7F6F3] p-4">
-                      <p className="font-display text-sm font-extrabold text-[#3B7DFF]">{`0${i + 1}`}</p>
-                      <p className="font-display text-xl md:text-2xl font-extrabold tracking-[-0.02em] mt-1">{t}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </Section>
-          {/* Sean, 11 Dec: in place of "We understand which is currently holding us back...". */}
-          <Section className="grid sm:grid-cols-2 gap-5 mt-5">
-            {[['First step', 'We identify the constraint.'], ['Second', 'We attack it.']].map(([k, v]) => (
-              <div key={k} className="rounded-3xl border border-white/15 p-6 md:p-8">
-                <p className="text-blue-400 text-[13px] font-semibold uppercase tracking-[0.18em]">{k}</p>
-                <p className="font-display text-2xl md:text-3xl font-extrabold tracking-[-0.02em] mt-2">{v}</p>
-              </div>
-            ))}
-          </Section>
           <div className="mt-12 flex justify-center"><Book location="brandday-bottleneck" /></div>
         </div>
       </Dark>
@@ -383,7 +328,7 @@ export default function BrandDayOffer() {
         <div className="max-w-5xl mx-auto px-5 lg:px-8">
           <Section className="text-center">
             <Eyebrow>Inside the day</Eyebrow>
-            <H className="mt-4">The worksheets we run</H>
+            <H className="mt-4">How the Strategy Day works</H>
             <p className="text-zinc-500 text-[15px] mt-4">Real pages from the worksheets. Answers blurred.</p>
           </Section>
           <div className="mt-12 md:mt-16 space-y-14 md:space-y-24">
@@ -396,7 +341,7 @@ export default function BrandDayOffer() {
                   {s.body.map((b) => <p key={b} className="text-zinc-600 text-[17px] leading-relaxed mt-4">{b}</p>)}
                 </div>
                 <div className={i % 2 ? 'md:order-1' : ''}>
-                  <Pages pages={s.pages} />
+                  {s.visual}
                 </div>
               </Section>
             ))}
