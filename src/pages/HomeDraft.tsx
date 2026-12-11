@@ -248,6 +248,8 @@ export default function HomeDraft({ live = false }: { live?: boolean } = {}) {
       {/* Trusted by, down the bottom (Sean, 26 Nov) */}
       <div className="pt-24 md:pt-32">
         <section className="pb-24 md:pb-32" aria-label="Founders we have worked with">
+          {/* Sean, 12 Dec: "just have who we've helped" above the faces. */}
+          <h2 className="px-6 text-center font-display text-2xl md:text-4xl font-extrabold tracking-[-0.02em] leading-[1.15] text-white">Who we've helped</h2>
           <div className="trusted-marquee mt-8 overflow-hidden py-4">
             <div className="trusted-track faces-track flex w-max">
               <FaceRow />
