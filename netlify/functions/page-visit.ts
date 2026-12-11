@@ -56,6 +56,15 @@ function duration(s: number): string {
   return `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, "0")}s`;
 }
 
+const ROBOT_TOWNS = new Set([
+  // Meta data centres
+  "prineville", "forest city", "altoona", "fort worth", "luleå", "lulea", "clonee", "odense",
+  "los lunas", "papillion", "henrico", "sandston", "new albany", "huntsville", "eagle mountain",
+  "dekalb", "gallatin", "stanton springs", "jeffersonville",
+  // Google data centres
+  "north charleston", "moncks corner", "council bluffs", "the dalles", "lenoir", "pryor",
+]);
+
 const handler: Handler = async (event) => {
   if (event.httpMethod === "OPTIONS") return { statusCode: 200, headers, body: "" };
   /* Sean, 11 Dec: "push a test". Opening this address with ?test posts one
@@ -115,6 +124,15 @@ const handler: Handler = async (event) => {
   const utm = clean(b.utm, 120);
   const remembered = b.remembered ? " (remembered from an earlier link)" : "";
   const from = [where(event.headers), device(event.headers["user-agent"] || "")].filter(Boolean).join(", ");
+
+  /* Sean, 11 Dec: "make sure any notifications that are me going on page aren't
+     included". A browser marked with ?team posts nothing. Neither do the robots
+     that open a link when it is sent in WhatsApp, Instagram, Messenger or Gmail:
+     they come from Meta's and Google's data centre towns, sit 0 to 10 seconds,
+     and never press play. */
+  if (b.team) return { statusCode: 200, headers, body: JSON.stringify({ ok: true, skipped: "team" }) };
+  const city = where(event.headers).split(",")[0].trim().toLowerCase();
+  if (ROBOT_TOWNS.has(city)) return { statusCode: 200, headers, body: JSON.stringify({ ok: true, skipped: "robot" }) };
 
   let text: string;
   const v = b.video;
