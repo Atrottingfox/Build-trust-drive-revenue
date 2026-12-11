@@ -58,6 +58,26 @@ function duration(s: number): string {
 
 const handler: Handler = async (event) => {
   if (event.httpMethod === "OPTIONS") return { statusCode: 200, headers, body: "" };
+  /* Sean, 11 Dec: "push a test". Opening this address with ?test posts one
+     fixed line to the visits channel and says whether Slack took it. It can
+     post nothing else, and it names which webhook is in use, never its value. */
+  if (event.httpMethod === "GET" && event.queryStringParameters && "test" in event.queryStringParameters) {
+    const hook = process.env.SLACK_WEBHOOK_VISITS || process.env.SLACK_WEBHOOK_URL;
+    const which = process.env.SLACK_WEBHOOK_VISITS ? "SLACK_WEBHOOK_VISITS" : process.env.SLACK_WEBHOOK_URL ? "SLACK_WEBHOOK_URL" : "none";
+    if (!hook) return { statusCode: 200, headers, body: JSON.stringify({ configured: false, webhook: which }) };
+    let slack = "no answer";
+    try {
+      const r = await fetch(hook, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: "[test] Video page visit alerts are connected. This is where they arrive." }),
+      });
+      slack = `${r.status} ${(await r.text()).slice(0, 60)}`;
+    } catch (e) {
+      slack = `failed: ${String((e as Error)?.message || e).slice(0, 60)}`;
+    }
+    return { statusCode: 200, headers, body: JSON.stringify({ configured: true, webhook: which, slack }) };
+  }
   if (event.httpMethod !== "POST") {
     return { statusCode: 405, headers, body: JSON.stringify({ error: "Method not allowed" }) };
   }
