@@ -188,6 +188,12 @@
   [headers.values]
     X-Robots-Tag = "noindex, nofollow, noarchive, nosnippet, noimageindex"
 
+# The link preview pictures for /v/ (personal-video.ts). Same noindex.
+[[headers]]
+  for = "/v-og/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow, noarchive, nosnippet, noimageindex"
+
 [[headers]]
   for = "/calls/*.ics"
   [headers.values]

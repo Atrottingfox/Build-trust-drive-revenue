@@ -20,6 +20,8 @@ export type PersonalVideo = {
   name: string;
   /* The video length, e.g. '4:12'. */
   length: string;
+  /* Optional link preview line, for a page that is not one person. Default: "A private video for <name>." */
+  about?: string;
 };
 
 export const PERSONAL_VIDEOS: Record<string, PersonalVideo> = {
@@ -55,6 +57,12 @@ export const PERSONAL_VIDEOS: Record<string, PersonalVideo> = {
   'harry-sanders': {
     name: 'Harry Sanders',
     length: '5:30',
+  },
+  /* Sean, 11 Dec: "this is an events playbook ... so i can send it through". */
+  'events-playbook': {
+    name: 'Events playbook',
+    length: '17:19',
+    about: 'A private video from The Authority Engine.',
   },
   'strategy-day-overview': {
     name: 'Strategy Day overview',

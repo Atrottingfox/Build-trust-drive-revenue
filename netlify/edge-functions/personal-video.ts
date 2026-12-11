@@ -41,13 +41,39 @@ export default async (request: Request, context: Context) => {
   const key = Object.hasOwn(PERSONAL_VIDEO_ALIASES, asked) ? PERSONAL_VIDEO_ALIASES[asked] : asked;
   const entry = Object.hasOwn(PERSONAL_VIDEOS, key) ? PERSONAL_VIDEOS[key] : undefined;
   const video = entry ? { slug: key, name: entry.name, length: entry.length } : null;
+  const about = entry?.about ?? (entry ? `A private video for ${entry.name}.` : '');
   /* < escaped so a name can never close the script tag. */
   const json = JSON.stringify(video).replace(/</g, "\\u003c");
 
-  const html = (await res.text()).replace(
+  let html = (await res.text()).replace(
     "</head>",
     `<meta name="robots" content="${NOINDEX}" /><script>window.__AE_VIDEO__=${json}</script></head>`,
   );
+  /* Sean, 11 Dec: "different thumbnails and headers for when i send via chat".
+     Chat apps never run the page's JavaScript, so the preview comes from these
+     tags in the HTML. Each person gets their own title and their own still
+     (public/v-og/<slug>.jpg, 1200x630, made from public/v/<slug>.jpg). */
+  if (video) {
+    const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+    const origin = new URL(request.url).origin;
+    const tags: Record<string, string> = {
+      "og:title": video.name,
+      "og:description": `${about} ${video.length}`,
+      "og:url": `${origin}${pathname}`,
+      "og:image": `${origin}/v-og/${video.slug}.jpg`,
+      "twitter:title": video.name,
+      "twitter:description": `${about} ${video.length}`,
+      "twitter:image": `${origin}/v-og/${video.slug}.jpg`,
+    };
+    for (const [k, v] of Object.entries(tags)) {
+      const attr = k.startsWith("og:") ? "property" : "name";
+      html = html.replace(new RegExp(`<meta ${attr}="${k}"[^>]*>`), `<meta ${attr}="${k}" content="${esc(v)}" />`);
+    }
+    html = html
+      .replace(/<meta name="description"[^>]*>/, `<meta name="description" content="${esc(about)}" />`)
+      .replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(video.name)}</title>`)
+      .replace("</head>", `<meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /></head>`);
+  }
   headers.delete("content-length");
   return new Response(html, { status: video ? res.status : 404, headers });
 };
