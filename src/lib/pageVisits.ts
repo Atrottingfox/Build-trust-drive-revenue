@@ -103,6 +103,10 @@ function isTeam(): boolean {
 }
 
 function send(body: Record<string, unknown>, leaving = false) {
+  /* Sean, 11 Dec: "make sure any notifications that are me going on page aren't
+     included". A browser marked with ?team sends nothing at all. To check the
+     wiring, use /.netlify/functions/page-visit?test instead. */
+  if (body.team) return;
   try {
     const json = JSON.stringify(body);
     if (leaving && navigator.sendBeacon) {
@@ -173,6 +177,12 @@ export function usePageVisits(path: string, title: string, enabled: boolean) {
 
     const summary = () => {
       const s = seconds();
+      /* Under 3 seconds on screen is a robot or a mis-tap: nothing to report. */
+      if (!opened && s < 3) return;
+      if (!opened) {
+        opened = true;
+        send({ ...base, kind: 'open' }, true);
+      }
       const video = videoPage ? readExtra() : undefined;
       const videoKey = video ? JSON.stringify(video) : '';
       if (videoPage) {
@@ -197,9 +207,17 @@ export function usePageVisits(path: string, title: string, enabled: boolean) {
     };
 
     /* Sean, 11 Dec: "if someone jumps onto any page that's /v/ ... i'm getting a
-       slack notification". The leave line alone went missing (phones often drop
-       it), so video pages send the open line too, straight away. */
-    send({ ...base, kind: 'open' });
+       slack notification". The open line goes once the page has been on screen
+       for 3 seconds. Link preview robots (WhatsApp, Instagram and Messenger open
+       every link from Meta's data centres) leave at 0 seconds, so they never
+       post, and neither does their leave line. */
+    let opened = false;
+    const openTimer = window.setInterval(() => {
+      if (opened || seconds() < 3) return;
+      opened = true;
+      window.clearInterval(openTimer);
+      send({ ...base, kind: 'open' });
+    }, 500);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     document.addEventListener('click', onClick, true);
@@ -207,6 +225,7 @@ export function usePageVisits(path: string, title: string, enabled: boolean) {
     window.addEventListener('pagehide', summary);
 
     return () => {
+      window.clearInterval(openTimer);
       window.removeEventListener('scroll', onScroll);
       document.removeEventListener('click', onClick, true);
       document.removeEventListener('visibilitychange', onVisibility);
