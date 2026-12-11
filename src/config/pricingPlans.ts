@@ -13,8 +13,9 @@ export const pricingPlans: PricingPlan[] = [
       "Amplify your authority",
       "Scale your profit"
     ],
-    cta: "Apply now",
-    typeformUrl: "/apply",
+    // Sean, 11 Dec: Revenue roadmap closed, Market domination open.
+    cta: "Applications closed",
+    disabled: true,
     forText: "Founders eager to scale their influence with a proven system"
   },
   {
@@ -46,8 +47,8 @@ export const pricingPlans: PricingPlan[] = [
       "Industry shaping authority",
       "Exponential revenue growth"
     ],
-    cta: "Applications closed",
-    disabled: true,
+    cta: "Apply now",
+    typeformUrl: "/apply",
     forText: "Founders ready to dominate their market"
   }
 ];
