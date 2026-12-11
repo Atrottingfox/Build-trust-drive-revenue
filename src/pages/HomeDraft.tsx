@@ -256,10 +256,11 @@ export default function HomeDraft({ live = false }: { live?: boolean } = {}) {
             <h2 className="mt-8 font-display text-5xl md:text-7xl lg:text-[88px] font-extrabold tracking-[-0.045em] leading-[0.95] bg-gradient-to-b from-white via-white to-zinc-500 bg-clip-text text-transparent pb-3">Own your category.</h2>
           </Fade>
           {/* Sean, 27 Nov, his words: one line each under Own your category. */}
-          {/* Sean, 30 Nov: the three lines stacked, one above the other. */}
-          <Fade className="mt-14 md:mt-16 space-y-3 md:space-y-4">
+          {/* Sean, 30 Nov: the three lines stacked, one above the other.
+              Sean, 11 Dec: "more subtle". Smaller, lighter, quieter colour. */}
+          <Fade className="mt-10 md:mt-12 space-y-1.5">
             {[['Business', 'is the vehicle for impact.'], ['Revenue', 'is the fuel.'], ['Content', 'is the engine.']].map(([w, rest]) => (
-              <p key={w} className="font-display text-2xl md:text-3xl lg:text-[34px] font-bold tracking-[-0.02em] leading-tight"><span className="text-white">{w}</span> <span className="text-zinc-500">{rest}</span></p>
+              <p key={w} className="text-base md:text-lg font-medium tracking-[-0.01em] leading-snug"><span className="text-zinc-300">{w}</span> <span className="text-zinc-500">{rest}</span></p>
             ))}
           </Fade>
           <Fade className="mt-14 md:mt-16">
