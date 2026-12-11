@@ -73,8 +73,15 @@ function visitNumber(): number {
    in Clarity, filter by custom tag visit = the id in the Slack line. */
 function tagClarity(visitId: string, who: { contactId: string | null; forName: string | null }, n: number) {
   try {
-    const c = (window as unknown as { clarity?: (...a: unknown[]) => void }).clarity;
-    if (!c) return;
+    /* Clarity loads after the page finishes loading, which is later than this
+       runs, so the tag used to be skipped. Queue it the way Clarity's own
+       snippet does, and Clarity applies it when it arrives. */
+    const w = window as unknown as { clarity?: ((...a: unknown[]) => void) & { q?: unknown[][] } };
+    if (!w.clarity) {
+      const stub = ((...a: unknown[]) => { (stub.q = stub.q || []).push(a); }) as ((...a: unknown[]) => void) & { q?: unknown[][] };
+      w.clarity = stub;
+    }
+    const c = w.clarity;
     c('set', 'visit', visitId);
     if (n) c('set', 'visit_number', String(n));
     if (who.contactId) {
