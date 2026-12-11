@@ -90,7 +90,7 @@ export const PERSONAL_VIDEOS: Record<string, PersonalVideo> = {
   },
   /* Sean, 11 Dec. */
   'todelete': {
-    name: 'todelete',
+    name: 'The bottlenecks',
     length: '4:19',
   },
   // example: {
