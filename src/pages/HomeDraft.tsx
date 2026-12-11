@@ -50,7 +50,8 @@ const PILLARS = [
        turning strangers into buyers". The body is his /strategyday hero line. List out. */
     /* Sean, 11 Dec: "know exactly what to say". */
     line: 'Know exactly what to say',
-    body: 'Everything starts with a Strategy Day. In one day, we identify and attack the exact constraint stopping strangers turning into buyers.',
+    /* 11 Dec, cohesive pass: his /strategyday line, then the brand outcome from his old Brand body. */
+    body: 'Everything starts with a Strategy Day. In one day, we identify and attack the exact constraint stopping strangers turning into buyers, then turn it into a documented brand your team executes from.',
     items: [] as string[],
     cta: { label: 'Apply for your Strategy Day', href: '/apply' }, /* Sean, 11 Dec: "needs to go into the application" */
     img: '/founding/step2-build-l.mp4',
@@ -58,8 +59,10 @@ const PILLARS = [
   },
   {
     title: 'Content',
-    line: 'Content that sells before the sales call',
-    body: 'A content system tied directly to your offers, your launches, and your revenue targets. We start on your exact bottleneck.',
+    /* 11 Dec, cohesive pass: his Strategy Day line "every single piece of content needs to have a job".
+       "We start on your exact bottleneck" moved out, the Brand step says it now. */
+    line: 'Every piece of content has a job',
+    body: 'A content system tied directly to your offers, your launches, and your revenue targets. Every piece has a clear role to build trust, and belief.',
     items: ['Formats that fit your offers', 'A posting rhythm your team can run', 'Distribution across every channel'],
     img: '/founding/train-02a.mp4',
     alt: 'A training video from the library',
