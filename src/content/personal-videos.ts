@@ -66,7 +66,7 @@ export const PERSONAL_VIDEOS: Record<string, PersonalVideo> = {
   },
   'strategy-day-overview': {
     name: 'Strategy Day overview',
-    length: '6:42',
+    length: '5:51',
   },
   'jack-henderson': {
     name: 'Jack Henderson',
