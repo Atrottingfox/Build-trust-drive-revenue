@@ -24,8 +24,8 @@ const ENDPOINT = '/.netlify/functions/page-visit';
 
 /* Sean, 10 Dec: on a /v/ video page he wants ONE Slack line per visit, sent
    when they leave: how much of the video they watched and at what speed. The
-   video page hands its numbers over through setVisitExtra. No open line there,
-   and the first summary always goes, even a 3 second bounce, so a visit is
+   video page hands its numbers over through setVisitExtra. Since 11 Dec an open
+   line goes too, and the first summary always goes, even a 3 second bounce, so a visit is
    never silent. */
 let extra: (() => Record<string, unknown>) | null = null;
 export function setVisitExtra(fn: (() => Record<string, unknown>) | null) {
@@ -196,7 +196,10 @@ export function usePageVisits(path: string, title: string, enabled: boolean) {
       }
     };
 
-    if (!videoPage) send({ ...base, kind: 'open' });
+    /* Sean, 11 Dec: "if someone jumps onto any page that's /v/ ... i'm getting a
+       slack notification". The leave line alone went missing (phones often drop
+       it), so video pages send the open line too, straight away. */
+    send({ ...base, kind: 'open' });
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     document.addEventListener('click', onClick, true);
