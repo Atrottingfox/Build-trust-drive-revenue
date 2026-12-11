@@ -14,13 +14,14 @@ import { AVATAR_PAGES, BRAND_PAGES, ConstraintScan, FillPage, PageDeck } from '.
   at a different page named just /strategyday and it's focused more on just the day itself."
 
   Same sections and look as /founding (OpenPage.tsx), in the same order, with the 90 day
-  parts swapped for the day. Pays direct on the $5,000 Stripe link, same as /brandday.
+  parts swapped for the day. Every button goes to /apply?src=strategyday (Sean, 11 Dec).
   Copy is his: /founding word for word where it fits the day, the Strategy Day video,
   and his 11 Dec lines. Worksheet page names are the real ones from brand.contentengine.live.
 */
 
-const STRIPE_LINK = 'https://buy.stripe.com/14A3co6uA0Vi5Swfdh0000h';
-const CTA = 'Book your Strategy Day';
+const CTA = 'Apply for your Strategy Day';
+/* Sean, 11 Dec: the buttons go into the core application, tagged so he knows they came through this page. */
+const APPLY_LINK = '/apply?src=strategyday';
 const PRICE = '$5,000';
 
 /* The founding price count, from GHL (same endpoint as /lock-in). Shows nothing rather than a guess. */
@@ -52,12 +53,10 @@ const Tick = ({ children, dark = false }: { children: React.ReactNode; dark?: bo
   <li className={`flex items-start gap-2.5 text-[16px] leading-relaxed ${dark ? 'text-zinc-300' : 'text-zinc-600'}`}><Check className={`w-4 h-4 mt-1 shrink-0 ${dark ? 'text-blue-400' : 'text-[#3B7DFF]'}`} strokeWidth={3} />{children}</li>
 );
 
-/* Every button is the same pay link. White on dark, blue on light. */
+/* Every button is the same tagged application link. White on dark, blue on light. */
 const Book = ({ location, dark = false, className = '' }: { location: string; dark?: boolean; className?: string }) => (
   <a
-    href={STRIPE_LINK}
-    target="_blank"
-    rel="noopener noreferrer"
+    href={APPLY_LINK}
     onClick={() => trackCta(location)}
     className={`btn-shine inline-flex items-center gap-2 px-7 py-3.5 rounded-full text-[15px] font-semibold transition-colors ${
       dark ? 'bg-white text-black hover:bg-zinc-100 shadow-[0_0_30px_-5px_rgba(255,255,255,0.12)]' : 'bg-[#3B7DFF] text-white hover:bg-[#2f6be6]'
@@ -103,25 +102,6 @@ const STEPS: { tag: string; title: string; body: string[]; visual: React.ReactNo
   },
 ];
 
-/* What we work through, the /founding What you get cards. Lists are the real worksheet pages. */
-const GROUPS = [
-  {
-    name: 'Brand', colour: '#3B7DFF', img: '/strategy-day/wb-against.jpg', sub: 'Who you are',
-    line: 'We run through personality, perspective, positioning and narrative.',
-    items: ['Brand voice', 'Your archetype', 'Belief map', 'Mission and vision', 'For and against', 'Own your category'],
-  },
-  {
-    name: 'Avatar', colour: '#8B7CFF', img: '/strategy-day/wb-behave.jpg', sub: 'Who you speak to',
-    line: 'The avatar page is the foundation of everything that we build.',
-    items: ['Avatar identity', 'Avatar behaviour', 'Fears, frustrations, wants and aspirations', 'What they have tried', 'Why they now buy'],
-  },
-  {
-    name: 'Content', colour: '#14B8A6', img: '/strategy-day/wb-belief.jpg', sub: 'Beliefs are a part of content',
-    line: 'When we know what their current beliefs are and what their required beliefs are in order to make a purchase, you can bridge that gap in your content with specific reinforcers, case studies, data and your own stories.',
-    items: ['Audience Belief Map', 'Bottleneck analysis', 'Audience sophistication', 'The 5 As', 'Demand buckets', 'Lead magnet factory', 'Channel strategy'],
-  },
-];
-
 const LEAVE = [
   'Content to revenue client journey',
   'Exact avatar',
@@ -134,7 +114,7 @@ const LEAVE = [
 ];
 
 const NEXT = [
-  [CreditCard, 'Book your Strategy Day on the Stripe checkout.'],
+  [CreditCard, 'Apply for your Strategy Day.'],
   [MessageCircle, "Once we've had our prep call, I pull out the pages that are going to be most relevant."],
   [CalendarDays, 'We inject them into the day, and then we just go and smash it out.'],
   [FolderOpen, 'You leave with a documented brand your team executes from.'],
@@ -266,45 +246,6 @@ export default function StrategyDay() {
         </div>
       </section>
 
-      {/* WHAT WE WORK THROUGH, the /founding What you get cards */}
-      <section className="py-16 md:py-28 overflow-hidden">
-        <div className="max-w-6xl mx-auto px-5 lg:px-8">
-          <Section className="text-center">
-            <Eyebrow>Inside the day</Eyebrow>
-            <H className="mt-4 [text-wrap:balance]">The brand worksheet and the content worksheet.</H>
-            <p className="text-zinc-600 text-lg leading-relaxed mt-5 max-w-2xl mx-auto">We've got the brand worksheet, we've also got the content worksheet, which is what we do as soon as we've done the brand piece.</p>
-          </Section>
-          <div className="grid md:grid-cols-2 gap-5 mt-14 max-w-5xl mx-auto">
-            {GROUPS.map((g, i) => (
-              <Section key={g.name} className={`${i === 2 ? 'md:col-span-2 md:flex-row' : ''} group rounded-3xl bg-white overflow-hidden shadow-[0_1px_0_rgba(0,0,0,0.04),0_24px_60px_-30px_rgba(15,23,42,0.35)] ring-1 ring-zinc-200/70 flex flex-col`}>
-                <div className={`bg-[#EEF1F6] p-4 md:p-5 ${i === 2 ? 'md:w-1/2 md:shrink-0 md:flex md:items-center' : ''}`}>
-                  <img src={g.img} alt={`A ${g.name} worksheet page, answers blurred`} width={1800} height={1013} loading="lazy" className="w-full rounded-lg ring-1 ring-zinc-200 shadow-[0_12px_30px_-16px_rgba(15,23,42,0.35)] transition-transform duration-700 group-hover:scale-[1.02]" />
-                </div>
-                <div className="p-6 md:p-7 flex-1 flex flex-col">
-                  <div className="flex items-center gap-3">
-                    <span className="font-display text-sm font-extrabold" style={{ color: g.colour }}>{`0${i + 1}`}</span>
-                    <p className="font-display text-2xl font-extrabold tracking-[-0.02em]">{g.name}</p>
-                  </div>
-                  <p className="text-[13px] font-semibold uppercase tracking-[0.18em] mt-3" style={{ color: g.colour }}>{g.sub}</p>
-                  <p className="text-zinc-900 text-[17px] font-semibold leading-snug mt-2">{g.line}</p>
-                  <ul className="mt-5 divide-y divide-zinc-100 border-t border-zinc-100">
-                    {g.items.map((t) => (
-                      <li key={t} className="flex items-start gap-3 py-3 text-zinc-600 text-[15px] leading-relaxed">
-                        <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full" style={{ background: `${g.colour}1f` }}>
-                          <Check className="w-3 h-3" style={{ color: g.colour }} strokeWidth={3.5} />
-                        </span>
-                        {t}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </Section>
-            ))}
-          </div>
-          <p className="text-center text-zinc-500 text-[14px] mt-6">Real pages from the worksheets. Answers blurred.</p>
-        </div>
-      </section>
-
       {/* WHAT YOU WALK OUT WITH, dark band */}
       <section className="bg-[#0B0D12] text-white py-16 md:py-28">
         <div className="max-w-5xl mx-auto px-5 lg:px-8">
@@ -319,13 +260,6 @@ export default function StrategyDay() {
                 <p className="font-semibold text-[16px] leading-snug mt-2">{q}</p>
               </div>
             ))}
-          </Section>
-          <Section className="mt-10 grid md:grid-cols-[1fr_2fr] gap-6 md:gap-10 items-center rounded-3xl border border-white/15 p-7 md:p-10">
-            <div>
-              <Eyebrow dark>The one I ran last week</Eyebrow>
-              <p className="font-display text-2xl md:text-3xl font-extrabold tracking-[-0.02em] mt-3">Hiring a media operator.</p>
-            </div>
-            <p className="text-zinc-300 text-[17px] leading-relaxed">So I went through and built out every single asset that was required in order for that to get the outcome that they need. We built the JD based on the template that I already had and just flicked it out so they could get it done.</p>
           </Section>
           <div className="mt-10 md:mt-12 flex justify-center"><Book dark location="strategyday-leave" /></div>
         </div>

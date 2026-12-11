@@ -577,7 +577,10 @@ const handler: Handler = async (event) => {
             /* Not there, which is fine: they never abandoned one. */
           });
 
-          const tags = isOperator ? ["applied", "operator-intensive"] : ["applied"];
+          /* Sean, 11 Dec: "one specifically so i know they've come through this funnel". */
+          const tags = isOperator
+            ? ["applied", "operator-intensive"]
+            : cleanSource === "strategyday" ? ["applied", "strategy-day-funnel"] : ["applied"];
           const tagRes = await fetch(tagUrl, {
             method: "POST",
             headers: ghlAuth,
@@ -686,7 +689,9 @@ const handler: Handler = async (event) => {
               data.contentOpsPerson ? `*Who owns media today:* ${data.contentOpsPerson}` : null,
               data.whatToFix ? `*What the Operator must own:* ${data.whatToFix}` : null,
             ] : [
-              isApply ? '*New Apply Now Lead*' : '*New Brand Builder Day Application*',
+              isApply
+                ? (cleanCtaSource(data.ctaSource) === 'strategyday' ? '*New Apply Now Lead from the STRATEGY DAY page*' : '*New Apply Now Lead*')
+                : '*New Brand Builder Day Application*',
               // Labels mirror the questions actually asked on /builder, in the
               // order the form asks them, so the alert reads like the form.
               `*Full name:* ${data.name || '-'}`,

@@ -53,6 +53,8 @@ function ApplyForm() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           source: 'apply',
+          /* Sean, 11 Dec: /apply?src=strategyday marks applications that came through the Strategy Day page. */
+          ctaSource: new URLSearchParams(window.location.search).get('src') || undefined,
           name: form.name,
           email: form.email,
           company: form.company || form.business_type,
