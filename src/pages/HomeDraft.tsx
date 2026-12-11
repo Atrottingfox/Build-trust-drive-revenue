@@ -45,10 +45,13 @@ const LOGOS: { name: string; src: string; h: string; keep?: boolean }[] = [
 const PILLARS = [
   {
     title: 'Brand',
-    line: 'Know exactly what you stand for',
-    body: 'We uncover your voice, your positioning, and your story. We build your Buying Belief Map, then turn it into a documented brand your team executes from.',
-    /* Sean, 10 Dec: the old three were "terrible". Swapped for the day's outputs, his words from the Brand Demand Workbook list. */
-    items: ['Your exact avatar', 'Your positioning and category map', 'Your Buying Belief Map'],
+    /* Sean, 11 Dec: "it should say everything starts with a strategy day. and below that it should say
+       apply for your strategy day". "this all needs to be about just attacking the constraint from
+       turning strangers into buyers". The body is his /strategyday hero line. List out. */
+    line: 'Everything starts with a Strategy Day.',
+    body: 'In one day, we identify and attack the exact constraint stopping strangers turning into buyers.',
+    items: [] as string[],
+    cta: { label: 'Apply for your Strategy Day', href: '/strategyday' },
     img: '/founding/step2-build-l.mp4',
     alt: 'Sean running a Strategy Day',
   },
@@ -153,7 +156,10 @@ export default function HomeDraft({ live = false }: { live?: boolean } = {}) {
                   <p className="text-sm font-medium text-zinc-500 uppercase tracking-widest mt-2">{st.title}</p>
                   <h3 className="font-display text-3xl md:text-4xl font-extrabold tracking-[-0.03em] leading-[1.08] text-white mt-3">{st.line}</h3>
                   <p className="text-zinc-400 text-[16px] leading-relaxed mt-4">{st.body}</p>
-                  <ul className="mt-6 space-y-2">{st.items.map((t) => <li key={t} className="flex items-start gap-2.5 text-zinc-300 text-[15px]"><Check className="w-4 h-4 mt-0.5 shrink-0 text-zinc-500" strokeWidth={2.5} />{t}</li>)}</ul>
+                  {st.items.length > 0 && <ul className="mt-6 space-y-2">{st.items.map((t) => <li key={t} className="flex items-start gap-2.5 text-zinc-300 text-[15px]"><Check className="w-4 h-4 mt-0.5 shrink-0 text-zinc-500" strokeWidth={2.5} />{t}</li>)}</ul>}
+                  {'cta' in st && st.cta && (
+                    <a href={st.cta.href} className="btn-shine mt-8 inline-flex items-center gap-2 bg-white text-black px-8 py-4 rounded-full text-[15px] font-semibold hover:bg-zinc-100 transition-colors">{st.cta.label}<ArrowRight className="w-4 h-4" /></a>
+                  )}
                 </div>
                 <div className={i % 2 ? 'md:order-1' : ''}>
                   <Media src={st.img} alt={st.alt} className={`w-full aspect-video rounded-2xl border border-zinc-800/60 ${'full' in st ? 'object-contain bg-[#0d0f14]' : 'object-cover object-top'}`} />
