@@ -48,10 +48,11 @@ const PILLARS = [
     /* Sean, 11 Dec: "it should say everything starts with a strategy day. and below that it should say
        apply for your strategy day". "this all needs to be about just attacking the constraint from
        turning strangers into buyers". The body is his /strategyday hero line. List out. */
-    line: 'Everything starts with a Strategy Day.',
-    body: 'In one day, we identify and attack the exact constraint stopping strangers turning into buyers.',
+    /* Sean, 11 Dec: "know exactly what to say". */
+    line: 'Know exactly what to say',
+    body: 'Everything starts with a Strategy Day. In one day, we identify and attack the exact constraint stopping strangers turning into buyers.',
     items: [] as string[],
-    cta: { label: 'Apply for your Strategy Day', href: '/strategyday' },
+    cta: { label: 'Apply for your Strategy Day', href: '/apply' }, /* Sean, 11 Dec: "needs to go into the application" */
     img: '/founding/step2-build-l.mp4',
     alt: 'Sean running a Strategy Day',
   },
