@@ -266,6 +266,18 @@ export default function LeadMagnet({ slug }: { slug: string }) {
     setOpen(true);
     window.setTimeout(toTop, 50);
   };
+  /* What they click once unlocked becomes a GHL tag, interest-<slug>-<topic>. */
+  const interest = (topic: string) => {
+    const lead = readLead();
+    if (!lead?.email || isTeam()) return;
+    fetch('/.netlify/functions/lead-magnet', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ kind: 'interest', slug: m.slug, email: lead.email, topic: topic.replace(/["']/g, '') }),
+      keepalive: true,
+    }).catch(() => {});
+    ga('lead_magnet_interest', { lead_magnet: m.slug, topic });
+  };
   const seek = (t: string) => {
     const v = video.current;
     if (!v) return;
@@ -273,7 +285,12 @@ export default function LeadMagnet({ slug }: { slug: string }) {
     v.play().catch(() => {});
     toTop();
   };
-  const onCard = (t?: string) => (open && t ? seek(t) : toForm('card'));
+  const onCard = (t?: string, topic?: string) => {
+    if (open && t) {
+      if (topic) interest(topic);
+      seek(t);
+    } else toForm('card');
+  };
 
   const cols = m.inside.cards.length % 4 === 0 ? 'lg:grid-cols-4' : 'lg:grid-cols-3';
 
@@ -299,7 +316,7 @@ export default function LeadMagnet({ slug }: { slug: string }) {
                   <Kicker>Jump to</Kicker>
                   <div className="mt-3 grid gap-x-10 md:grid-cols-3">
                     {m.chapters.map(([t, label]) => (
-                      <button key={t} type="button" onClick={() => seek(t)} className="group flex gap-4 border-b border-zinc-800/80 py-3 text-left text-[15px]">
+                      <button key={t} type="button" onClick={() => { interest(label); seek(t); }} className="group flex gap-4 border-b border-zinc-800/80 py-3 text-left text-[15px]">
                         <span className="w-12 shrink-0 tabular-nums text-zinc-500 group-hover:text-[#3B7DFF]">{t}</span>
                         <span className="text-zinc-200 group-hover:text-white">{label}</span>
                       </button>
@@ -345,7 +362,7 @@ export default function LeadMagnet({ slug }: { slug: string }) {
           </div>
           <div className={`mt-12 grid items-start gap-x-5 gap-y-10 sm:grid-cols-2 ${cols}`}>
             {m.inside.cards.map((c) => (
-              <button key={c.img} type="button" onClick={() => onCard(c.time)} className="group flex w-full flex-col text-left">
+              <button key={c.img} type="button" onClick={() => onCard(c.time, c.label)} className="group flex w-full flex-col text-left">
                 <div className="relative aspect-video overflow-hidden rounded-xl border border-zinc-800 bg-black">
                   <img src={c.img} alt={c.label || m.name} loading="lazy" width={960} height={540} className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]" />
                   <span className="absolute inset-0 bg-black/0 transition group-hover:bg-black/20" />

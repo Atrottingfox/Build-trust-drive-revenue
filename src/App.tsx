@@ -22,6 +22,7 @@ const Resources = React.lazy(() => import('./pages/Resources'));
 const ContentEngine = React.lazy(() => import('./pages/ContentEngine'));
 const Builder = React.lazy(() => import('./pages/Builder'));
 const LeadMagnet = React.lazy(() => import('./pages/LeadMagnet'));
+const LeadLinks = React.lazy(() => import('./pages/LeadLinks'));
 const DiagnosticTool = React.lazy(() => import('./pages/DiagnosticTool'));
 const Quiz = React.lazy(() => import('./pages/Quiz'));
 const CongruenceAudit = React.lazy(() => import('./pages/CongruenceAudit'));
@@ -156,6 +157,7 @@ export default function App() {
           {/* Lead magnet pages (Sean, 12 Dec). Config: src/content/lead-magnets.ts. */}
           <Route path="/hooks" element={<LeadMagnet slug="hooks" />} />
           <Route path="/the-events-playbook" element={<LeadMagnet slug="events-playbook" />} />
+          <Route path="/lead-links" element={<LeadLinks />} />
           <Route path="/diagnostic-tool" element={<DiagnosticTool />} />
           <Route path="/quiz" element={<Quiz />} />
           <Route path="/congruence" element={<CongruenceAudit />} />

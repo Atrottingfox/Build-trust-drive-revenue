@@ -1,4 +1,5 @@
 import type { Handler } from "@netlify/functions";
+import { connectLambda, getStore } from "@netlify/blobs";
 import { addTags, contactUrl, findOrCreateByEmail, GHL_API, GHL_VERSION } from "./_ghl";
 
 /*
@@ -12,6 +13,10 @@ import { addTags, contactUrl, findOrCreateByEmail, GHL_API, GHL_VERSION } from "
           holding the full attribution. One Slack line in #applications.
           Always answers ok so the video opens even when GHL is down; a failed save
           says so in Slack instead.
+
+  interest sent when an unlocked lead clicks a card or chapter (Sean, 12 Dec, his BANT
+          note: "tag each video for what he's inside and if someone clicks we send them an
+          automated follow up in 24 hours"). Tag interest-<slug>-<topic>. GHL sends the email.
 
   watch   sent by the player at 25/50/75/100% and when the page is left. Adds
           <slug>-watched-25/50/75/100 tags (so GHL workflows can follow up on how far
@@ -98,6 +103,12 @@ export const handler: Handler = async (event) => {
   const place = where(h);
   const dev = device(h["user-agent"] || "");
 
+  if (b.kind === "interest") {
+    const topic = tagSafe(b.topic);
+    if (token && location && topic) await findOrCreateByEmail(token, location, email, { tags: [`interest-${slug}-${topic}`] });
+    return reply(200, { ok: true });
+  }
+
   if (b.kind === "watch") {
     const watched = Math.max(0, Math.round(Number(b.watched) || 0));
     const pct = Math.max(0, Math.min(100, Math.round(Number(b.percent) || 0)));
@@ -142,6 +153,16 @@ export const handler: Handler = async (event) => {
       b.secondsOnPage ? `Time on page before signing up: ${mins(Math.round(Number(b.secondsOnPage) || 0))}` : "",
     ].filter(Boolean);
     await note(token, id, lines.join("\n"));
+  }
+
+  /* For lead-magnet-sweep: 24 hours on, no play means <slug>-not-watched-24h. */
+  if (id) {
+    try {
+      connectLambda(event as any);
+      await getStore("lead-magnets").setJSON(`${slug}:${id}`, { slug, id, email, at: Date.now() });
+    } catch (err) {
+      console.error("lead-magnet: sweep record failed", err);
+    }
   }
 
   await slack(
