@@ -36,7 +36,7 @@ export type LeadMagnet = {
   still: string;
   button: string;
   chapters?: [string, string][];
-  inside: { kicker: string; heading: string; cards: Card[] };
+  inside: { kicker: string; heading: string; sub?: string; cards: Card[] };
   steps?: { kicker: string; heading: string; items: string[] };
   quote?: { text: string; rest?: string; by: string };
   close: string;
@@ -76,14 +76,14 @@ export const LEAD_MAGNETS: LeadMagnet[] = [
       kicker: 'Inside the training',
       heading: "When you see them, you can't unsee them.",
       cards: [
-        { img: '/lm/t1010.jpg', verdict: 'Good', time: '15:50', label: 'WhatsApp anxiety (how to solve)', line: "This is niche as hell, but it gives them the opportunity to be like, ah, okay, I get it." },
-        { img: '/lm/t1180.jpg', verdict: 'Good', time: '17:57', label: "I'm 20 and completely alone", line: 'We are mirroring reality.' },
-        { img: '/lm/t1320.jpg', verdict: 'Good', time: '21:46', label: 'Day 11 of driving a golf ball through my patio doors', line: "One of the smartest pieces of content that I've ever seen because it opens a huge loop in your head." },
-        { img: '/lm/t1600.jpg', verdict: 'Good', time: '26:06', label: 'A map of Australia', line: "Who do you think is going to watch this video? It's going to be the people from Australia." },
-        { img: '/lm/t1910.jpg', verdict: 'Bad', time: '31:47', label: 'The asset that never loses value', line: "It's just the wrong avatar, dude." },
-        { img: '/lm/t2040.jpg', verdict: 'Good', time: '33:54', label: 'The Harmozi method is DEAD', line: 'He is borrowing and farming the authority of Hormozi behind him.' },
-        { img: '/lm/t2100.jpg', verdict: 'Bad', time: '34:30', label: 'Being called out as a scammer', line: "You have just built 7 million people who think that you're full of shit." },
-        { img: '/lm/t2172.jpg', verdict: 'Good', time: '36:01', label: 'How to write a hook so good it is scientifically impossible to skip', line: "He's just signalling that the thing he's about to talk about is fucking serious." },
+        { img: '/lm/t1010.jpg', verdict: 'Good', time: '15:50', label: '"WhatsApp anxiety (how to solve)"', line: "This is niche as hell, but it gives them the opportunity to be like, ah, okay, I get it." },
+        { img: '/lm/t1180.jpg', verdict: 'Good', time: '17:57', label: '"I\'m 20 and completely alone"', line: 'We are mirroring reality.' },
+        { img: '/lm/t1320.jpg', verdict: 'Good', time: '21:46', label: '"Day 11 of driving a golf ball through my patio doors"', line: "One of the smartest pieces of content that I've ever seen because it opens a huge loop in your head." },
+        { img: '/lm/t1600.jpg', verdict: 'Good', time: '26:06', label: '"A map of Australia"', line: "Who do you think is going to watch this video? It's going to be the people from Australia." },
+        { img: '/lm/t1910.jpg', verdict: 'Bad', time: '31:47', label: '"The asset that never loses value"', line: "It's just the wrong avatar, dude." },
+        { img: '/lm/t2040.jpg', verdict: 'Good', time: '33:54', label: '"The Harmozi method is DEAD"', line: 'He is borrowing and farming the authority of Hormozi behind him.' },
+        { img: '/lm/t2100.jpg', verdict: 'Bad', time: '34:30', label: '"Being called out as a scammer"', line: "You have just built 7 million people who think that you're full of shit." },
+        { img: '/lm/t2172.jpg', verdict: 'Good', time: '36:01', label: '"How to write a hook so good it is scientifically impossible to skip"', line: "He's just signalling that the thing he's about to talk about is fucking serious." },
       ],
     },
     steps: {
@@ -119,14 +119,17 @@ export const LEAD_MAGNETS: LeadMagnet[] = [
     button: 'Watch the walkthrough now',
     inside: {
       kicker: 'Inside the playbook',
-      heading: 'Captured footage isn\'t an output. Published assets are.',
+      heading: "Captured footage isn't an output. Published assets are.",
+      sub: "What's the highest fucking leverage that we could get from this event?",
+      /* Crops of the playbook page in the walkthrough video. Labels and lines are the
+         playbook's own headings and definitions, as shown on screen. */
       cards: [
-        { img: '/lm/ev120.jpg', time: '2:00', label: "How to get testimonials that don't look like hostage videos" },
-        { img: '/lm/ev300.jpg', time: '5:00' },
-        { img: '/lm/ev360.jpg', time: '6:00' },
-        { img: '/lm/ev420.jpg', time: '7:00', label: 'Question and answer' },
-        { img: '/lm/ev540.jpg', time: '9:00', label: 'Testimonials' },
-        { img: '/lm/ev960.jpg', time: '16:00' },
+        { img: '/lm/ev-promo.jpg', time: '5:00', label: 'Promotional', line: 'If the event is happening, the event is content.' },
+        { img: '/lm/ev-shorts.jpg', time: '6:00', label: 'Shorts' },
+        { img: '/lm/ev-qa.jpg', time: '8:00', label: 'Question and answer', line: 'A question every buyer wants the answer to. One clip per answer.' },
+        { img: '/lm/ev-testimonials.jpg', time: '8:20', label: 'Testimonials', line: 'A planned testimonial with a traditional story arc.' },
+        { img: '/lm/ev-interview.jpg', time: '9:20', label: 'Client interview', line: "A client who has the ICP's aspirational outcome, walking through how they got it." },
+        { img: '/lm/ev-headshots.jpg', time: '16:00', label: 'Gallery and headshots' },
       ],
     },
     steps: {

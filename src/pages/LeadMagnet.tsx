@@ -341,6 +341,7 @@ export default function LeadMagnet({ slug }: { slug: string }) {
           <div className="max-w-3xl">
             <Kicker>{m.inside.kicker}</Kicker>
             <h2 className="font-display text-3xl md:text-5xl font-extrabold tracking-[-0.03em] leading-[1.08] mt-3 [text-wrap:balance]">{m.inside.heading}</h2>
+            {m.inside.sub && <p className="mt-5 text-lg md:text-xl text-zinc-400">"{m.inside.sub}"</p>}
           </div>
           <div className={`mt-12 grid items-start gap-x-5 gap-y-10 sm:grid-cols-2 ${cols}`}>
             {m.inside.cards.map((c) => (
@@ -360,7 +361,7 @@ export default function LeadMagnet({ slug }: { slug: string }) {
                     </span>
                   )}
                 </div>
-                {c.label && <p className="mt-4 text-[16px] font-bold leading-snug text-white">"{c.label}"</p>}
+                {c.label && <p className="mt-4 text-[16px] font-bold leading-snug text-white">{c.label}</p>}
                 {c.line && <p className="mt-2 text-[15px] leading-relaxed text-zinc-400">{c.line}</p>}
               </button>
             ))}
