@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { readAttribution, readLeadMagnets } from '../lib/attribution';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useInView } from 'react-intersection-observer';
 import { Container } from '../components/ui/Container';
@@ -361,6 +362,9 @@ export default function Builder() {
           source: 'builder',
           /* Which CTA sent them here, carried from the ?src= param. */
           ctaSource: readCtaSource(),
+          /* Lead magnets and first/last touch from this browser (Sean, 12 Dec: full lead tracking). */
+          leadMagnets: Object.keys(readLeadMagnets()),
+          attribution: readAttribution(),
           ...form,
           contentOpsPerson: opsToNotion[form.contentOpsPerson] || form.contentOpsPerson,
         }),

@@ -1,6 +1,17 @@
 import type { Handler } from "@netlify/functions";
 import { opsToStored } from "../../src/lib/formOptions";
 
+/* "First found you: instagram / reel (12 Dec), landed /hooks". Sean, 12 Dec: full lead tracking. */
+function touchLine(a: any): string | null {
+  const t = a?.first;
+  if (!t || typeof t !== "object") return null;
+  const c = (v: unknown) => String(v ?? "").replace(/[<>&*_`~|]/g, "").slice(0, 80);
+  const src = [t.utm_source, t.utm_medium, t.utm_campaign].filter(Boolean).map(c).join(" / ") || (t.referrer ? c(t.referrer) : "direct");
+  const day = t.at ? new Date(t.at).toLocaleDateString("en-AU", { day: "numeric", month: "short", timeZone: "Australia/Brisbane" }) : "";
+  return `*First found you:* ${src}${day ? ` (${day})` : ""}, landed ${c(t.landing)}`;
+}
+
+
 /* The tag the GHL confirmation workflow listens for. Cycled on every
    application so a repeat applicant still gets an email. Nothing else may
    depend on this tag: it exists only to fire the workflow. */
@@ -581,6 +592,9 @@ const handler: Handler = async (event) => {
           const tags = isOperator
             ? ["applied", "operator-intensive"]
             : cleanSource === "strategyday" ? ["applied", "strategy-day-funnel"] : ["applied"];
+          /* Sean, 12 Dec: a lead magnet signup who later applies. */
+          const magnets: string[] = Array.isArray(data.leadMagnets) ? data.leadMagnets.filter((m: unknown) => typeof m === "string" && /^[a-z-]{1,30}$/.test(m)) : [];
+          if (!isOperator) for (const m of magnets) tags.push(`applied-after-${m}`);
           const tagRes = await fetch(tagUrl, {
             method: "POST",
             headers: ghlAuth,
@@ -741,6 +755,9 @@ const handler: Handler = async (event) => {
                  the CTAs carry, so "how they heard" stays their words and this
                  stays the measured answer. */
               cleanCtaSource(data.ctaSource) ? `*Came from:* ${cleanCtaSource(data.ctaSource)}` : null,
+              /* Sean, 12 Dec: lead magnets this browser opted into, and where they first found him. */
+              Array.isArray(data.leadMagnets) && data.leadMagnets.length ? `*Lead magnet first:* ${data.leadMagnets.map((m: unknown) => String(m).replace(/[^a-z-]/g, "")).join(", ")}` : null,
+              touchLine(data.attribution),
               /*
                 The invitation link, ready to paste, and only for /builder.
 

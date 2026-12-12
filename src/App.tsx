@@ -21,7 +21,7 @@ const BeliefBridge = React.lazy(() => import('./pages/BeliefBridge'));
 const Resources = React.lazy(() => import('./pages/Resources'));
 const ContentEngine = React.lazy(() => import('./pages/ContentEngine'));
 const Builder = React.lazy(() => import('./pages/Builder'));
-const Hooks = React.lazy(() => import('./pages/Hooks'));
+const LeadMagnet = React.lazy(() => import('./pages/LeadMagnet'));
 const DiagnosticTool = React.lazy(() => import('./pages/DiagnosticTool'));
 const Quiz = React.lazy(() => import('./pages/Quiz'));
 const CongruenceAudit = React.lazy(() => import('./pages/CongruenceAudit'));
@@ -153,8 +153,9 @@ export default function App() {
           <Route path="/resources" element={<Resources />} />
           <Route path="/content-engine" element={<ContentEngine />} />
           <Route path="/builder" element={<Builder />} />
-          {/* Sean, 12 Dec: Training 05 Hooks That Convert as a lead magnet. */}
-          <Route path="/hooks" element={<Hooks />} />
+          {/* Lead magnet pages (Sean, 12 Dec). Config: src/content/lead-magnets.ts. */}
+          <Route path="/hooks" element={<LeadMagnet slug="hooks" />} />
+          <Route path="/the-events-playbook" element={<LeadMagnet slug="events-playbook" />} />
           <Route path="/diagnostic-tool" element={<DiagnosticTool />} />
           <Route path="/quiz" element={<Quiz />} />
           <Route path="/congruence" element={<CongruenceAudit />} />
