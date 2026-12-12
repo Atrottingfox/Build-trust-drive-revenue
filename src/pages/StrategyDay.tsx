@@ -166,8 +166,10 @@ export default function StrategyDay() {
               <VslPlayer
                 src="/strategy-day/strategy-day-cc.mp4"
                 poster="/strategy-day/strategy-day.jpg"
-                loopSrc="/strategy-day/strategy-day-loop.mp4"
-                loopPoster="/strategy-day/strategy-day-loop.jpg"
+                /* Sean, 12 Dec: "multiple strategy day pieces across it until they hit play".
+                   3x3 of client walkthroughs (Ben, Calvin x2, Davie, Harry, Jack, Matt, Nathan Chan, Jeremy), 6s silent loop. */
+                loopSrc="/strategy-day/strategy-day-grid.mp4"
+                loopPoster="/strategy-day/strategy-day-grid.jpg"
                 length="5:51"
                 title="Strategy Day walkthrough"
                 labelTop
