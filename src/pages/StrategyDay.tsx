@@ -21,7 +21,8 @@ import { AVATAR_PAGES, BRAND_PAGES, ConstraintScan, FillPage, PageDeck } from '.
 
 const CTA = 'Apply for your Strategy Day';
 /* Sean, 11 Dec: the buttons go into the core application, tagged so he knows they came through this page. */
-const APPLY_LINK = '/apply?src=strategyday';
+/* Straight to /builder: /apply redirects there (12 Dec fix, the redirect used to drop ?src). */
+const APPLY_LINK = '/builder?src=strategyday';
 const PRICE = '$5,000';
 
 /* The founding price count, from GHL (same endpoint as /lock-in). Shows nothing rather than a guess. */

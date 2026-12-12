@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { ArrowRight, Loader2 } from 'lucide-react';
 import SEO from '../components/SEO';
 
@@ -10,7 +10,9 @@ import SEO from '../components/SEO';
 const REDIRECT_TO_BUILDER = true;
 
 export default function Apply() {
-  if (REDIRECT_TO_BUILDER) return <Navigate to="/builder" replace />;
+  const { search } = useLocation();
+  /* Keep ?src so the source tag survives the redirect (12 Dec). */
+  if (REDIRECT_TO_BUILDER) return <Navigate to={`/builder${search}`} replace />;
   return <ApplyForm />;
 }
 
