@@ -147,6 +147,80 @@ export const LEAD_MAGNETS: LeadMagnet[] = [
     seo: 'Film it once, get marketing assets for months. The playbook for capturing a multi day event.',
     source: 'Portal playbook 16, How to capture a multi day event and get content for months, step zero and "What you\'ll have at the end". Video: public/v/events-playbook.mp4.',
   },
+  {
+    slug: 'content-formats',
+    path: '/content-formats',
+    name: 'Content Formats',
+    kicker: 'Free training, 12 min',
+    /* Training 07 Content Formats. Every line below is Sean's, from the transcript
+       (Drive doc 1Qi5xN6V...), timestamps are the transcript's. On screen labels as shown. */
+    lead: 'There are four ways that we can educate our audience.', // 0:00
+    sub: "If you're just going to be teaching with education every single time, people are going to get pretty sick of it.", // 1:48
+    video: { src: '/lm/content-formats.mp4', poster: '/lm/content-formats/still.jpg', length: '12:10' },
+    still: '/lm/content-formats/still.jpg',
+    button: 'Watch the training now',
+    inside: {
+      kicker: 'Inside the training',
+      heading: 'I am going to show you how to think about formats.', // 0:00
+      sub: 'To be transparent, almost all people are going to be more receptive to stories.', // 2:07
+      cards: [
+        { img: '/lm/content-formats/c28.jpg', time: '0:28', label: 'Four ways to educate', line: "Story is really just a hero's journey. Belief is just a contrarian perspective." }, // 0:44
+        { img: '/lm/content-formats/c390.jpg', time: '6:30', label: 'Pick the environment by the job', line: 'Story and belief are in the affinity space and then typically the teach and demonstration are in utility.' }, // 6:35
+        { img: '/lm/content-formats/c602.jpg', time: '10:02', label: 'Three avatars, six formats', line: 'We have three different avatars and we have six types of content so that each avatar has two.' }, // 10:53
+      ],
+    },
+    steps: {
+      kicker: 'The exercise',
+      heading: 'I want you to take 10 ideas and I want you to select specific formats for them.', // 9:52
+      items: [
+        'Usually the idea is going to inform what the format naturally feels like', // 3:13
+        'I typically like there to be four different environments and two of those most often are gonna be handheld', // 9:52
+        'Batch them in the specific environments and then get leverage over time', // 13:07
+      ],
+    },
+    quote: { text: "We've got ideation and we've got excavation. Excavation is where opportunity exists.", by: 'Sean Fox, Content Formats' }, // 13:07
+    close: 'The best thing that we can do is find content to capture rather than create.', // 13:07
+    seo: 'There are four ways that we can educate our audience. Story, belief, teach, show, and where to shoot each.',
+    source: 'Portal Training 07 Content Formats. Transcript Drive doc 1Qi5xN6VL0n5UrAL2piQu-3RaAKUvD627LltQVLjMLpw. Second seo sentence is the video title card.',
+  },
+  {
+    slug: 'story-sequences',
+    path: '/story-sequences',
+    name: 'Instagram Story Sequences',
+    kicker: 'Free training, 5 min',
+    /* Training 10. Lines are Sean's, from the transcript (Drive doc 1gbprd4V...). Card lines
+       and steps are the on screen doc and overlays, word for word. */
+    lead: 'Stories are one of the most effective ways to build affinity with your market.', // 3:11
+    sub: "The people who are on the fence, they're fucking watching us like hawks.", // 4:25
+    video: { src: '/lm/story-sequences.mp4', poster: '/lm/story-sequences/still.jpg', length: '5:12' },
+    still: '/lm/story-sequences/still.jpg',
+    button: 'Watch the training now',
+    inside: {
+      kicker: 'Inside the training',
+      heading: 'Four frames, once a week.', // title card
+      sub: "The ones who are interested, they're gonna go down the layers and it gets them to self-identify.", // 1:42
+      cards: [
+        { img: '/lm/story-sequences/c40.jpg', time: '0:40', label: 'First step', line: 'Open your photo album. Pick a photo from your actual day or week.' },
+        { img: '/lm/story-sequences/c124.jpg', time: '2:04', label: 'The four frames', line: 'Broad and relatable, nothing about business. Your work. Demand, or a result. The next step.' },
+        { img: '/lm/story-sequences/c236.jpg', time: '3:56', label: 'Give to ask', line: 'At least three stories a week before the invitation.' },
+      ],
+    },
+    steps: {
+      kicker: 'Post the frames, back to back',
+      heading: "We're going from broad into business.", // 1:42
+      items: [
+        'Frame 1. Relatable. Post the day photo. Caption it broad and open.',
+        'Frame 2. Post the work photo, something about work. Say what you built or worked on this week.',
+        'Frame 3. Post the demand photo. Show a real person choosing to work with you, the result they got.',
+        'Frame 4. Post an invitation. DM a word, reply to this, tap the link.',
+        'Check replies and DMs on frame 4. Ignore view counts.',
+      ],
+    },
+    quote: { text: 'They want the solution. They want to buy. We need to give them the opportunity to.', by: 'Sean Fox, Story Sequences' }, // 4:25
+    close: 'Post a story sequence, see what happens.', // 5:59
+    seo: 'Stories are one of the most effective ways to build affinity with your market. Four frames, once a week.',
+    source: 'Portal Training 10 Instagram Story Sequences. Transcript Drive doc 1gbprd4VbipBZBU4RYcz5o8OO7YeJYS60CSQp6hqfUKQ. Steps and card lines are the on screen doc.',
+  },
 ];
 
 export const leadMagnetBySlug = (slug: string) => LEAD_MAGNETS.find((m) => m.slug === slug);

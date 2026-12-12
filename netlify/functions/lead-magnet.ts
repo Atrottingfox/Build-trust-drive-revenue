@@ -29,6 +29,8 @@ import { addTags, contactUrl, findOrCreateByEmail, GHL_API, GHL_VERSION } from "
 const MAGNETS: Record<string, string> = {
   hooks: "Hooks That Convert",
   "events-playbook": "The Events Playbook",
+  "content-formats": "Content Formats",
+  "story-sequences": "Instagram Story Sequences",
 };
 
 const headers = { "Content-Type": "application/json" };

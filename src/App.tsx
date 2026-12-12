@@ -157,6 +157,8 @@ export default function App() {
           {/* Lead magnet pages (Sean, 12 Dec). Config: src/content/lead-magnets.ts. */}
           <Route path="/hooks" element={<LeadMagnet slug="hooks" />} />
           <Route path="/the-events-playbook" element={<LeadMagnet slug="events-playbook" />} />
+          <Route path="/content-formats" element={<LeadMagnet slug="content-formats" />} />
+          <Route path="/story-sequences" element={<LeadMagnet slug="story-sequences" />} />
           <Route path="/lead-links" element={<LeadLinks />} />
           <Route path="/diagnostic-tool" element={<DiagnosticTool />} />
           <Route path="/quiz" element={<Quiz />} />
