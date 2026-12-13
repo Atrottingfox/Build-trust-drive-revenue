@@ -3,27 +3,34 @@ import { useEffect, useRef, useState } from 'react';
 /*
   A silent loop that still moves when the phone refuses to autoplay video
   (Sean, 13 Dec: "can we please just fix this"). iPhone Low Power Mode blocks
-  autoplay and shows a grey play button on a still frame. When that happens we
-  show an animated image of the same clip instead, which the phone plays anyway.
-  Only clips listed here have an animated copy (same name, .webp, next to the .mp4).
-  Every other clip behaves exactly as before.
+  autoplay and shows a grey play button on a still frame.
+
+  When that happens we hand the same video file to an image tag. iPhones play a
+  silent video in an image tag the way they play a GIF: real speed, full
+  quality, no play button. (The first try, an animated image copy, played slow
+  and jittery on his phone, so that is gone.)
+
+  If the browser cannot do that either, we go back to the plain video with its
+  still frame. Only clips listed here get this treatment; they must have no
+  sound track. Every other clip behaves exactly as before.
 */
-const ANIMATED = new Set(['/founding/sd-reel9.mp4']);
+const SWAPPABLE = new Set(['/founding/sd-reel9.mp4']);
 
 type Props = { src: string; poster?: string; alt?: string; className?: string; preload?: 'metadata' | 'auto' | 'none' };
 
 export default function LoopVideo({ src, poster, alt = '', className = '', preload = 'metadata' }: Props) {
   const ref = useRef<HTMLVideoElement>(null);
-  const [blocked, setBlocked] = useState(false);
+  /* video: normal. image: autoplay was blocked. plain: the image route failed too. */
+  const [mode, setMode] = useState<'video' | 'image' | 'plain'>('video');
 
   useEffect(() => {
     const v = ref.current;
-    if (!v || !ANIMATED.has(src)) return;
+    if (!v || mode !== 'video' || !SWAPPABLE.has(src)) return;
     let gone = false;
     /* Blocked means: we asked it to play and it is still paused. Checked two ways,
        because phones differ in how they say no (an error, or just nothing). */
     const check = () => {
-      if (!gone && v.paused) setBlocked(true);
+      if (!gone && v.paused) setMode('image');
     };
     v.muted = true;
     const p = v.play();
@@ -33,10 +40,10 @@ export default function LoopVideo({ src, poster, alt = '', className = '', prelo
       gone = true;
       window.clearTimeout(t);
     };
-  }, [src]);
+  }, [src, mode]);
 
-  if (blocked) {
-    return <img src={src.replace('.mp4', '.webp')} alt={alt} className={className} />;
+  if (mode === 'image') {
+    return <img src={src} alt={alt} className={className} onError={() => setMode('plain')} />;
   }
   return <video ref={ref} src={src} poster={poster ?? src.replace('.mp4', '.jpg')} autoPlay muted loop playsInline preload={preload} aria-label={alt} className={className} />;
 }
