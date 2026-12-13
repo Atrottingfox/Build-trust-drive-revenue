@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import LoopVideo from '../components/LoopVideo';
 import { CalendarDays, Check, CreditCard, FolderOpen, MessageCircle, ShieldCheck, X } from 'lucide-react';
 import Footer from '../components/Footer';
 import SEO from '../components/SEO';
@@ -208,7 +209,7 @@ export default function StrategyDay() {
               <ul className="mt-4 space-y-2.5">{MAP.map((t) => <Tick key={t}>{t}</Tick>)}</ul>
             </div>
             <div>
-              <video src="/founding/sd-reel7.mp4" poster="/founding/sd-reel7.jpg" autoPlay muted loop playsInline preload="metadata" aria-label="Clips from Strategy Days" className="w-full aspect-video object-cover rounded-2xl bg-black shadow-[0_24px_60px_-24px_rgba(0,0,0,0.5)]" />
+              <LoopVideo src="/founding/sd-reel7.mp4" alt="Clips from Strategy Days" className="w-full aspect-video object-cover rounded-2xl bg-black shadow-[0_24px_60px_-24px_rgba(0,0,0,0.5)]" />
               <div className="mt-8 flex justify-center"><Book location="strategyday-card" /></div>
             </div>
           </Section>

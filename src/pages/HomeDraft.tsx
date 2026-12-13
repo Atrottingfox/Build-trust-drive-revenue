@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { ArrowRight, Check, Users, GraduationCap, Compass } from 'lucide-react';
 import Hero from '../components/Hero';
+import LoopVideo from '../components/LoopVideo';
 import PricingPlans from '../components/PricingPlans';
 import Footer from '../components/Footer';
 import SEO from '../components/SEO';
@@ -113,7 +114,7 @@ const H2 = ({ children }: { children: React.ReactNode }) => (
   <h2 className="font-display text-4xl md:text-5xl font-extrabold tracking-[-0.03em] text-white leading-[1.05]">{children}</h2>
 );
 const Media = ({ src, alt = '', className = '' }: { src: string; alt?: string; className?: string }) => (
-  <video src={src} poster={src.replace('.mp4', '.jpg')} autoPlay muted loop playsInline preload="metadata" aria-label={alt} className={className} />
+  <LoopVideo src={src} alt={alt} className={className} />
 );
 const Go = () => (
   <a href="/apply" className="btn-shine inline-flex items-center gap-2 bg-white text-black px-8 py-4 rounded-full text-[15px] font-semibold hover:bg-zinc-100 transition-colors">Apply now</a>

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import LoopVideo from '../LoopVideo';
 import { Play } from 'lucide-react';
 
 /*
@@ -99,17 +100,7 @@ export default function VslPlayer({
       {/* Before play: a 5 second silent loop of Sean talking (vsl-loop.mp4,
           cut at matching frames so the join does not show). */}
       {!started && (
-        <video
-          className="absolute inset-0 h-full w-full object-cover"
-          src={loopSrc}
-          poster={loopPoster}
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="auto"
-          aria-hidden="true"
-        />
+        <LoopVideo className="absolute inset-0 h-full w-full object-cover" src={loopSrc} poster={loopPoster} preload="auto" />
       )}
       {!started && (
         <button
