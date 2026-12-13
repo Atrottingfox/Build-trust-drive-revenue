@@ -296,7 +296,7 @@ export default function BrandDayOffer() {
               <p className="text-zinc-700 text-[17px] leading-relaxed mt-4">We compress your brand, content and revenue strategy into one day.</p>
               <p className="text-zinc-600 text-[17px] leading-relaxed mt-4">Our whole goal is focus on acquisition, build out short form, long form lead magnets, and make sure that people see exactly what they need from you in order to make a purchase.</p>
             </div>
-            <LoopVideo src="/founding/sd-reel7.mp4" alt="Clips from Strategy Days" className="w-full aspect-video object-cover rounded-2xl bg-black shadow-[0_24px_60px_-24px_rgba(0,0,0,0.5)]" />
+            <LoopVideo src="/founding/sd-reel9.mp4" alt="Clips from Strategy Days" className="w-full aspect-video object-cover rounded-2xl bg-black shadow-[0_24px_60px_-24px_rgba(0,0,0,0.5)]" />
           </Section>
 
           {/* Sean, 11 Dec: "the day to be hyper specific to the outcome". */}

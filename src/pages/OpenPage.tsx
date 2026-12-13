@@ -191,7 +191,7 @@ export default function OpenPage({ live = false, advisory = false, growth = fals
             </div>
             {/* Sean, 22 Nov: a hype scroll of real Strategy Day clips (TO CLIP folder, 14 shots of 1.9s, a very slight zoom out on each, 0.25s crossfades (Sean picked crossfade at half the time), AirPlay room levelled, left screen in the pink room frozen to stop the flicker, no desk shots, no looking up shots, 23s, silent loop). */}
             <div>
-              <LoopVideo src="/founding/sd-reel7.mp4" alt="Clips from Strategy Days" className="w-full aspect-video object-cover rounded-2xl bg-black shadow-[0_24px_60px_-24px_rgba(0,0,0,0.5)]" />
+              <LoopVideo src="/founding/sd-reel9.mp4" alt="Clips from Strategy Days" className="w-full aspect-video object-cover rounded-2xl bg-black shadow-[0_24px_60px_-24px_rgba(0,0,0,0.5)]" />
               {/* Sean, 23 Nov: button under the tile, inside the card. */}
               <div className="mt-8 flex justify-center"><BuyButton jump status={status} location={`${loc}-strategy`} label={CTA} hideSpots className={BLUE} /></div>
             </div>

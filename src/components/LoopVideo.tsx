@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from 'react';
   Only clips listed here have an animated copy (same name, .webp, next to the .mp4).
   Every other clip behaves exactly as before.
 */
-const ANIMATED = new Set(['/founding/sd-reel7.mp4']);
+const ANIMATED = new Set(['/founding/sd-reel9.mp4']);
 
 type Props = { src: string; poster?: string; alt?: string; className?: string; preload?: 'metadata' | 'auto' | 'none' };
 

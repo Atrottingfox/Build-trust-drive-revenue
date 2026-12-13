@@ -56,7 +56,7 @@ const PILLARS = [
     items: [] as string[],
     cta: { label: 'Apply for your Strategy Day', href: '/apply' }, /* Sean, 11 Dec: "needs to go into the application" */
     /* Sean, 13 Dec: "this should be the montage", it was one clip. Same reel as /founding and /strategyday. */
-    img: '/founding/sd-reel7.mp4',
+    img: '/founding/sd-reel9.mp4',
     alt: 'Sean running Strategy Days',
   },
   {
