@@ -151,7 +151,7 @@ export default function StrategyDay() {
     <div className="min-h-screen bg-[#F7F6F3] text-zinc-900">
       <SEO
         title="Strategy Day"
-        description="Compress six months into six hours. In one day, we identify and attack the exact constraint stopping viewers turning into buyers. $5,000 AUD."
+        description="In one day, we compress six months of trial and error into six hours, where we identify and attack the exact thing slowing down viewers from turning into buyers. $5,000 AUD."
         path="/strategyday"
       />
 
@@ -160,19 +160,18 @@ export default function StrategyDay() {
         <div className="max-w-5xl mx-auto px-5 lg:px-8 text-center">
           <Section>
             <Eyebrow>Strategy Day</Eyebrow>
-            <h1 className="font-display text-[38px] md:text-6xl font-extrabold tracking-[-0.04em] leading-[1.04] text-zinc-900 max-w-4xl mx-auto mt-3">Compress six months into six hours.</h1>
-            <p className="text-zinc-600 text-lg md:text-xl leading-relaxed mt-6 max-w-2xl mx-auto">In one day, we identify and attack the exact constraint stopping viewers turning into buyers.</p>
+            <h1 className="font-display text-[38px] md:text-6xl font-extrabold tracking-[-0.04em] leading-[1.04] text-zinc-900 max-w-4xl mx-auto mt-3">Own your category.</h1>
+            <p className="text-zinc-600 text-lg md:text-xl leading-relaxed mt-6 max-w-2xl mx-auto">In one day, we compress six months of trial and error into six hours, where we identify and attack the exact thing slowing down viewers from turning into buyers.</p>
             <div className="mt-10 text-left">
               <VslPlayer
                 src="/strategy-day/strategy-day-cc.mp4"
                 poster="/strategy-day/strategy-day.jpg"
-                /* Sean, 12 Dec: "multiple strategy day pieces across it until they hit play".
-                   3x3 of client walkthroughs (Ben, Calvin x2, Davie, Harry, Jack, Matt, Nathan Chan, Jeremy), 6s silent loop. */
-                loopSrc="/strategy-day/strategy-day-grid.mp4"
-                loopPoster="/strategy-day/strategy-day-grid.jpg"
+                /* Sean, 13 Dec: the 3x3 grid "looks terrible". Wants the /founding clips of him
+                   presenting at Strategy Days until they hit play. Same reel as the card below. */
+                loopSrc="/founding/sd-reel7.mp4"
+                loopPoster="/founding/sd-reel7.jpg"
                 length="5:51"
                 title="Strategy Day walkthrough"
-                labelTop
               />
             </div>
             <p className="text-zinc-700 text-[16px] mt-5">Watch the 6 minute walkthrough to see how the day runs.</p>
