@@ -169,8 +169,8 @@ export default function StrategyDay() {
                 poster="/strategy-day/strategy-day.jpg"
                 /* Sean, 13 Dec: the 3x3 grid "looks terrible". Wants the /founding clips of him
                    presenting at Strategy Days until they hit play. Same reel as the card below. */
-                loopSrc="/founding/sd-reel7.mp4"
-                loopPoster="/founding/sd-reel7.jpg"
+                loopSrc="/founding/sd-reel8.mp4"
+                loopPoster="/founding/sd-reel8.jpg"
                 length="5:51"
                 title="Strategy Day walkthrough"
               />
@@ -208,7 +208,7 @@ export default function StrategyDay() {
               <ul className="mt-4 space-y-2.5">{MAP.map((t) => <Tick key={t}>{t}</Tick>)}</ul>
             </div>
             <div>
-              <video src="/founding/sd-reel7.mp4" poster="/founding/sd-reel7.jpg" autoPlay muted loop playsInline preload="metadata" aria-label="Clips from Strategy Days" className="w-full aspect-video object-cover rounded-2xl bg-black shadow-[0_24px_60px_-24px_rgba(0,0,0,0.5)]" />
+              <video src="/founding/sd-reel8.mp4" poster="/founding/sd-reel8.jpg" autoPlay muted loop playsInline preload="metadata" aria-label="Clips from Strategy Days" className="w-full aspect-video object-cover rounded-2xl bg-black shadow-[0_24px_60px_-24px_rgba(0,0,0,0.5)]" />
               <div className="mt-8 flex justify-center"><Book location="strategyday-card" /></div>
             </div>
           </Section>
