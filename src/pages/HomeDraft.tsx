@@ -62,7 +62,8 @@ const PILLARS = [
     /* 11 Dec, cohesive pass: his Strategy Day line "every single piece of content needs to have a job".
        "We start on your exact bottleneck" moved out, the Brand step says it now. */
     line: 'Every piece of content has a job',
-    body: 'A content system tied directly to your offers, your launches, and your revenue targets. Every piece has a clear role to build trust, and belief.',
+    /* Sean, 13 Dec: "not offers but growing your company". */
+    body: 'A content system tied directly to growing your company. Every piece has a clear role to build trust, and belief.',
     items: ['Formats that fit your offers', 'A posting rhythm your team can run', 'Distribution across every channel'],
     img: '/founding/train-02a.mp4',
     alt: 'A training video from the library',
