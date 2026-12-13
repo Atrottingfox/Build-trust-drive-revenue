@@ -96,7 +96,7 @@ export function ConstraintScan() {
               return (
                 <div
                   key={name}
-                  className={`relative rounded-xl px-2.5 py-4 text-center transition-all duration-300 ${
+                  className={`relative rounded-xl px-1 md:px-2.5 py-4 text-center transition-all duration-300 ${
                     st === 'hit' ? 'bg-[#3B7DFF] text-white scale-[1.04] shadow-[0_10px_30px_-8px_rgba(59,125,255,0.8)]'
                     : st === 'scan' ? 'bg-white/20 text-white'
                     : st === 'dim' ? 'bg-white/[0.04] text-zinc-600'
@@ -104,7 +104,7 @@ export function ConstraintScan() {
                   }`}
                 >
                   <p className="font-semibold text-[13px] md:text-[15px]">{name}</p>
-                  <p className={`text-[9px] md:text-[10px] font-semibold uppercase tracking-[0.14em] mt-1 transition-opacity ${st === 'hit' ? 'opacity-100' : 'opacity-0'}`}>The constraint</p>
+                  <p className={`text-[8px] md:text-[10px] font-semibold uppercase tracking-[0.04em] md:tracking-[0.14em] leading-tight mt-1 transition-opacity ${st === 'hit' ? 'opacity-100' : 'opacity-0'}`}>The constraint</p>
                 </div>
               );
             })}

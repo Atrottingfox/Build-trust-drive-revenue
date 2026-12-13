@@ -83,7 +83,7 @@ const MAP = ['Your positioning', 'Your ideal buyer', 'What they need to believe 
 const STEPS: { tag: string; title: string; body: string[]; visual: React.ReactNode }[] = [
   {
     tag: 'Audit', title: 'We identify the constraint',
-    body: ['We get super clear on the exact bottleneck that is holding you back from building an acquisition pipeline that cracks.', "Right now, there's one of 4 things holding you back across each lane.", 'First step: We identify the constraint. Second. We attack it.'],
+    body: ['We get super clear on the exact bottleneck that is holding you back from building an acquisition pipeline that cracks.', "Right now, there's one of 4 things holding you back across each lane.", 'First, we identify the constraint. Second, we attack it.'],
     visual: <ConstraintScan />,
   },
   {
@@ -136,9 +136,10 @@ function StickyBook() {
   return (
     <div className={`fixed bottom-0 inset-x-0 z-40 transition-transform duration-500 ${show ? 'translate-y-0' : 'translate-y-full'}`} aria-hidden={!show}>
       <div className="bg-[#0B0D12]/95 backdrop-blur border-t border-white/10">
-        <div className="max-w-5xl mx-auto px-5 py-3 flex items-center justify-between gap-4">
-          <p className="text-white text-[15px] font-semibold">Strategy Day <span className="text-zinc-400 font-normal">&nbsp; {PRICE} AUD</span></p>
-          <Book dark location="strategyday-sticky" className="!px-5 !py-2.5 !text-[14px]" />
+        <div className="max-w-5xl mx-auto px-4 sm:px-5 py-3 flex items-center justify-between gap-3">
+          {/* Sean, 13 Dec: on a phone the label and the button both wrapped. Label stacks, button stays on one line. */}
+          <p className="text-white text-[14px] sm:text-[15px] font-semibold leading-tight whitespace-nowrap">Strategy Day <span className="block sm:inline text-zinc-400 font-normal text-[13px] sm:text-[15px] sm:ml-2">{PRICE} AUD</span></p>
+          <Book dark location="strategyday-sticky" className="shrink-0 whitespace-nowrap !px-4 sm:!px-5 !py-2.5 !text-[13px] sm:!text-[14px]" />
         </div>
       </div>
     </div>
