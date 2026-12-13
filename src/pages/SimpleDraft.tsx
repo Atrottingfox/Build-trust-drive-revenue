@@ -159,7 +159,7 @@ export default function SimpleDraft({ live = false }: { live?: boolean }) {
           </Section>
           <div className="mt-12 md:mt-16 space-y-12 md:space-y-20">
             {[
-              { title: "Here's the blueprint.", tag: 'Your Strategy Day', body: 'We compress your brand, content and revenue strategy into one day.', list: MAP, img: '/founding/sd-reel8.mp4' },
+              { title: "Here's the blueprint.", tag: 'Your Strategy Day', body: 'We compress your brand, content and revenue strategy into one day.', list: MAP, img: '/founding/sd-reel7.mp4' },
               { title: 'Here are the levers to pull.', tag: 'The Engineroom', body: 'Every SOP, every training video, all playbooks, straight away.', list: NOW, img: '/founding/ce-portal.mp4', win: true },
               { title: 'This is what to do.', tag: '1:1 implementation', body: 'Weekly implementation calls for the first 4 weeks, then fortnightly for the next 8.', list: [] as string[], img: '/founding/train-02a.mp4' },
             ].map((s, i) => (
