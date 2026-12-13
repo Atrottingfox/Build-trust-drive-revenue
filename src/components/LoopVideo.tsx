@@ -19,13 +19,20 @@ export default function LoopVideo({ src, poster, alt = '', className = '', prelo
   useEffect(() => {
     const v = ref.current;
     if (!v || !ANIMATED.has(src)) return;
+    let gone = false;
+    /* Blocked means: we asked it to play and it is still paused. Checked two ways,
+       because phones differ in how they say no (an error, or just nothing). */
+    const check = () => {
+      if (!gone && v.paused) setBlocked(true);
+    };
     v.muted = true;
     const p = v.play();
-    if (p && typeof p.catch === 'function') {
-      p.catch((e: unknown) => {
-        if ((e as { name?: string })?.name === 'NotAllowedError') setBlocked(true);
-      });
-    }
+    if (p && typeof p.catch === 'function') p.catch(check);
+    const t = window.setTimeout(check, 1200);
+    return () => {
+      gone = true;
+      window.clearTimeout(t);
+    };
   }, [src]);
 
   if (blocked) {
