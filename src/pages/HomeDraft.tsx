@@ -122,6 +122,22 @@ const Fade = ({ children, className = '', delay = 0, y = 20 }: { children: React
   </motion.div>
 );
 
+/* The $100M line with the client logos. Sean, 13 Dec: on a phone it sits straight below the top section; on desktop it stays where it was. */
+const TrustLogos = ({ className = '' }: { className?: string }) => (
+        <section className={`relative ${className}`} aria-label="Trusted by">
+          {/* Trust line. Sean, 27 Nov: "just make it 100M+", then "there's a better place": with the logos. */}
+          <h2 className="max-w-3xl mx-auto px-6 text-center font-display text-2xl md:text-4xl font-extrabold tracking-[-0.02em] leading-[1.15] mb-14" style={{ color: '#a1a1aa' }}>Built from experience behind companies representing <span className="text-white">$100M+</span> in combined revenue per year.</h2>
+          <ul className="max-w-5xl mx-auto px-6 lg:px-8 mt-12 grid grid-cols-2 md:grid-cols-5 gap-x-8 gap-y-12 items-center justify-items-center">
+            {LOGOS.map((l) => (
+              <li key={l.name} className="flex h-14 items-center">
+                <img src={l.src} alt={l.name} loading="lazy" className={`${l.h} w-auto max-w-[170px] object-contain opacity-70 ${l.keep ? 'grayscale' : 'brightness-0 invert'}`} />
+              </li>
+            ))}
+          </ul>
+          <div className="absolute bottom-0 left-0 right-0 gradient-line" />
+        </section>
+);
+
 /* live: Sean, 27 Nov "hit it": this page is the home page at /. Same SEO as the old home (Home.tsx, kept for rollback). */
 export default function HomeDraft({ live = false }: { live?: boolean } = {}) {
   return (
@@ -139,6 +155,7 @@ export default function HomeDraft({ live = false }: { live?: boolean } = {}) {
       {/* Sean, 27 Nov: "it also needs to show private content advisory" */}
       {/* Sean, 27 Nov: plain words across the top of the page, "that's fine" to the drafted version. */}
       <Hero eyebrow="Private content advisory" sub="We help Australia's most established founders scale media to own their category." cta="Apply now" />
+      <TrustLogos className="md:hidden py-20" />
 
 
 
@@ -213,18 +230,7 @@ export default function HomeDraft({ live = false }: { live?: boolean } = {}) {
 
 
       {/* Sean, 27 Nov: "What you walk away with" has no value. The $100M line goes there with the brands below. */}
-        <section className="py-24 md:py-32 relative" aria-label="Trusted by">
-          {/* Trust line. Sean, 27 Nov: "just make it 100M+", then "there's a better place": with the logos. */}
-          <h2 className="max-w-3xl mx-auto px-6 text-center font-display text-2xl md:text-4xl font-extrabold tracking-[-0.02em] leading-[1.15] mb-14" style={{ color: '#a1a1aa' }}>Built from experience behind companies representing <span className="text-white">$100M+</span> in combined revenue per year.</h2>
-          <ul className="max-w-5xl mx-auto px-6 lg:px-8 mt-12 grid grid-cols-2 md:grid-cols-5 gap-x-8 gap-y-12 items-center justify-items-center">
-            {LOGOS.map((l) => (
-              <li key={l.name} className="flex h-14 items-center">
-                <img src={l.src} alt={l.name} loading="lazy" className={`${l.h} w-auto max-w-[170px] object-contain opacity-70 ${l.keep ? 'grayscale' : 'brightness-0 invert'}`} />
-              </li>
-            ))}
-          </ul>
-          <div className="absolute bottom-0 left-0 right-0 gradient-line" />
-        </section>
+        <TrustLogos className="hidden md:block py-32" />
 
       {/* Sean, /founding copy, home styling */}
       <section className="py-24 md:py-32 relative">
