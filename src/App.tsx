@@ -159,6 +159,9 @@ export default function App() {
           <Route path="/the-events-playbook" element={<LeadMagnet slug="events-playbook" />} />
           <Route path="/content-formats" element={<LeadMagnet slug="content-formats" />} />
           <Route path="/story-sequences" element={<LeadMagnet slug="story-sequences" />} />
+          <Route path="/case-study-videos" element={<LeadMagnet slug="case-studies" />} />
+          <Route path="/stealing-ideas" element={<LeadMagnet slug="stealing-ideas" />} />
+          <Route path="/positioning" element={<LeadMagnet slug="positioning" />} />
           <Route path="/lead-links" element={<LeadLinks />} />
           <Route path="/diagnostic-tool" element={<DiagnosticTool />} />
           <Route path="/quiz" element={<Quiz />} />

@@ -31,6 +31,9 @@ const MAGNETS: Record<string, string> = {
   "events-playbook": "The Events Playbook",
   "content-formats": "Content Formats",
   "story-sequences": "Instagram Story Sequences",
+  "case-studies": "Case Study Videos That Convert",
+  "stealing-ideas": "Stealing Ideas Effectively",
+  positioning: "Positioning, Values and Differentiation",
 };
 
 const headers = { "Content-Type": "application/json" };

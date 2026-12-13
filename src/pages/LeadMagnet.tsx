@@ -360,7 +360,7 @@ export default function LeadMagnet({ slug }: { slug: string }) {
             <h2 className="font-display text-3xl md:text-5xl font-extrabold tracking-[-0.03em] leading-[1.08] mt-3 [text-wrap:balance]">{m.inside.heading}</h2>
             {m.inside.sub && <p className="mt-5 text-lg md:text-xl text-zinc-400">"{m.inside.sub}"</p>}
           </div>
-          <div className={`mt-12 grid items-start gap-x-5 gap-y-10 sm:grid-cols-2 ${cols}`}>
+          {m.inside.cards.length > 0 && <div className={`mt-12 grid items-start gap-x-5 gap-y-10 sm:grid-cols-2 ${cols}`}>
             {m.inside.cards.map((c) => (
               <button key={c.img} type="button" onClick={() => onCard(c.time, c.label)} className="group flex w-full flex-col text-left">
                 <div className="relative aspect-video overflow-hidden rounded-xl border border-zinc-800 bg-black">
@@ -382,7 +382,7 @@ export default function LeadMagnet({ slug }: { slug: string }) {
                 {c.line && <p className="mt-2 text-[15px] leading-relaxed text-zinc-400">{c.line}</p>}
               </button>
             ))}
-          </div>
+          </div>}
         </div>
       </section>
 
