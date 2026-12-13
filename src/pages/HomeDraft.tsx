@@ -54,8 +54,9 @@ const PILLARS = [
     body: 'Everything starts with a Strategy Day. In one day, we identify and attack the exact constraint stopping strangers turning into buyers, then turn it into a documented brand your team executes from.',
     items: [] as string[],
     cta: { label: 'Apply for your Strategy Day', href: '/apply' }, /* Sean, 11 Dec: "needs to go into the application" */
-    img: '/founding/step2-build-l.mp4',
-    alt: 'Sean running a Strategy Day',
+    /* Sean, 13 Dec: "this should be the montage", it was one clip. Same reel as /founding and /strategyday. */
+    img: '/founding/sd-reel7.mp4',
+    alt: 'Sean running Strategy Days',
   },
   {
     title: 'Content',
