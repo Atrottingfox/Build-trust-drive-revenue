@@ -34,6 +34,7 @@ const MAGNETS: Record<string, string> = {
   "case-studies": "Case Study Videos That Convert",
   "stealing-ideas": "Stealing Ideas Effectively",
   positioning: "Positioning, Values and Differentiation",
+  "content-archetype": "Content Archetype",
 };
 
 const headers = { "Content-Type": "application/json" };
