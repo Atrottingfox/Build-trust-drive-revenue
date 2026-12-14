@@ -19,10 +19,9 @@ import { saveUserFeedback } from '../lib/supabase';
   breakdown sits behind the email. Questions, scoring and archetype content are unchanged
   (src/lib/contentQuestions.ts, contentArchetypes.ts, contentPersonas.ts).
 
-  Copy is Sean's (14 Dec: "copy must be visceral"). Hero: Training 13 transcript 0:14,
-  "Everyone is just hijacking and pulling and wearing a mask that isn't theirs." Sub and SEO:
-  IP bank, "If it doesn't feel like you, it won't scale". Close: IP bank, "Your content
-  shouldn't sound like content". Archetypes section line: IP bank, his.
+  Copy: Sean asked for it written to sell (14 Dec: "copy must be visceral", then "no no make
+  the copy better"), so the hero, unlock and close lines are written, in his voice rules. The
+  archetypes section quote is his, from the IP bank.
 
   Tracking, same as the lead magnet pages:
     - netlify/functions/lead-magnet.ts kind optin, slug content-archetype: GHL contact tagged
@@ -156,7 +155,7 @@ function UnlockForm({ onDone, mountedAt, archetype }: { onDone: (name: string, e
       </div>
       {error && <p className="text-[14px] text-red-400">{error}</p>}
       <button type="submit" disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-xl bg-white px-6 py-4 text-[16px] font-semibold text-zinc-900 transition hover:bg-zinc-200 disabled:opacity-60">
-        {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <>Get my full breakdown <ArrowRight className="h-4 w-4" /></>}
+        {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <>Show me what to post <ArrowRight className="h-4 w-4" /></>}
       </button>
     </form>
   );
@@ -288,7 +287,7 @@ function Result({ results, unlocked, onUnlock, mountedAt, assessmentId, onRetake
             </div>
             <div>
               <Kicker>The full breakdown</Kicker>
-              <H2>{persona.name}</H2>
+              <H2>What to post as {a.title}, and how it should sound.</H2>
               <div className="mt-8"><UnlockForm onDone={onUnlock} mountedAt={mountedAt} archetype={key} /></div>
             </div>
           </div>
@@ -481,7 +480,7 @@ export default function ContentArchetypeAssessment() {
     <div className="min-h-screen bg-[#0B0D12] text-white">
       <SEO
         title="Content Archetype | The Authority Engine"
-        description="If it doesn't feel like you, it won't scale. 18 questions to find your content archetype."
+        description="You're sharp on every sales call. Then you hit record and sound like everyone else. 18 questions to find the content that sounds like you."
         path="/content-archetype"
       />
 
@@ -498,8 +497,8 @@ export default function ContentArchetypeAssessment() {
             <div className="max-w-6xl mx-auto px-5 lg:px-8 grid gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 items-center">
               <div>
                 <Kicker>Free tool, {QUESTIONS.length} questions, about 4 minutes</Kicker>
-                <h1 className="mt-4 font-display text-4xl md:text-6xl font-extrabold tracking-[-0.035em] leading-[1.02] [text-wrap:balance]">Everyone is just hijacking and pulling and wearing a mask that isn't theirs.</h1>
-                <p className="mt-6 max-w-xl text-xl md:text-2xl font-semibold leading-snug text-white">If it doesn't feel like you, it won't scale.</p>
+                <h1 className="mt-4 font-display text-4xl md:text-6xl font-extrabold tracking-[-0.035em] leading-[1.02] [text-wrap:balance]">You're sharp on every sales call. Then you hit record and sound like every other founder on your feed.</h1>
+                <p className="mt-6 max-w-xl text-lg md:text-xl leading-relaxed text-zinc-400">Find out which of the ten content archetypes you are, and the content that'll actually sound like you.</p>
                 <button type="button" onClick={start} className="mt-9 inline-flex items-center gap-2 rounded-xl bg-white px-7 py-4 text-[16px] font-semibold text-zinc-900 transition hover:bg-zinc-200">
                   Find your content archetype <ArrowRight className="h-4 w-4" />
                 </button>
@@ -545,7 +544,7 @@ export default function ContentArchetypeAssessment() {
           {/* CLOSE */}
           <section className="border-t border-zinc-800/60 py-20 md:py-28 text-center">
             <div className="max-w-3xl mx-auto px-5">
-              <H2>Your content shouldn't sound like content.</H2>
+              <H2>Stop posting like someone else.</H2>
               <button type="button" onClick={start} className="mt-10 inline-flex items-center gap-2 rounded-xl bg-white px-7 py-4 text-[16px] font-semibold text-zinc-900 transition hover:bg-zinc-200">
                 Find your content archetype <ArrowRight className="h-4 w-4" />
               </button>
