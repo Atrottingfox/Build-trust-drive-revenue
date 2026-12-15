@@ -3,6 +3,7 @@ import { Check, Copy } from 'lucide-react';
 import Footer from '../components/Footer';
 import SEO from '../components/SEO';
 import PasswordGate from '../components/PasswordGate';
+import { Tabs } from '../components/undeniable/Bits';
 
 /*
   The Positioning 10 (Sean, 15 Dec 2026). The positioning tab of /tom, pulled out as an
@@ -85,7 +86,13 @@ const STATEMENT: Field = {
   rows: 4,
 };
 
-const ALL: Field[] = [...FRAME, ...PIECES, STATEMENT];
+const ALL: Field[] = [...PIECES, STATEMENT];
+
+const TABS = [
+  { id: 'pieces', label: 'The 10 pieces' },
+  { id: 'tom', label: "Tom's example" },
+  { id: 'yours', label: 'Write your own' },
+];
 const STORE = 'ae_positioning_10';
 
 type Answers = Record<string, string>;
@@ -106,39 +113,18 @@ function Kicker({ children }: { children: React.ReactNode }) {
 
 function Wrap({ children }: { children: React.ReactNode }) {
   return (
-    <section className="py-14 md:py-20">
+    <section className="py-12 md:py-16">
       <div className="max-w-3xl mx-auto px-6 lg:px-8">{children}</div>
     </section>
   );
 }
 
-function Piece({ f, value, onChange }: { f: Field; value: string; onChange: (v: string) => void }) {
-  return (
-    <div>
-      <div className="flex items-baseline gap-3 mb-2">
-        {f.n && <span className="font-display text-xl font-extrabold text-blue-400">{f.n}</span>}
-        <h3 className="font-display text-xl md:text-2xl font-extrabold text-white leading-tight">{f.name}</h3>
-      </div>
-      <p className="text-zinc-300 text-[1rem] leading-relaxed mb-4">{f.ask}</p>
-      <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 px-5 py-4 mb-3">
-        <p className="text-xs font-semibold text-zinc-500 uppercase tracking-widest mb-1.5">Tom's example</p>
-        <p className="text-zinc-400 text-[1rem] leading-relaxed">{f.example}</p>
-      </div>
-      <label className="block">
-        <span className="sr-only">Your {f.name.toLowerCase()}</span>
-        <textarea
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          rows={f.rows ?? 3}
-          placeholder="Yours"
-          className="w-full px-4 py-3 bg-elevated border border-zinc-800 rounded-lg text-white text-[16px] leading-relaxed placeholder:text-zinc-600 focus:outline-none focus:border-zinc-600 transition-colors resize-y"
-        />
-      </label>
-    </div>
-  );
+function Num({ n }: { n?: string }) {
+  return <span className="font-display text-xl font-extrabold text-blue-400 min-w-[2rem] flex-shrink-0">{n}</span>;
 }
 
 export default function Positioning() {
+  const [tab, setTab] = React.useState('pieces');
   const [answers, setAnswers] = React.useState<Answers>(load);
   const [copied, setCopied] = React.useState(false);
 
@@ -161,64 +147,92 @@ export default function Positioning() {
     } catch { /* clipboard blocked: nothing to do */ }
   };
 
-  const clear = () => {
-    setAnswers({});
-    try { localStorage.removeItem(STORE); } catch { /* nothing stored */ }
-  };
-
   return (
     <PasswordGate password="scale" ignoreCase storageKey="positioning-unlocked">
       <div className="min-h-screen bg-base">
-        <SEO title="The Positioning 10" description="Ten pieces of positioning, with an example and a place to write your own." path="/positioning" noIndex />
+        <SEO title="The Positioning 10" description="The ten pieces of positioning." path="/positioning" noIndex />
         <div className="fixed top-0 left-0 right-0 z-[60] gradient-border-top" />
 
-        <section className="pt-32 pb-10 md:pt-40 md:pb-14">
+        <section className="pt-32 pb-10 md:pt-40 md:pb-12">
           <div className="max-w-3xl mx-auto px-6 lg:px-8">
             <div className="accent-line mb-8" />
             <p className="text-sm font-medium text-zinc-500 uppercase tracking-widest mb-5">The Authority Engine</p>
-            <h1 className="font-display text-3xl md:text-4xl lg:text-5xl font-extrabold tracking-[-0.03em] text-white leading-[1.08] mb-6">
+            <h1 className="font-display text-3xl md:text-4xl lg:text-5xl font-extrabold tracking-[-0.03em] text-white leading-[1.08]">
               Positioning.
               <br />
               <span className="text-zinc-500">The 10 pieces.</span>
             </h1>
-            <p className="text-zinc-400 text-[1.05rem] leading-relaxed max-w-xl">
-              One or two sentences each, in your own words. The example throughout is Tom's. Read it, then write yours underneath. If you can't back it, leave it blank.
-            </p>
           </div>
         </section>
 
-        <div className="gradient-line" />
-        <Wrap>
-          <Kicker>Start here</Kicker>
-          <h2 className="font-display text-3xl md:text-4xl font-extrabold tracking-[-0.025em] text-white leading-[1.08] mb-10">Name it first.</h2>
-          <div className="space-y-10">
-            {FRAME.map((f) => (
-              <Piece key={f.id} f={{ ...f, rows: 2 }} value={answers[f.id] ?? ''} onChange={(v) => set(f.id, v)} />
-            ))}
+        <div className="border-y border-zinc-800">
+          <div className="max-w-3xl mx-auto px-6 lg:px-8 pt-5 pb-4 -mb-10">
+            <Tabs tabs={TABS} active={tab} onChange={setTab} />
           </div>
-        </Wrap>
+        </div>
 
-        <div className="gradient-line" />
-        <Wrap>
-          <Kicker>The 10 pieces</Kicker>
-          <h2 className="font-display text-3xl md:text-4xl font-extrabold tracking-[-0.025em] text-white leading-[1.08] mb-10">Work through them in order.</h2>
-          <div className="space-y-12">
-            {PIECES.map((f) => (
-              <Piece key={f.id} f={f} value={answers[f.id] ?? ''} onChange={(v) => set(f.id, v)} />
-            ))}
-          </div>
-        </Wrap>
+        {tab === 'pieces' && (
+          <Wrap>
+            <ol className="divide-y divide-zinc-800">
+              {PIECES.map((f) => (
+                <li key={f.id} className="flex items-baseline gap-3 py-5">
+                  <Num n={f.n} />
+                  <div>
+                    <p className="font-display text-xl font-extrabold text-white leading-tight mb-1">{f.name}</p>
+                    <p className="text-zinc-400 text-[1rem] leading-relaxed">{f.ask}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </Wrap>
+        )}
 
-        <div className="gradient-line" />
-        <Wrap>
-          <Kicker>Finish here</Kicker>
-          <h2 className="font-display text-3xl md:text-4xl font-extrabold tracking-[-0.025em] text-white leading-[1.08] mb-10">Say it in one breath.</h2>
-          <Piece f={STATEMENT} value={answers[STATEMENT.id] ?? ''} onChange={(v) => set(STATEMENT.id, v)} />
+        {tab === 'tom' && (
+          <Wrap>
+            <Kicker>Tom's example</Kicker>
+            <h2 className="font-display text-2xl md:text-4xl font-extrabold tracking-[-0.025em] text-white leading-[1.1] mb-10">{STATEMENT.example}</h2>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-10">
+              {FRAME.map((f) => (
+                <div key={f.id} className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5">
+                  <p className="text-xs font-semibold text-zinc-500 uppercase tracking-widest mb-2">{f.name}</p>
+                  <p className="text-zinc-300 text-[1rem] leading-relaxed">{f.example}</p>
+                </div>
+              ))}
+            </div>
+            <ol className="divide-y divide-zinc-800">
+              {PIECES.map((f) => (
+                <li key={f.id} className="flex items-baseline gap-3 py-5">
+                  <Num n={f.n} />
+                  <div>
+                    <p className="font-display text-xl font-extrabold text-white leading-tight mb-1">{f.name}</p>
+                    <p className="text-zinc-400 text-[1rem] leading-relaxed">{f.example}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </Wrap>
+        )}
 
-          <div className="mt-12 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6 md:p-7">
-            <p className="font-display text-xl font-extrabold text-white mb-1">{filled} of {ALL.length} filled.</p>
-            <p className="text-zinc-500 text-sm leading-relaxed mb-6">Your answers are saved in this browser only. Copy them to send or paste somewhere you keep.</p>
-            <div className="flex flex-wrap items-center gap-3">
+        {tab === 'yours' && (
+          <Wrap>
+            <div className="space-y-8">
+              {ALL.map((f) => (
+                <label key={f.id} className="block">
+                  <span className="flex items-baseline gap-3 mb-1">
+                    {f.n && <Num n={f.n} />}
+                    <span className="font-display text-xl font-extrabold text-white leading-tight">{f.name}</span>
+                  </span>
+                  <span className="block text-zinc-500 text-sm leading-relaxed mb-3">{f.ask}</span>
+                  <textarea
+                    value={answers[f.id] ?? ''}
+                    onChange={(e) => set(f.id, e.target.value)}
+                    rows={f.rows ?? 3}
+                    className="w-full px-4 py-3 bg-elevated border border-zinc-800 rounded-lg text-white text-[16px] leading-relaxed focus:outline-none focus:border-zinc-600 transition-colors resize-y"
+                  />
+                </label>
+              ))}
+            </div>
+            <div className="mt-10 flex flex-wrap items-center gap-4">
               <button
                 type="button"
                 onClick={copy}
@@ -227,16 +241,10 @@ export default function Positioning() {
                 {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                 {copied ? 'Copied' : 'Copy my answers'}
               </button>
-              <button
-                type="button"
-                onClick={clear}
-                className="inline-flex items-center justify-center px-5 py-3.5 rounded-full text-[15px] font-semibold text-zinc-400 border border-zinc-800 hover:text-white hover:border-zinc-600 transition-colors"
-              >
-                Clear
-              </button>
+              <p className="text-zinc-500 text-sm">{filled} of {ALL.length} filled. Saved in this browser only.</p>
             </div>
-          </div>
-        </Wrap>
+          </Wrap>
+        )}
 
         <div className="gradient-line" />
         <Footer />
