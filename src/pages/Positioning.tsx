@@ -19,9 +19,9 @@ import { Tabs } from '../components/undeniable/Bits';
 type Field = { id: string; n?: string; name: string; ask: string; example: string; rows?: number };
 
 const FRAME: Field[] = [
-  { id: 'category', name: 'Core category', ask: 'What is the category you want to own? Two to five words.', example: "Paid To Teach. Become the obvious solution to one valuable problem." },
-  { id: 'idea', name: 'Core idea', ask: 'What is the one idea you want a buyer to repeat?', example: "The One Problem Business Model. Own a problem." },
-  { id: 'mechanism', name: 'Mechanism', ask: 'What is the name of your method, in a few words?', example: "The 100. One problem. One offer. 100 customers." },
+  { id: 'category', name: 'Core category', ask: 'What is the category you want to own?', example: "Paid To Teach. Become the obvious solution to one valuable problem." },
+  { id: 'idea', name: 'Core idea', ask: 'What is the one big idea people need to buy into?', example: "The One Problem Business Model. Own a problem." },
+  { id: 'mechanism', name: 'Mechanism', ask: 'What makes your mechanism simpler, faster and more differentiated in the market?', example: "The 100. One problem. One offer. 100 customers." },
 ];
 
 const PIECES: Field[] = [
@@ -78,14 +78,6 @@ const PIECES: Field[] = [
   },
 ];
 
-const STATEMENT: Field = {
-  id: 'statement',
-  name: 'Core statement',
-  ask: "One sentence that says it all: You don't need [the old way]. You need [your mechanism].",
-  example: "You don't need a bigger audience. You need one problem, one offer, and your first 100 customers.",
-  rows: 4,
-};
-
 /* Bonus pieces (Sean, 15 Dec). No example yet: Tom's page has none for these, and none is invented. */
 const BONUS: Field[] = [
   { id: 'rituals', name: 'Daily rituals', ask: 'The daily rituals you preach.', example: '' },
@@ -93,7 +85,7 @@ const BONUS: Field[] = [
   { id: 'mission', name: 'Core mission', ask: "The core mission you're out to achieve.", example: '' },
 ];
 
-const TOP: Field[] = [...FRAME, STATEMENT];
+const TOP: Field[] = FRAME;
 const ALL: Field[] = [...TOP, ...PIECES, ...BONUS];
 
 const TABS = [
@@ -219,7 +211,6 @@ export default function Positioning() {
         {tab === 'tom' && (
           <Wrap>
             <Kicker>Example</Kicker>
-            <h2 className="font-display text-2xl md:text-4xl font-extrabold tracking-[-0.025em] text-white leading-[1.1] mb-10">{STATEMENT.example}</h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-10">
               {FRAME.map((f) => (
                 <div key={f.id} className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5">
