@@ -9,9 +9,8 @@ import PasswordGate from '../components/PasswordGate';
   exercise anyone can run: the same frame (category, idea, mechanism), the same ten pieces,
   the same core statement shape, with a short example and a box to fill in your own.
 
-  The example is Authority Engine's own positioning, in Sean's words, from his Notion
-  Positioning page (Brand, Content & Positioning Hub, edited 12 Dec 2026). No client's plan
-  is shown here. The story example is the short version on purpose.
+  The example throughout is Tom's positioning, in the words on /tom (Sean, 15 Dec: use Tom
+  as the example). The story example is a short cut of his, on purpose.
 
   Answers are kept in this browser only (localStorage). Nothing is sent anywhere.
 */
@@ -19,70 +18,70 @@ import PasswordGate from '../components/PasswordGate';
 type Field = { id: string; n?: string; name: string; ask: string; example: string; rows?: number };
 
 const FRAME: Field[] = [
-  { id: 'category', name: 'Category', ask: 'What is the category you want to own? Two to five words.', example: 'Private media growth advisory.' },
-  { id: 'idea', name: 'Idea', ask: 'What is the one idea you want a buyer to repeat?', example: 'Own your category.' },
-  { id: 'mechanism', name: 'Mechanism', ask: 'What is the name of your method?', example: 'CVAQ. Clarity, Visibility, Authority, Quality.' },
+  { id: 'category', name: 'Category', ask: 'What is the category you want to own? Two to five words.', example: "Paid To Teach. Become the obvious solution to one valuable problem." },
+  { id: 'idea', name: 'Idea', ask: 'What is the one idea you want a buyer to repeat?', example: "The One Problem Business Model. Own a problem." },
+  { id: 'mechanism', name: 'Mechanism', ask: 'What is the name of your method?', example: "The 100. One problem. One offer. 100 customers." },
 ];
 
 const PIECES: Field[] = [
   {
     id: 'old', n: '01', name: 'Old way',
     ask: "What is your buyer doing right now that isn't working? Say it the way they would.",
-    example: 'You copy what works for creators selling $30 products. Chase reach, post daily, hope attention turns into buyers.',
+    example: "Grow a big audience first, go viral, then build 1000 products and hope something eventually sells.",
   },
   {
     id: 'new', n: '02', name: 'New way',
     ask: 'What do they have once it is working? One sentence.',
-    example: 'Your team knows what to make, how to make it, what good looks like and what to do next.',
+    example: "Choose one valuable problem, create one clear offer and build the core business to solve it repeatedly.",
   },
   {
     id: 'enemy', n: '03', name: 'Enemy',
     ask: 'What one belief or habit do you stand against? A what, never a who.',
-    example: "Reach as the goal. 'Reach sells the $30 product.'",
+    example: "The content trap. 10 posts per day just to get burned out and hate the things you've always loved.",
   },
   {
     id: 'core', n: '04', name: 'Core mechanism',
     ask: 'How does your method work, and what does it tell them to do first?',
-    example: 'CVAQ. Score Clarity, Visibility, Authority and Quality. Fix the lowest one first.',
+    example: "One problem > one offer > 100 customers. Reverse engineer the model based on their dream outcome. Content has one job: attract people with the exact problem your offer solves.",
   },
   {
-    id: 'story', n: '05', name: 'Core story',
-    ask: 'What one real moment shows the method working? Keep it short. Only details you can confirm.',
-    example: 'I walked a founder through his customer journey. There were five people at the table. Would you pay for this? They all said yes.',
+    id: 'story', n: '05', name: 'Core metaphor / story',
+    ask: 'What one picture or real moment makes the method obvious? Keep it short. Only details you can confirm.',
+    example: "Think of building your business like building a home. Often people build the entire house so it looks impressive from the outside. I needed to build it one brick at a time. I'd start with one painful problem. Build one offer around it. Sell it, deliver it, and prove it works. Then build on top of what is proven.",
     rows: 5,
   },
   {
     id: 'consequence', n: '06', name: 'Consequence',
     ask: 'What happens to them if nothing changes?',
-    example: 'Someone else will take all of your customers, simply by selecting their category to own.',
+    example: "If you do not own one valuable problem, your audience, content and offers will keep resetting around whatever the algorithm rewards next.",
   },
   {
     id: 'identity', n: '07', name: 'Identity shift',
     ask: "What does the buyer say about themselves afterwards? Start with 'I have' or 'I am'.",
-    example: "'I have a team that sells before the call.'",
+    example: "From scattered creator to owner of a one problem business. 'I have a one problem business.' 'I am paid to teach.'",
   },
   {
     id: 'proof', n: '08', name: 'Proof',
     ask: 'What backs all of this? Only claims you can point to a source for.',
-    example: 'Built from the playbooks created alongside six 8 figure+ companies.',
+    example: "Current students become proof of people turning specific expertise into paid offers, workshops, cohorts, and products.",
   },
   {
     id: 'language', n: '09', name: 'Language',
     ask: 'Which three to five phrases do you repeat everywhere?',
-    example: "'Own your category.' 'Sold before the call.' 'Content is sales.' 'What's your lowest score?'",
+    example: "'What's your one problem?' 'How many customers you at?' 'Get to 100.' 'One problem. One offer. 100 customers.'",
   },
   {
     id: 'action', n: '10', name: 'Immediate action',
     ask: 'What is the one thing they can do today?',
-    example: 'Run a CVAQ. Score Clarity, Visibility, Authority and Quality 1 to 5. Circle the lowest. Fix that before you post anything new.',
+    example: "Choose one problem, write one offer, and sell it to the first 10 customers before creating anything else.",
   },
 ];
 
 const STATEMENT: Field = {
   id: 'statement',
   name: 'Core statement',
-  ask: "You don't need [enemy]. You need [new way]. Then your mechanism and the first step.",
-  example: "You don't need more reach. You need a team that sells before the call. Run a CVAQ, fix the lowest score, own your category.",
+  ask: "You don't need [the old way]. You need [your mechanism].",
+  example: "You don't need a bigger audience. You need one problem, one offer, and your first 100 customers.",
   rows: 4,
 };
 
@@ -122,7 +121,7 @@ function Piece({ f, value, onChange }: { f: Field; value: string; onChange: (v: 
       </div>
       <p className="text-zinc-300 text-[1rem] leading-relaxed mb-4">{f.ask}</p>
       <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 px-5 py-4 mb-3">
-        <p className="text-xs font-semibold text-zinc-500 uppercase tracking-widest mb-1.5">Example</p>
+        <p className="text-xs font-semibold text-zinc-500 uppercase tracking-widest mb-1.5">Tom's example</p>
         <p className="text-zinc-400 text-[1rem] leading-relaxed">{f.example}</p>
       </div>
       <label className="block">
@@ -183,7 +182,7 @@ export default function Positioning() {
               <span className="text-zinc-500">The 10 pieces.</span>
             </h1>
             <p className="text-zinc-400 text-[1.05rem] leading-relaxed max-w-xl">
-              One or two sentences each, in your own words. Read the example, then write yours underneath. If you can't back it, leave it blank.
+              One or two sentences each, in your own words. The example throughout is Tom's. Read it, then write yours underneath. If you can't back it, leave it blank.
             </p>
           </div>
         </section>
