@@ -91,7 +91,7 @@ const ALL: Field[] = [...TOP, ...PIECES];
 
 const TABS = [
   { id: 'pieces', label: 'The 10 pieces' },
-  { id: 'tom', label: "Tom's example" },
+  { id: 'tom', label: 'Example' },
   { id: 'yours', label: 'Write your own' },
 ];
 const STORE = 'ae_positioning_10';
@@ -200,7 +200,7 @@ export default function Positioning() {
 
         {tab === 'tom' && (
           <Wrap>
-            <Kicker>Tom's example</Kicker>
+            <Kicker>Example</Kicker>
             <h2 className="font-display text-2xl md:text-4xl font-extrabold tracking-[-0.025em] text-white leading-[1.1] mb-10">{STATEMENT.example}</h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-10">
               {FRAME.map((f) => (
