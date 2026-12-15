@@ -190,3 +190,8 @@ lives at "Margot - Call breakdown" under Extra pages.
 - What: portal-invite-email takes `steps: true` and swaps the "Everything for the build lives there" line for Sean's three lines. Default email unchanged. Sent by contentengine.live portal-add-person.
 - Why: Sean, 6 Dec: "just say something along the lines of 'First step - watch the welcome video' Step two - watch the training videos we've assigned for you' Any questions or troubles, let me know'".
 - Rollback: git revert this commit and push, or Netlify Publish deploy on 0cf5f10.
+
+## 2026-12-16 · /brandon page + Positioning 10 wording
+- What: new gated page /brandon (BrandonPlan.tsx + brandonData.ts), built from /tom without YouTube, Short form, VSL or Prompts. Data is his 500 post Instagram pull from 15 Dec (same rolling baseline). Positioning tab is the Positioning 10, now in components/PositioningTen.tsx, shared with /positioning. /positioning: heading "10 pieces", first tab "Foundation", Example tab is Tom's positioning word for word from /tom.
+- Rollback: git revert this commit and push, or one click rollback in Netlify Deploys.
+- Why: Sean, 15-16 Dec: "make one for brandon willington ... use the /positioning page to blend both", "write toms just like i had it written".
