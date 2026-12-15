@@ -86,8 +86,15 @@ const STATEMENT: Field = {
   rows: 4,
 };
 
+/* Bonus pieces (Sean, 15 Dec). No example yet: Tom's page has none for these, and none is invented. */
+const BONUS: Field[] = [
+  { id: 'rituals', name: 'Daily rituals', ask: 'The daily rituals you preach.', example: '' },
+  { id: 'hills', name: 'Core hills', ask: "The core hills you'll die on.", example: '' },
+  { id: 'mission', name: 'Core mission', ask: "The core mission you're out to achieve.", example: '' },
+];
+
 const TOP: Field[] = [...FRAME, STATEMENT];
-const ALL: Field[] = [...TOP, ...PIECES];
+const ALL: Field[] = [...TOP, ...PIECES, ...BONUS];
 
 const TABS = [
   { id: 'pieces', label: 'The 10 pieces' },
@@ -195,6 +202,17 @@ export default function Positioning() {
                 </li>
               ))}
             </ol>
+            <div className="mt-12">
+              <Kicker>Bonus</Kicker>
+              <ul className="divide-y divide-zinc-800 border-t border-zinc-800">
+                {BONUS.map((f) => (
+                  <li key={f.id} className="py-5">
+                    <p className="font-display text-xl font-extrabold text-white leading-tight mb-1">{f.name}</p>
+                    <p className="text-zinc-400 text-[1rem] leading-relaxed">{f.ask}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </Wrap>
         )}
 
