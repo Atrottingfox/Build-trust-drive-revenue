@@ -330,7 +330,7 @@ export const LEAD_MAGNETS: LeadMagnet[] = [
   },
   {
     slug: 'positioning',
-    path: '/positioning',
+    path: '/positioning-training', // moved 15 Dec 2026: /positioning is the gated Positioning 10 exercise
     name: 'Positioning, Values and Differentiation',
     kicker: 'Free training, 6 min',
     lead: "If you own a category, there's no such thing as having competition.", // [~0:05]

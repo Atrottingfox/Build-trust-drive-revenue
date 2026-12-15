@@ -162,7 +162,8 @@ export default function App() {
           <Route path="/story-sequences" element={<LeadMagnet slug="story-sequences" />} />
           <Route path="/case-study-videos" element={<LeadMagnet slug="case-studies" />} />
           <Route path="/stealing-ideas" element={<LeadMagnet slug="stealing-ideas" />} />
-          <Route path="/positioning" element={<LeadMagnet slug="positioning" />} />
+          {/* Moved 15 Dec 2026 (Sean): /positioning is now the gated Positioning 10 exercise. */}
+          <Route path="/positioning-training" element={<LeadMagnet slug="positioning" />} />
           <Route path="/lead-links" element={<LeadLinks />} />
           <Route path="/diagnostic-tool" element={<DiagnosticTool />} />
           <Route path="/quiz" element={<Quiz />} />
@@ -274,6 +275,7 @@ export default function App() {
               hand written pages above keep their routes. */}
           <Route path="/:slug/plan" element={<ClientPlan />} />
           <Route path="/tom" element={<TomPlan />} />
+          <Route path="/positioning" element={<Positioning />} />
           <Route path="/positioning-10" element={<Positioning />} />
           <Route path="/morgan" element={<Morgan />} />
           <Route path="/morgannelson" element={<Morgan />} />
