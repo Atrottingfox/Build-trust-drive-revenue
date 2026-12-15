@@ -278,6 +278,7 @@ export function PositioningTen({
         {tab === 'tom' && (
           <Wrap>
             <Kicker>Example</Kicker>
+            <TP className="mb-10 text-zinc-500">This was a worked example built live in 20 minutes. Use it simply as a reference for the principles of both anchoring a market position and to translate that into messaging.</TP>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-10">
               {TOM_FRAME.map((f) => (
                 <div key={f.id} className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5">
