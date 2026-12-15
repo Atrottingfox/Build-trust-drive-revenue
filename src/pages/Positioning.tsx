@@ -62,8 +62,8 @@ const PIECES: Field[] = [
     example: "From scattered creator to owner of a one problem business. 'I have a one problem business.' 'I am paid to teach.'",
   },
   {
-    id: 'proof', n: '08', name: 'Proof',
-    ask: "Where in reality can we observe this? What factual, objective data shows that this is not an opinion, but something hidden in plain sight?",
+    id: 'proof', n: '08', name: 'Objective reinforcer',
+    ask: "Where in reality can we observe this? What factual, objective data shows that this is not an opinion, but that the big idea is actually something hidden in plain sight? It should obliterate objections, sell the big idea and show why now is the right time.",
     example: "Current students become proof of people turning specific expertise into paid offers, workshops, cohorts, and products.",
   },
   {
