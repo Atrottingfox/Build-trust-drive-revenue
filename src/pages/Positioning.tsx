@@ -37,7 +37,7 @@ const PIECES: Field[] = [
   },
   {
     id: 'enemy', n: '03', name: 'Enemy',
-    ask: 'What one belief or habit do you stand against? A what, never a who.',
+    ask: "A what, not a specific person. Values, beliefs, enemies, groups, ideas.",
     example: "The content trap. 10 posts per day just to get burned out and hate the things you've always loved.",
   },
   {
@@ -47,7 +47,7 @@ const PIECES: Field[] = [
   },
   {
     id: 'story', n: '05', name: 'Core metaphor / story',
-    ask: 'What one picture or real moment makes the method obvious? Keep it short. Only details you can confirm.',
+    ask: "What is the core thing you can share that lets them understand it fast? Ideally both a metaphor and a story.",
     example: "Think of building your business like building a home. Often people build the entire house so it looks impressive from the outside. I needed to build it one brick at a time. I'd start with one painful problem. Build one offer around it. Sell it, deliver it, and prove it works. Then build on top of what is proven.",
     rows: 5,
   },
@@ -58,17 +58,17 @@ const PIECES: Field[] = [
   },
   {
     id: 'identity', n: '07', name: 'Identity shift',
-    ask: "What does the buyer say about themselves afterwards? Start with 'I have' or 'I am'.",
+    ask: "What does the buyer say about themselves afterwards? Make it an 'I am' or an 'I have'.",
     example: "From scattered creator to owner of a one problem business. 'I have a one problem business.' 'I am paid to teach.'",
   },
   {
     id: 'proof', n: '08', name: 'Proof',
-    ask: 'What backs all of this? Only claims you can point to a source for.',
+    ask: "Where in reality can we observe this? What factual, objective data shows that this is not an opinion, but something hidden in plain sight?",
     example: "Current students become proof of people turning specific expertise into paid offers, workshops, cohorts, and products.",
   },
   {
     id: 'language', n: '09', name: 'Language',
-    ask: 'Which three to five phrases do you repeat everywhere?',
+    ask: "What are the three to five things you will say that become synonymous with your big idea?",
     example: "'What's your one problem?' 'How many customers you at?' 'Get to 100.' 'One problem. One offer. 100 customers.'",
   },
   {
