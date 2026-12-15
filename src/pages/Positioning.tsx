@@ -19,9 +19,9 @@ import { Tabs } from '../components/undeniable/Bits';
 type Field = { id: string; n?: string; name: string; ask: string; example: string; rows?: number };
 
 const FRAME: Field[] = [
-  { id: 'category', name: 'Category', ask: 'What is the category you want to own? Two to five words.', example: "Paid To Teach. Become the obvious solution to one valuable problem." },
-  { id: 'idea', name: 'Idea', ask: 'What is the one idea you want a buyer to repeat?', example: "The One Problem Business Model. Own a problem." },
-  { id: 'mechanism', name: 'Mechanism', ask: 'What is the name of your method?', example: "The 100. One problem. One offer. 100 customers." },
+  { id: 'category', name: 'Core category', ask: 'What is the category you want to own? Two to five words.', example: "Paid To Teach. Become the obvious solution to one valuable problem." },
+  { id: 'idea', name: 'Core idea', ask: 'What is the one idea you want a buyer to repeat?', example: "The One Problem Business Model. Own a problem." },
+  { id: 'mechanism', name: 'Mechanism', ask: 'What is the name of your method, in a few words?', example: "The 100. One problem. One offer. 100 customers." },
 ];
 
 const PIECES: Field[] = [
@@ -81,12 +81,13 @@ const PIECES: Field[] = [
 const STATEMENT: Field = {
   id: 'statement',
   name: 'Core statement',
-  ask: "You don't need [the old way]. You need [your mechanism].",
+  ask: "One sentence that says it all: You don't need [the old way]. You need [your mechanism].",
   example: "You don't need a bigger audience. You need one problem, one offer, and your first 100 customers.",
   rows: 4,
 };
 
-const ALL: Field[] = [...PIECES, STATEMENT];
+const TOP: Field[] = [...FRAME, STATEMENT];
+const ALL: Field[] = [...TOP, ...PIECES];
 
 const TABS = [
   { id: 'pieces', label: 'The 10 pieces' },
@@ -173,6 +174,16 @@ export default function Positioning() {
 
         {tab === 'pieces' && (
           <Wrap>
+            <Kicker>Start here</Kicker>
+            <ul className="divide-y divide-zinc-800 border-b border-zinc-800 mb-12">
+              {TOP.map((f) => (
+                <li key={f.id} className="py-5">
+                  <p className="font-display text-xl font-extrabold text-white leading-tight mb-1">{f.name}</p>
+                  <p className="text-zinc-400 text-[1rem] leading-relaxed">{f.ask}</p>
+                </li>
+              ))}
+            </ul>
+            <Kicker>The 10 pieces</Kicker>
             <ol className="divide-y divide-zinc-800">
               {PIECES.map((f) => (
                 <li key={f.id} className="flex items-baseline gap-3 py-5">
