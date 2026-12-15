@@ -5,9 +5,11 @@ type PasswordGateProps = {
   children: React.ReactNode;
   password?: string;
   storageKey?: string;
+  /** accept the password in any letter case (phones capitalise the first letter) */
+  ignoreCase?: boolean;
 };
 
-export default function PasswordGate({ children, password: expected = 'Scale', storageKey = 'undeniable-unlocked' }: PasswordGateProps) {
+export default function PasswordGate({ children, password: expected = 'Scale', storageKey = 'undeniable-unlocked', ignoreCase = false }: PasswordGateProps) {
   const [unlocked, setUnlocked] = useState(false);
   const [password, setPassword] = useState('');
   const [error, setError] = useState(false);
@@ -22,7 +24,8 @@ export default function PasswordGate({ children, password: expected = 'Scale', s
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (password === expected) {
+    const ok = ignoreCase ? password.trim().toLowerCase() === expected.toLowerCase() : password === expected;
+    if (ok) {
       sessionStorage.setItem(storageKey, 'true');
       setUnlocked(true);
       setError(false);
