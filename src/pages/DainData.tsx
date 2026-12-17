@@ -1909,7 +1909,7 @@ export default function DainData() {
   return (
     <PasswordGate storageKey="dain-unlocked">
       <div className="min-h-screen bg-base">
-        <SEO title="Dain - Your content data" description="Content data." path="/dainwalker" noIndex />
+        <SEO title="Dain - Your data" description="Content data." path="/dainwalker" noIndex />
         <div className="fixed top-0 left-0 right-0 z-[60] gradient-border-top" />
 
         <section className="pt-32 pb-12 md:pt-40 md:pb-16">
@@ -1917,9 +1917,7 @@ export default function DainData() {
             <div className="accent-line mb-8" />
             <p className="text-sm font-medium text-zinc-500 uppercase tracking-widest mb-5">For Dain</p>
             <h1 className="font-display text-3xl md:text-4xl lg:text-5xl font-extrabold tracking-[-0.03em] text-white leading-[1.08] mb-6">
-              Your content
-              <br />
-              <span className="text-zinc-500">by the numbers.</span>
+              Your data.
             </h1>
             <P className="text-zinc-500 text-sm">
               139 Instagram posts, Jan 2025 to Sep 2026. Podcast clips are left out because they're boosted. Each post is measured against your 30 posts before it, so a quiet month or a big month doesn't skew it.
