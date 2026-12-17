@@ -1915,13 +1915,10 @@ export default function DainData() {
         <section className="pt-32 pb-12 md:pt-40 md:pb-16">
           <div className="max-w-4xl mx-auto px-6 lg:px-8">
             <div className="accent-line mb-8" />
-            <p className="text-sm font-medium text-zinc-500 uppercase tracking-widest mb-5">For Dain</p>
+            <p className="text-sm font-medium text-zinc-500 uppercase tracking-widest mb-5">Instagram</p>
             <h1 className="font-display text-3xl md:text-4xl lg:text-5xl font-extrabold tracking-[-0.03em] text-white leading-[1.08] mb-6">
               Your data.
             </h1>
-            <P className="text-zinc-500 text-sm">
-              139 Instagram posts, Jan 2025 to Sep 2026. Podcast clips are left out because they're boosted. Each post is measured against your 30 posts before it, so a quiet month or a big month doesn't skew it.
-            </P>
           </div>
         </section>
 
@@ -1933,8 +1930,8 @@ export default function DainData() {
 
         {tab === 'data' && (
           <Wrap>
-            <Kicker>Your data</Kicker>
-            <H2 className="mb-10">Your posts above 3 x.</H2>
+            <Kicker>Reels</Kicker>
+            <H2 className="mb-10">Posts above 3 x.</H2>
             <div className="space-y-12">
               {TIERS.map((tier) => (
                 <div key={tier.label}>
@@ -1956,7 +1953,7 @@ export default function DainData() {
         {tab === 'topics' && (
           <Wrap>
             <Kicker>By topic</Kicker>
-            <H2 className="mb-10">Your core topics.</H2>
+            <H2 className="mb-10">Core topics.</H2>
             <div className="space-y-12">
               {TOPICS.map(([t, n, h]) => (
                 <div key={t}>
@@ -1979,9 +1976,9 @@ export default function DainData() {
           <>
             <Wrap>
               <Kicker>Carousels</Kicker>
-              <H2 className="mb-4">Your carousels above 2 x.</H2>
+              <H2 className="mb-4">Carousels above 2 x.</H2>
               <P className="mb-10 text-zinc-500 text-sm">
-                50 carousels, Jan 2025 to Nov 2026. Instagram doesn't show views on carousels, so each one is measured on likes against your 15 carousels before it. Topics come from reading every slide, not the caption. Comment giveaway posts are marked, their comments are inflated.
+                Carousels are measured on likes against the 15 carousels before each one. Comment giveaway posts are marked.
               </P>
               <div className="divide-y divide-white/5 rounded-2xl border border-white/10 mb-12">
                 {CAR_KIND.map(([k, n, m, h, l]) => (
