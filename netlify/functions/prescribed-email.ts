@@ -47,13 +47,13 @@ export const handler: Handler = async (event) => {
      and "i don't think they're all playbooks, just write walkthrough vids". One
      heading. The link opens Home, where the plan sits: some portals hide the
      Formats and Playbooks tabs. A caller's own intro still wins. */
-  const rest = [...formats, ...playbooks];
+  const videos = [...formats, ...playbooks];
   const { sent, reason } = await sendEmail(token, contactId, "New from Sean on your portal", [
     `<p>Yo${firstName ? ` ${esc(firstName)}` : ""},</p>`,
     `<p>${esc(intro || "Think these could be helpful.")}</p>`,
     `<p><b>Walkthrough videos</b></p>`,
     trainings.length ? `<ol>${trainings.map((t) => `<li>${esc(t)}</li>`).join("")}</ol>` : "",
-    rest.length ? ul(rest) : "",
+    videos.length ? ul(videos) : "",
     `<p>They're on your portal. <a href="https://contentengine.live/portal">Open it here</a>.</p>`,
     `<p>Sean</p>`,
   ].join(""));
