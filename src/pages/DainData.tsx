@@ -954,7 +954,7 @@ const TOPIC_POSTS: Record<string, Post[]> = {
  ]
 };
 
-type Carousel = { x: number; likes: number; comments: number; date: string; topic: string; kind: string; cta: boolean; line: string; url: string };
+type Carousel = { x: number; likes: number; comments: number; date: string; topic: string; kind: string; cta: boolean; line: string; what: string; url: string };
 
 /* Carousels: Apify pull of the 53 carousels Dain posted 16 Dec 2024 to 12 Nov 2026 (17 Dec).
    One Agency Podcast collab left out. Instagram shows no views on carousels, so x = likes
@@ -965,10 +965,11 @@ const CAR_TOP: Carousel[] = [
   "likes": 23863,
   "comments": 724,
   "date": "20 Jan 26",
-  "topic": "Monetising content",
+  "topic": "Instagram and content craft",
   "kind": "Teaching",
   "cta": true,
-  "line": "Most creators are writing like the feed is a classroom.",
+  "line": "Nobody reads, everyone scans",
+  "what": "How people scan carousels. Negative space, font hierarchy, one point per slide. Scan, read, save.",
   "url": "https://www.instagram.com/p/DTvDVHYkikz/"
  },
  {
@@ -976,10 +977,11 @@ const CAR_TOP: Carousel[] = [
   "likes": 8790,
   "comments": 820,
   "date": "13 Jun 25",
-  "topic": "Brand stories and famous brands",
+  "topic": "Famous brand stories",
   "kind": "Teaching",
   "cta": false,
-  "line": "Do you think Ai should be allowed to use brand IP?",
+  "line": "Disney lawsuit against Midjourney",
+  "what": "AI, IP and brand dilution. Originality is your moat.",
   "url": "https://www.instagram.com/p/DK0pmxdTupE/"
  },
  {
@@ -987,10 +989,11 @@ const CAR_TOP: Carousel[] = [
   "likes": 2338,
   "comments": 47,
   "date": "13 Aug 26",
-  "topic": "Selling and sales",
+  "topic": "Why people buy (price, trust, emotion)",
   "kind": "Teaching",
   "cta": false,
-  "line": "I’ve been in the sales game since I was 19.",
+  "line": "Why people say you are too expensive",
+  "what": "Price isn't the reason. Person, product, process, proof. Find the broken P.",
   "url": "https://www.instagram.com/p/Db-uOGTHczv/"
  },
  {
@@ -998,10 +1001,11 @@ const CAR_TOP: Carousel[] = [
   "likes": 3394,
   "comments": 96,
   "date": "14 Jan 26",
-  "topic": "Authenticity, character and cringe",
+  "topic": "Why build a personal brand",
   "kind": "Teaching",
   "cta": true,
-  "line": "Everyone thinks personal branding is about confidence, being authentic, finding your niche, positioning in the market or...",
+  "line": "Personal brand ladder",
+  "what": "Trust ladder. Skepticism, criticism, consensus vs labour, premium, leverage pricing.",
   "url": "https://www.instagram.com/p/DTfjRFRkhPU/"
  },
  {
@@ -1009,10 +1013,11 @@ const CAR_TOP: Carousel[] = [
   "likes": 3170,
   "comments": 566,
   "date": "27 Jul 25",
-  "topic": "Lead magnet giveaway",
-  "kind": "Personal and promo",
+  "topic": "What a brand is",
+  "kind": "Teaching",
   "cta": true,
-  "line": "Comment GRAVITY for my free brand test kit.",
+  "line": "Most brands have no gravity",
+  "what": "Live brand test, 85 ecom founders, 80% failed. Purpose, position, promise.",
   "url": "https://www.instagram.com/p/DMlzTZtzWt_/"
  },
  {
@@ -1020,10 +1025,11 @@ const CAR_TOP: Carousel[] = [
   "likes": 2780,
   "comments": 142,
   "date": "7 Jan 26",
-  "topic": "Ownership, ambition and excuses",
+  "topic": "Instagram and content craft",
   "kind": "Teaching",
   "cta": false,
-  "line": "Every time the algorithm changes, the same excuses come out.",
+  "line": "2026 Instagram algorithm changes",
+  "what": "Shares, saves, watch time and DMs over likes. Long comments beat short ones.",
   "url": "https://www.instagram.com/p/DTM1IS7kuGg/"
  },
  {
@@ -1031,10 +1037,11 @@ const CAR_TOP: Carousel[] = [
   "likes": 2294,
   "comments": 58,
   "date": "7 Aug 25",
-  "topic": "Content formats and habits",
+  "topic": "Instagram and content craft",
   "kind": "Teaching",
   "cta": false,
-  "line": "Get up to date, new strategies to play with",
+  "line": "New Instagram content features",
+  "what": "Repost tab, friends feed, map, 3 minute reels, vertical grid. What to do with each.",
   "url": "https://www.instagram.com/p/DNDCME7TNv4/"
  },
  {
@@ -1042,10 +1049,11 @@ const CAR_TOP: Carousel[] = [
   "likes": 2028,
   "comments": 108,
   "date": "25 Jan 26",
-  "topic": "Differentiation and standing out",
+  "topic": "Niche and story",
   "kind": "Teaching",
   "cta": true,
-  "line": "Most people don’t have a niche problem.",
+  "line": "How to find your niche.exe",
+  "what": "Niche = pain + tribe + proof + signal. You don't pick a niche, you earn one.",
   "url": "https://www.instagram.com/p/DT6i022klSp/"
  },
  {
@@ -1053,10 +1061,11 @@ const CAR_TOP: Carousel[] = [
   "likes": 2017,
   "comments": 118,
   "date": "22 Jan 26",
-  "topic": "Ownership, ambition and excuses",
+  "topic": "Mindset, time and growth",
   "kind": "Teaching",
   "cta": true,
-  "line": "Everyone keeps saying “I wish I had more time.” You won’t.",
+  "line": "6% of 2026 is done",
+  "what": "Time as tokens. 8,760 a year, about 1,205 left to invest. Your calendar is your character.",
   "url": "https://www.instagram.com/p/DT0JD4mkqzI/"
  },
  {
@@ -1064,10 +1073,11 @@ const CAR_TOP: Carousel[] = [
   "likes": 1855,
   "comments": 77,
   "date": "12 Jun 25",
-  "topic": "Unclear from caption",
-  "kind": "Personal and promo",
+  "topic": "What a brand is",
+  "kind": "Teaching",
   "cta": false,
-  "line": "This post took forever lol, enjoy",
+  "line": "Five types of brand language",
+  "what": "Visual, verbal, strategic, emotive, behavioural. Visuals and words are only 40% of it.",
   "url": "https://www.instagram.com/p/DKy9voSTyNV/"
  },
  {
@@ -1075,10 +1085,11 @@ const CAR_TOP: Carousel[] = [
   "likes": 967,
   "comments": 20,
   "date": "4 Sep 26",
-  "topic": "What a brand actually is",
+  "topic": "What a brand is",
   "kind": "Teaching",
   "cta": false,
-  "line": "I’ve spent 8 years building brands daily, one of the great ironies of the industry is how complicated we make simple bus...",
+  "line": "People don't buy the best brand",
+  "what": "They buy the one they understand. The 3 second brand test: category, customer, value.",
   "url": "https://www.instagram.com/p/Dc3bdQDHbxb/"
  },
  {
@@ -1086,10 +1097,11 @@ const CAR_TOP: Carousel[] = [
   "likes": 2425,
   "comments": 50,
   "date": "15 May 26",
-  "topic": "Content formats and habits",
+  "topic": "Instagram and content craft",
   "kind": "Teaching",
   "cta": true,
-  "line": "Most people think good content is one thing.",
+  "line": "Personal brand magnetism",
+  "what": "Entertain, educate, character. Stack all three.",
   "url": "https://www.instagram.com/p/DYW4NBLnSn_/"
  },
  {
@@ -1097,10 +1109,11 @@ const CAR_TOP: Carousel[] = [
   "likes": 1734,
   "comments": 102,
   "date": "19 Jan 26",
-  "topic": "Ownership, ambition and excuses",
+  "topic": "Mindset, time and growth",
   "kind": "Teaching",
   "cta": false,
-  "line": "Somewhere along the way, people decided “normal” was the safest way to live.",
+  "line": "People judge what they don't understand",
+  "what": "Family and life photos with quotes on being yourself.",
   "url": "https://www.instagram.com/p/DTrhWHHkrWz/"
  },
  {
@@ -1108,10 +1121,11 @@ const CAR_TOP: Carousel[] = [
   "likes": 1671,
   "comments": 45,
   "date": "2 Feb 26",
-  "topic": "Monetising content",
+  "topic": "Turning followers into buyers",
   "kind": "Teaching",
   "cta": false,
-  "line": "Everyone keeps asking how to monetise followers.",
+  "line": "Followers to fans funnel",
+  "what": "9 stages from witness to super fan. Stage, activity, seeking, unlock.",
   "url": "https://www.instagram.com/p/DUQTUAXErzQ/"
  },
  {
@@ -1119,10 +1133,11 @@ const CAR_TOP: Carousel[] = [
   "likes": 1481,
   "comments": 144,
   "date": "6 Mar 25",
-  "topic": "What a brand actually is",
+  "topic": "Why people buy (price, trust, emotion)",
   "kind": "Teaching",
   "cta": true,
-  "line": "If you’re not branding, you’re dying.",
+  "line": "The horror of not being branded",
+  "what": "Brand on the balance sheet, marketing on the P&L, sales in cashflow. Brand compounds over 1, 3, 5 years.",
   "url": "https://www.instagram.com/p/DG2cVZ4T0Z7/"
  }
 ];
@@ -1130,73 +1145,73 @@ const CAR_TOP: Carousel[] = [
 const CAR_KIND: [string, number, string, string, number][] = [
  [
   "Teaching",
-  28,
-  "1.32",
-  "46%",
-  63829
+  31,
+  "1.82",
+  "48%",
+  70926
  ],
  [
   "Personal and promo",
-  22,
-  "0.49",
-  "9%",
-  14136
+  19,
+  "0.36",
+  "0%",
+  7039
  ]
 ];
 const CAR_TOPICS: [string, number, string][] = [
  [
-  "Brand stories and famous brands",
+  "Famous brand stories",
   2,
   "50%"
  ],
  [
-  "Monetising content",
-  3,
-  "67%"
- ],
- [
-  "What a brand actually is",
-  3,
-  "67%"
- ],
- [
-  "Lead magnet giveaway",
-  3,
-  "33%"
- ],
- [
-  "Unclear from caption",
-  2,
-  "50%"
- ],
- [
-  "Ownership, ambition and excuses",
+  "Instagram and content craft",
   6,
-  "50%"
+  "67%"
  ],
  [
-  "Differentiation and standing out",
+  "What a brand is",
+  4,
+  "75%"
+ ],
+ [
+  "Niche and story",
   2,
   "50%"
  ],
  [
-  "Authenticity, character and cringe",
-  3,
-  "33%"
+  "Why people buy (price, trust, emotion)",
+  4,
+  "50%"
  ],
  [
-  "Content formats and habits",
+  "Why build a personal brand",
+  4,
+  "25%"
+ ],
+ [
+  "Turning followers into buyers",
+  4,
+  "25%"
+ ],
+ [
+  "Mindset, time and growth",
   5,
   "40%"
  ],
  [
-  "Speaking and events",
-  4,
+  "Milestones and awards",
+  7,
   "0%"
  ],
  [
-  "Milestones and announcements",
-  8,
+  "Personal and team photos",
+  3,
+  "0%"
+ ],
+ [
+  "Events and speaking",
+  6,
   "0%"
  ],
  [
@@ -1206,16 +1221,17 @@ const CAR_TOPICS: [string, number, string][] = [
  ]
 ];
 const CAR_TP: Record<string, Carousel[]> = {
- "Brand stories and famous brands": [
+ "Famous brand stories": [
   {
    "x": 9.4,
    "likes": 8790,
    "comments": 820,
    "date": "13 Jun 25",
-   "topic": "Brand stories and famous brands",
+   "topic": "Famous brand stories",
    "kind": "Teaching",
    "cta": false,
-   "line": "Do you think Ai should be allowed to use brand IP?",
+   "line": "Disney lawsuit against Midjourney",
+   "what": "AI, IP and brand dilution. Originality is your moat.",
    "url": "https://www.instagram.com/p/DK0pmxdTupE/"
   },
   {
@@ -1223,279 +1239,49 @@ const CAR_TP: Record<string, Carousel[]> = {
    "likes": 704,
    "comments": 17,
    "date": "14 Jul 25",
-   "topic": "Brand stories and famous brands",
+   "topic": "Famous brand stories",
    "kind": "Teaching",
    "cta": false,
-   "line": "In 1977 Nike was on the brink of collapse.",
+   "line": "The man who saved Nike",
+   "what": "Rob Strasser's 1977 manifesto. Logo is the lid, culture is the fire. 5 steps to a brand manifesto.",
    "url": "https://www.instagram.com/p/DMFRosfz7Yf/"
   }
  ],
- "Monetising content": [
+ "Instagram and content craft": [
   {
    "x": 30.7,
    "likes": 23863,
    "comments": 724,
    "date": "20 Jan 26",
-   "topic": "Monetising content",
+   "topic": "Instagram and content craft",
    "kind": "Teaching",
    "cta": true,
-   "line": "Most creators are writing like the feed is a classroom.",
+   "line": "Nobody reads, everyone scans",
+   "what": "How people scan carousels. Negative space, font hierarchy, one point per slide. Scan, read, save.",
    "url": "https://www.instagram.com/p/DTvDVHYkikz/"
   },
-  {
-   "x": 2.1,
-   "likes": 1671,
-   "comments": 45,
-   "date": "2 Feb 26",
-   "topic": "Monetising content",
-   "kind": "Teaching",
-   "cta": false,
-   "line": "Everyone keeps asking how to monetise followers.",
-   "url": "https://www.instagram.com/p/DUQTUAXErzQ/"
-  },
-  {
-   "x": 0.4,
-   "likes": 308,
-   "comments": 28,
-   "date": "12 Jan 26",
-   "topic": "Monetising content",
-   "kind": "Teaching",
-   "cta": false,
-   "line": "Everyone wants to monetise content fast.",
-   "url": "https://www.instagram.com/p/DTZvW1nkrtV/"
-  }
- ],
- "What a brand actually is": [
-  {
-   "x": 2.4,
-   "likes": 967,
-   "comments": 20,
-   "date": "4 Sep 26",
-   "topic": "What a brand actually is",
-   "kind": "Teaching",
-   "cta": false,
-   "line": "I’ve spent 8 years building brands daily, one of the great ironies of the industry is how complicated we make simple bus...",
-   "url": "https://www.instagram.com/p/Dc3bdQDHbxb/"
-  },
-  {
-   "x": 2.1,
-   "likes": 1481,
-   "comments": 144,
-   "date": "6 Mar 25",
-   "topic": "What a brand actually is",
-   "kind": "Teaching",
-   "cta": true,
-   "line": "If you’re not branding, you’re dying.",
-   "url": "https://www.instagram.com/p/DG2cVZ4T0Z7/"
-  },
-  {
-   "x": 0.9,
-   "likes": 672,
-   "comments": 82,
-   "date": "28 Jan 26",
-   "topic": "What a brand actually is",
-   "kind": "Teaching",
-   "cta": false,
-   "line": "Most brand values are corporate cosplay.",
-   "url": "https://www.instagram.com/p/DUDmHNLkl50/"
-  }
- ],
- "Lead magnet giveaway": [
-  {
-   "x": 4.5,
-   "likes": 3170,
-   "comments": 566,
-   "date": "27 Jul 25",
-   "topic": "Lead magnet giveaway",
-   "kind": "Personal and promo",
-   "cta": true,
-   "line": "Comment GRAVITY for my free brand test kit.",
-   "url": "https://www.instagram.com/p/DMlzTZtzWt_/"
-  },
-  {
-   "x": 1.8,
-   "likes": 1279,
-   "comments": 534,
-   "date": "1 Mar 25",
-   "topic": "Lead magnet giveaway",
-   "kind": "Personal and promo",
-   "cta": true,
-   "line": "Comment Framework if you want to win.",
-   "url": "https://www.instagram.com/p/DGoth1HzMIB/"
-  },
-  {
-   "x": 1.6,
-   "likes": 939,
-   "comments": 152,
-   "date": "4 Jun 25",
-   "topic": "Lead magnet giveaway",
-   "kind": "Personal and promo",
-   "cta": true,
-   "line": "Comment Emotions to get access to my free branding webinar",
-   "url": "https://www.instagram.com/p/DKeR6p3TQ7S/"
-  }
- ],
- "Unclear from caption": [
-  {
-   "x": 2.4,
-   "likes": 1855,
-   "comments": 77,
-   "date": "12 Jun 25",
-   "topic": "Unclear from caption",
-   "kind": "Personal and promo",
-   "cta": false,
-   "line": "This post took forever lol, enjoy",
-   "url": "https://www.instagram.com/p/DKy9voSTyNV/"
-  },
-  {
-   "x": 0.7,
-   "likes": 662,
-   "comments": 40,
-   "date": "13 Jul 25",
-   "topic": "Unclear from caption",
-   "kind": "Personal and promo",
-   "cta": false,
-   "line": "(no caption)",
-   "url": "https://www.instagram.com/p/DMB4NiyTevs/"
-  }
- ],
- "Ownership, ambition and excuses": [
   {
    "x": 4.2,
    "likes": 2780,
    "comments": 142,
    "date": "7 Jan 26",
-   "topic": "Ownership, ambition and excuses",
+   "topic": "Instagram and content craft",
    "kind": "Teaching",
    "cta": false,
-   "line": "Every time the algorithm changes, the same excuses come out.",
+   "line": "2026 Instagram algorithm changes",
+   "what": "Shares, saves, watch time and DMs over likes. Long comments beat short ones.",
    "url": "https://www.instagram.com/p/DTM1IS7kuGg/"
   },
-  {
-   "x": 2.5,
-   "likes": 2017,
-   "comments": 118,
-   "date": "22 Jan 26",
-   "topic": "Ownership, ambition and excuses",
-   "kind": "Teaching",
-   "cta": true,
-   "line": "Everyone keeps saying “I wish I had more time.” You won’t.",
-   "url": "https://www.instagram.com/p/DT0JD4mkqzI/"
-  },
-  {
-   "x": 2.2,
-   "likes": 1734,
-   "comments": 102,
-   "date": "19 Jan 26",
-   "topic": "Ownership, ambition and excuses",
-   "kind": "Teaching",
-   "cta": false,
-   "line": "Somewhere along the way, people decided “normal” was the safest way to live.",
-   "url": "https://www.instagram.com/p/DTrhWHHkrWz/"
-  },
-  {
-   "x": 0.8,
-   "likes": 546,
-   "comments": 22,
-   "date": "6 Jan 26",
-   "topic": "Ownership, ambition and excuses",
-   "kind": "Teaching",
-   "cta": false,
-   "line": "Most business owners don’t fail because they’re unlucky.",
-   "url": "https://www.instagram.com/p/DTKeR3PEpPN/"
-  },
-  {
-   "x": 0.4,
-   "likes": 367,
-   "comments": 35,
-   "date": "8 Jul 25",
-   "topic": "Ownership, ambition and excuses",
-   "kind": "Teaching",
-   "cta": false,
-   "line": "Most people run when it hurts.",
-   "url": "https://www.instagram.com/p/DL2IN9jTDCd/"
-  },
-  {
-   "x": 0.2,
-   "likes": 158,
-   "comments": 54,
-   "date": "16 May 25",
-   "topic": "Ownership, ambition and excuses",
-   "kind": "Teaching",
-   "cta": false,
-   "line": "The cat that dreams of becoming a lion, must lose its appetite for rats.",
-   "url": "https://www.instagram.com/p/DJthtWXz1BI/"
-  }
- ],
- "Differentiation and standing out": [
-  {
-   "x": 2.6,
-   "likes": 2028,
-   "comments": 108,
-   "date": "25 Jan 26",
-   "topic": "Differentiation and standing out",
-   "kind": "Teaching",
-   "cta": true,
-   "line": "Most people don’t have a niche problem.",
-   "url": "https://www.instagram.com/p/DT6i022klSp/"
-  },
-  {
-   "x": 0.4,
-   "likes": 146,
-   "comments": 7,
-   "date": "16 Oct 26",
-   "topic": "Differentiation and standing out",
-   "kind": "Teaching",
-   "cta": false,
-   "line": "Safe content is invisible content.",
-   "url": "https://www.instagram.com/p/Deit4b-nWw2/"
-  }
- ],
- "Authenticity, character and cringe": [
-  {
-   "x": 4.8,
-   "likes": 3394,
-   "comments": 96,
-   "date": "14 Jan 26",
-   "topic": "Authenticity, character and cringe",
-   "kind": "Teaching",
-   "cta": true,
-   "line": "Everyone thinks personal branding is about confidence, being authentic, finding your niche, positioning in the market or...",
-   "url": "https://www.instagram.com/p/DTfjRFRkhPU/"
-  },
-  {
-   "x": 1.2,
-   "likes": 1059,
-   "comments": 138,
-   "date": "6 Feb 26",
-   "topic": "Authenticity, character and cringe",
-   "kind": "Teaching",
-   "cta": false,
-   "line": "People want to be loved on the internet.",
-   "url": "https://www.instagram.com/p/DUa3RNfkiUd/"
-  },
-  {
-   "x": 1.0,
-   "likes": 778,
-   "comments": 20,
-   "date": "28 Nov 25",
-   "topic": "Authenticity, character and cringe",
-   "kind": "Teaching",
-   "cta": false,
-   "line": "I used to think a personal brand was something you constructed… like a website or a logo or a social media strategy.",
-   "url": "https://www.instagram.com/p/DRnfOkrEkEl/"
-  }
- ],
- "Content formats and habits": [
   {
    "x": 3.4,
    "likes": 2294,
    "comments": 58,
    "date": "7 Aug 25",
-   "topic": "Content formats and habits",
+   "topic": "Instagram and content craft",
    "kind": "Teaching",
    "cta": false,
-   "line": "Get up to date, new strategies to play with",
+   "line": "New Instagram content features",
+   "what": "Repost tab, friends feed, map, 3 minute reels, vertical grid. What to do with each.",
    "url": "https://www.instagram.com/p/DNDCME7TNv4/"
   },
   {
@@ -1503,32 +1289,23 @@ const CAR_TP: Record<string, Carousel[]> = {
    "likes": 2425,
    "comments": 50,
    "date": "15 May 26",
-   "topic": "Content formats and habits",
+   "topic": "Instagram and content craft",
    "kind": "Teaching",
    "cta": true,
-   "line": "Most people think good content is one thing.",
+   "line": "Personal brand magnetism",
+   "what": "Entertain, educate, character. Stack all three.",
    "url": "https://www.instagram.com/p/DYW4NBLnSn_/"
-  },
-  {
-   "x": 1.0,
-   "likes": 402,
-   "comments": 27,
-   "date": "11 Aug 26",
-   "topic": "Content formats and habits",
-   "kind": "Teaching",
-   "cta": false,
-   "line": "I’ve spoke with thousands of people about content creation, the paradox most miss is that in order to monetise content… ...",
-   "url": "https://www.instagram.com/p/Db5N8mjHYBQ/"
   },
   {
    "x": 0.6,
    "likes": 406,
    "comments": 30,
    "date": "13 Jan 26",
-   "topic": "Content formats and habits",
+   "topic": "Instagram and content craft",
    "kind": "Teaching",
    "cta": false,
-   "line": "Most people think their Instagram isn’t growing because they’re inconsistent.",
+   "line": "Seven top Instagram content formats",
+   "what": "Range problem, not consistency. Future prediction, contrarian, lived experience, process, permission, first principles, standards.",
    "url": "https://www.instagram.com/p/DTcrbunkmDe/"
   },
   {
@@ -1536,69 +1313,313 @@ const CAR_TP: Record<string, Carousel[]> = {
    "likes": 295,
    "comments": 24,
    "date": "24 Jan 26",
-   "topic": "Content formats and habits",
+   "topic": "Instagram and content craft",
    "kind": "Teaching",
    "cta": false,
-   "line": "Most people treat content like a diary.",
+   "line": "(slides not loaded)",
+   "what": "Caption: content isn't a diary.",
    "url": "https://www.instagram.com/p/DT4DbGhkokc/"
   }
  ],
- "Speaking and events": [
+ "What a brand is": [
+  {
+   "x": 4.5,
+   "likes": 3170,
+   "comments": 566,
+   "date": "27 Jul 25",
+   "topic": "What a brand is",
+   "kind": "Teaching",
+   "cta": true,
+   "line": "Most brands have no gravity",
+   "what": "Live brand test, 85 ecom founders, 80% failed. Purpose, position, promise.",
+   "url": "https://www.instagram.com/p/DMlzTZtzWt_/"
+  },
+  {
+   "x": 2.4,
+   "likes": 1855,
+   "comments": 77,
+   "date": "12 Jun 25",
+   "topic": "What a brand is",
+   "kind": "Teaching",
+   "cta": false,
+   "line": "Five types of brand language",
+   "what": "Visual, verbal, strategic, emotive, behavioural. Visuals and words are only 40% of it.",
+   "url": "https://www.instagram.com/p/DKy9voSTyNV/"
+  },
+  {
+   "x": 2.4,
+   "likes": 967,
+   "comments": 20,
+   "date": "4 Sep 26",
+   "topic": "What a brand is",
+   "kind": "Teaching",
+   "cta": false,
+   "line": "People don't buy the best brand",
+   "what": "They buy the one they understand. The 3 second brand test: category, customer, value.",
+   "url": "https://www.instagram.com/p/Dc3bdQDHbxb/"
+  },
+  {
+   "x": 0.9,
+   "likes": 672,
+   "comments": 82,
+   "date": "28 Jan 26",
+   "topic": "What a brand is",
+   "kind": "Teaching",
+   "cta": false,
+   "line": "Basic b*tch brand starter pack",
+   "what": "Generic value words (virtue, pleaser, future, markety). The brand value test.",
+   "url": "https://www.instagram.com/p/DUDmHNLkl50/"
+  }
+ ],
+ "Niche and story": [
+  {
+   "x": 2.6,
+   "likes": 2028,
+   "comments": 108,
+   "date": "25 Jan 26",
+   "topic": "Niche and story",
+   "kind": "Teaching",
+   "cta": true,
+   "line": "How to find your niche.exe",
+   "what": "Niche = pain + tribe + proof + signal. You don't pick a niche, you earn one.",
+   "url": "https://www.instagram.com/p/DT6i022klSp/"
+  },
+  {
+   "x": 1.3,
+   "likes": 549,
+   "comments": 17,
+   "date": "30 Sep 26",
+   "topic": "Niche and story",
+   "kind": "Teaching",
+   "cta": false,
+   "line": "Your worst moments make money",
+   "what": "5 story mechanics: afraid, lack, worth, feel, what do I do. Origin story to alter ego.",
+   "url": "https://www.instagram.com/p/Dd6TTxJHR_E/"
+  }
+ ],
+ "Why people buy (price, trust, emotion)": [
+  {
+   "x": 5.8,
+   "likes": 2338,
+   "comments": 47,
+   "date": "13 Aug 26",
+   "topic": "Why people buy (price, trust, emotion)",
+   "kind": "Teaching",
+   "cta": false,
+   "line": "Why people say you are too expensive",
+   "what": "Price isn't the reason. Person, product, process, proof. Find the broken P.",
+   "url": "https://www.instagram.com/p/Db-uOGTHczv/"
+  },
+  {
+   "x": 2.1,
+   "likes": 1481,
+   "comments": 144,
+   "date": "6 Mar 25",
+   "topic": "Why people buy (price, trust, emotion)",
+   "kind": "Teaching",
+   "cta": true,
+   "line": "The horror of not being branded",
+   "what": "Brand on the balance sheet, marketing on the P&L, sales in cashflow. Brand compounds over 1, 3, 5 years.",
+   "url": "https://www.instagram.com/p/DG2cVZ4T0Z7/"
+  },
+  {
+   "x": 1.6,
+   "likes": 939,
+   "comments": 152,
+   "date": "4 Jun 25",
+   "topic": "Why people buy (price, trust, emotion)",
+   "kind": "Teaching",
+   "cta": true,
+   "line": "Don't sell features, sell emotions",
+   "what": "Average brands sell features, good sell outcomes, great sell emotions. Webinar giveaway.",
+   "url": "https://www.instagram.com/p/DKeR6p3TQ7S/"
+  },
   {
    "x": 1.2,
-   "likes": 396,
-   "comments": 48,
-   "date": "12 Nov 26",
-   "topic": "Speaking and events",
-   "kind": "Personal and promo",
+   "likes": 798,
+   "comments": 35,
+   "date": "4 Aug 25",
+   "topic": "Why people buy (price, trust, emotion)",
+   "kind": "Teaching",
    "cta": false,
-   "line": "Thank you Germany",
-   "url": "https://www.instagram.com/p/DfptVoiiNzA/"
+   "line": "Branding price is a myth",
+   "what": "Too expensive means a broken P: person, problem, process, product.",
+   "url": "https://www.instagram.com/p/DM7RFRbzEHI/"
+  }
+ ],
+ "Why build a personal brand": [
+  {
+   "x": 4.8,
+   "likes": 3394,
+   "comments": 96,
+   "date": "14 Jan 26",
+   "topic": "Why build a personal brand",
+   "kind": "Teaching",
+   "cta": true,
+   "line": "Personal brand ladder",
+   "what": "Trust ladder. Skepticism, criticism, consensus vs labour, premium, leverage pricing.",
+   "url": "https://www.instagram.com/p/DTfjRFRkhPU/"
+  },
+  {
+   "x": 1.8,
+   "likes": 1279,
+   "comments": 534,
+   "date": "1 Mar 25",
+   "topic": "Why build a personal brand",
+   "kind": "Teaching",
+   "cta": true,
+   "line": "2025 personal branding dilemma",
+   "what": "Ads and SEO aren't the problem, you are. 4 clients in 2019 to 36 staff. Logos don't sell, faces do.",
+   "url": "https://www.instagram.com/p/DGoth1HzMIB/"
+  },
+  {
+   "x": 1.3,
+   "likes": 859,
+   "comments": 59,
+   "date": "9 Jan 26",
+   "topic": "Why build a personal brand",
+   "kind": "Teaching",
+   "cta": true,
+   "line": "Why you're afraid to personal brand",
+   "what": "Personal vs business brand, side by side. Face vs logo, fans vs advocates.",
+   "url": "https://www.instagram.com/p/DTSIVRAEvXd/"
+  },
+  {
+   "x": 1.0,
+   "likes": 778,
+   "comments": 20,
+   "date": "28 Nov 25",
+   "topic": "Why build a personal brand",
+   "kind": "Teaching",
+   "cta": false,
+   "line": "The five arena's of brand influence",
+   "what": "Core, work, circle, field, world. A personal brand starts at the core, not with TikTok dancing.",
+   "url": "https://www.instagram.com/p/DRnfOkrEkEl/"
+  }
+ ],
+ "Turning followers into buyers": [
+  {
+   "x": 2.1,
+   "likes": 1671,
+   "comments": 45,
+   "date": "2 Feb 26",
+   "topic": "Turning followers into buyers",
+   "kind": "Teaching",
+   "cta": false,
+   "line": "Followers to fans funnel",
+   "what": "9 stages from witness to super fan. Stage, activity, seeking, unlock.",
+   "url": "https://www.instagram.com/p/DUQTUAXErzQ/"
+  },
+  {
+   "x": 1.2,
+   "likes": 1059,
+   "comments": 138,
+   "date": "6 Feb 26",
+   "topic": "Turning followers into buyers",
+   "kind": "Teaching",
+   "cta": false,
+   "line": "Nobody follows creators, they accumulate time",
+   "what": "150+ hours from stranger to mentor. Minutes not views. Why long form converts.",
+   "url": "https://www.instagram.com/p/DUa3RNfkiUd/"
+  },
+  {
+   "x": 1.0,
+   "likes": 402,
+   "comments": 27,
+   "date": "11 Aug 26",
+   "topic": "Turning followers into buyers",
+   "kind": "Teaching",
+   "cta": false,
+   "line": "The monetized content paradox",
+   "what": "99% of content can't be monetised directly. 99% for distribution, 1% for offers.",
+   "url": "https://www.instagram.com/p/Db5N8mjHYBQ/"
+  },
+  {
+   "x": 0.4,
+   "likes": 308,
+   "comments": 28,
+   "date": "12 Jan 26",
+   "topic": "Turning followers into buyers",
+   "kind": "Teaching",
+   "cta": false,
+   "line": "(slides not loaded)",
+   "what": "Caption: monetising content isn't a vending machine.",
+   "url": "https://www.instagram.com/p/DTZvW1nkrtV/"
+  }
+ ],
+ "Mindset, time and growth": [
+  {
+   "x": 2.5,
+   "likes": 2017,
+   "comments": 118,
+   "date": "22 Jan 26",
+   "topic": "Mindset, time and growth",
+   "kind": "Teaching",
+   "cta": true,
+   "line": "6% of 2026 is done",
+   "what": "Time as tokens. 8,760 a year, about 1,205 left to invest. Your calendar is your character.",
+   "url": "https://www.instagram.com/p/DT0JD4mkqzI/"
+  },
+  {
+   "x": 2.2,
+   "likes": 1734,
+   "comments": 102,
+   "date": "19 Jan 26",
+   "topic": "Mindset, time and growth",
+   "kind": "Teaching",
+   "cta": false,
+   "line": "People judge what they don't understand",
+   "what": "Family and life photos with quotes on being yourself.",
+   "url": "https://www.instagram.com/p/DTrhWHHkrWz/"
   },
   {
    "x": 0.8,
-   "likes": 582,
-   "comments": 78,
-   "date": "27 May 25",
-   "topic": "Speaking and events",
-   "kind": "Personal and promo",
+   "likes": 546,
+   "comments": 22,
+   "date": "6 Jan 26",
+   "topic": "Mindset, time and growth",
+   "kind": "Teaching",
    "cta": false,
-   "line": "I’m a comedian thanks for having me Romania @modern.owners",
-   "url": "https://www.instagram.com/p/DKJpbcLzHnB/"
+   "line": "80/10/10 business growth framework",
+   "what": "80% maintenance, 10% growth, 10% destruction. How Rivyl doubled in 12 months.",
+   "url": "https://www.instagram.com/p/DTKeR3PEpPN/"
+  },
+  {
+   "x": 0.4,
+   "likes": 367,
+   "comments": 35,
+   "date": "8 Jul 25",
+   "topic": "Mindset, time and growth",
+   "kind": "Teaching",
+   "cta": false,
+   "line": "Why does this hurt so much",
+   "what": "Two stage photos with a quote: because you're not meant to stay where you are.",
+   "url": "https://www.instagram.com/p/DL2IN9jTDCd/"
   },
   {
    "x": 0.2,
-   "likes": 168,
-   "comments": 14,
-   "date": "24 Jul 26",
-   "topic": "Speaking and events",
-   "kind": "Personal and promo",
+   "likes": 158,
+   "comments": 54,
+   "date": "16 May 25",
+   "topic": "Mindset, time and growth",
+   "kind": "Teaching",
    "cta": false,
-   "line": "Thanks for having me Brisbane @buyersagentinstitute",
-   "url": "https://www.instagram.com/p/DbLHGt-nYSm/"
-  },
-  {
-   "x": 0.2,
-   "likes": 140,
-   "comments": 11,
-   "date": "11 Jul 25",
-   "topic": "Speaking and events",
-   "kind": "Personal and promo",
-   "cta": false,
-   "line": "Thanks for having me @clubofunitedbusiness @boa.app @the.danielhakim @kirka_",
-   "url": "https://www.instagram.com/p/DL92_FVzOrl/"
+   "line": "Comment your greatest fear",
+   "what": "3 photos of Dain. Comment your fear, give advice, act on someone's advice.",
+   "url": "https://www.instagram.com/p/DJthtWXz1BI/"
   }
  ],
- "Milestones and announcements": [
+ "Milestones and awards": [
   {
    "x": 1.5,
    "likes": 1049,
    "comments": 43,
    "date": "14 Aug 25",
-   "topic": "Milestones and announcements",
+   "topic": "Milestones and awards",
    "kind": "Personal and promo",
    "cta": false,
-   "line": "We’re rebranding!",
+   "line": "We're rebranding",
+   "what": "Rivyl rebrand. 466+ brands built by 35+ people.",
    "url": "https://www.instagram.com/p/DNVhpPAzVrP/"
   },
   {
@@ -1606,10 +1627,11 @@ const CAR_TP: Record<string, Carousel[]> = {
    "likes": 910,
    "comments": 195,
    "date": "25 Jun 25",
-   "topic": "Milestones and announcements",
+   "topic": "Milestones and awards",
    "kind": "Personal and promo",
    "cta": false,
-   "line": "Our podcast @agencypodcast_ not only cracked 100,000 subs but an additional 50,000 in just the past twenty days.",
+   "line": "(AI portrait of the podcast team)",
+   "what": "Podcast passes 100,000 subs.",
    "url": "https://www.instagram.com/p/DLUaXNZTTz3/"
   },
   {
@@ -1617,10 +1639,11 @@ const CAR_TP: Record<string, Carousel[]> = {
    "likes": 450,
    "comments": 91,
    "date": "13 Oct 25",
-   "topic": "Milestones and announcements",
+   "topic": "Milestones and awards",
    "kind": "Personal and promo",
    "cta": false,
-   "line": "Pinch myself moment, today marks the 2nd year anniversary of the podcast.",
+   "line": "(one photo)",
+   "what": "Podcast 2nd anniversary.",
    "url": "https://www.instagram.com/p/DPvm8bHEhRg/"
   },
   {
@@ -1628,10 +1651,11 @@ const CAR_TP: Record<string, Carousel[]> = {
    "likes": 363,
    "comments": 89,
    "date": "30 Jul 25",
-   "topic": "Milestones and announcements",
+   "topic": "Milestones and awards",
    "kind": "Personal and promo",
    "cta": false,
-   "line": "This has been an extremely humbling time in my life.",
+   "line": "(speaking photos)",
+   "what": "Podcast growth, humbling year.",
    "url": "https://www.instagram.com/p/DMufQDszlS9/"
   },
   {
@@ -1639,10 +1663,11 @@ const CAR_TP: Record<string, Carousel[]> = {
    "likes": 408,
    "comments": 77,
    "date": "24 Feb 26",
-   "topic": "Milestones and announcements",
+   "topic": "Milestones and awards",
    "kind": "Personal and promo",
    "cta": false,
-   "line": "Well… this escalated quickly thank you.",
+   "line": "(one photo of Dain)",
+   "what": "Thank you, this escalated quickly.",
    "url": "https://www.instagram.com/p/DVIe_5QklI8/"
   },
   {
@@ -1650,10 +1675,11 @@ const CAR_TP: Record<string, Carousel[]> = {
    "likes": 251,
    "comments": 51,
    "date": "29 May 26",
-   "topic": "Milestones and announcements",
+   "topic": "Milestones and awards",
    "kind": "Personal and promo",
    "cta": false,
-   "line": "We won @mumbrella_aus Australia money & business podcast of the year!",
+   "line": "21,000,000 views",
+   "what": "Mumbrella podcast of the year.",
    "url": "https://www.instagram.com/p/DY64y1rnS5b/"
   },
   {
@@ -1661,22 +1687,124 @@ const CAR_TP: Record<string, Carousel[]> = {
    "likes": 221,
    "comments": 65,
    "date": "23 May 26",
-   "topic": "Milestones and announcements",
+   "topic": "Milestones and awards",
    "kind": "Personal and promo",
    "cta": false,
-   "line": "Thank you @auswebawards for agency website of the year!",
+   "line": "(award photos)",
+   "what": "Australian Web Awards, agency website of the year.",
    "url": "https://www.instagram.com/p/DYr3PYKHfq3/"
+  }
+ ],
+ "Personal and team photos": [
+  {
+   "x": 0.7,
+   "likes": 662,
+   "comments": 40,
+   "date": "13 Jul 25",
+   "topic": "Personal and team photos",
+   "kind": "Personal and promo",
+   "cta": false,
+   "line": "This isn't about perfection or praise",
+   "what": "Team photo, fail 90 times and improve with 90 iterations.",
+   "url": "https://www.instagram.com/p/DMB4NiyTevs/"
+  },
+  {
+   "x": 0.3,
+   "likes": 259,
+   "comments": 18,
+   "date": "7 Dec 25",
+   "topic": "Personal and team photos",
+   "kind": "Personal and promo",
+   "cta": false,
+   "line": "I need a tan",
+   "what": "Photos, stage, team, family.",
+   "url": "https://www.instagram.com/p/DR-mnjHkoC9/"
   },
   {
    "x": 0.2,
    "likes": 210,
    "comments": 28,
    "date": "4 Mar 26",
-   "topic": "Milestones and announcements",
+   "topic": "Personal and team photos",
    "kind": "Personal and promo",
    "cta": false,
-   "line": "We’re jumping on the bandwagon here… We realised we’ve never properly introduced the team behind Rivyl.",
+   "line": "This is...",
+   "what": "Childhood photos of the Rivyl team, one per person.",
    "url": "https://www.instagram.com/p/DVcu0gAk9y4/"
+  }
+ ],
+ "Events and speaking": [
+  {
+   "x": 1.2,
+   "likes": 396,
+   "comments": 48,
+   "date": "12 Nov 26",
+   "topic": "Events and speaking",
+   "kind": "Personal and promo",
+   "cta": false,
+   "line": "(keynote photos)",
+   "what": "Thank you Germany, Hully keynote.",
+   "url": "https://www.instagram.com/p/DfptVoiiNzA/"
+  },
+  {
+   "x": 0.8,
+   "likes": 582,
+   "comments": 78,
+   "date": "27 May 25",
+   "topic": "Events and speaking",
+   "kind": "Personal and promo",
+   "cta": false,
+   "line": "I'm a comedian",
+   "what": "Speaking at Modern Owners, Romania.",
+   "url": "https://www.instagram.com/p/DKJpbcLzHnB/"
+  },
+  {
+   "x": 0.4,
+   "likes": 146,
+   "comments": 7,
+   "date": "16 Oct 26",
+   "topic": "Events and speaking",
+   "kind": "Personal and promo",
+   "cta": false,
+   "line": "(bootcamp photos)",
+   "what": "Desk photos, caption on safe content being invisible.",
+   "url": "https://www.instagram.com/p/Deit4b-nWw2/"
+  },
+  {
+   "x": 0.2,
+   "likes": 168,
+   "comments": 14,
+   "date": "24 Jul 26",
+   "topic": "Events and speaking",
+   "kind": "Personal and promo",
+   "cta": false,
+   "line": "(workshop photos)",
+   "what": "Thanks for having me Brisbane.",
+   "url": "https://www.instagram.com/p/DbLHGt-nYSm/"
+  },
+  {
+   "x": 0.2,
+   "likes": 140,
+   "comments": 11,
+   "date": "11 Jul 25",
+   "topic": "Events and speaking",
+   "kind": "Personal and promo",
+   "cta": false,
+   "line": "(photo of his book on a shelf)",
+   "what": "Thanks for having me, event photos.",
+   "url": "https://www.instagram.com/p/DL92_FVzOrl/"
+  },
+  {
+   "x": 0.1,
+   "likes": 94,
+   "comments": 9,
+   "date": "29 May 25",
+   "topic": "Events and speaking",
+   "kind": "Personal and promo",
+   "cta": false,
+   "line": "Agency Podcast x Wix Studios",
+   "what": "Podcast sponsorship announcement.",
+   "url": "https://www.instagram.com/p/DKQXX0yzWQG/"
   }
  ],
  "Program promos": [
@@ -1688,7 +1816,8 @@ const CAR_TP: Record<string, Carousel[]> = {
    "topic": "Program promos",
    "kind": "Personal and promo",
    "cta": true,
-   "line": "Only a few spots left.",
+   "line": "(Brand Cult badge)",
+   "what": "Mastermind spots, comment PSYCHO.",
    "url": "https://www.instagram.com/p/DSKc7PtEs0I/"
   },
   {
@@ -1699,7 +1828,8 @@ const CAR_TP: Record<string, Carousel[]> = {
    "topic": "Program promos",
    "kind": "Personal and promo",
    "cta": false,
-   "line": "We’re in a new era of branding, I’ve spent 7 years working as not just a CEO but an advisor and brand strategist to 1000...",
+   "line": "(team strategy session photos)",
+   "what": "New era of branding, advisory program.",
    "url": "https://www.instagram.com/p/DaSEr_SHdas/"
   },
   {
@@ -1710,7 +1840,8 @@ const CAR_TP: Record<string, Carousel[]> = {
    "topic": "Program promos",
    "kind": "Personal and promo",
    "cta": true,
-   "line": "Cohort 2 complete!",
+   "line": "(slides not loaded)",
+   "what": "Cohort 2 complete.",
    "url": "https://www.instagram.com/p/DbEYH5sElqk/"
   }
  ]
@@ -1721,7 +1852,8 @@ function CarRow({ c, showTopic }: { c: Carousel; showTopic: boolean }) {
     <a href={c.url} target="_blank" rel="noopener noreferrer" className="flex items-start gap-4 px-5 py-4 hover:bg-white/[0.03] transition-colors">
       <span className={`font-display text-lg font-extrabold w-16 flex-shrink-0 ${c.x < 2 ? 'text-zinc-600' : 'text-white'}`}>{c.x.toFixed(1)}x</span>
       <span className="flex-1 min-w-0">
-        <span className="block text-zinc-200 leading-snug">"{c.line}"</span>
+        <span className="block text-zinc-200 leading-snug">{c.line.startsWith('(') ? c.line : `"${c.line}"`}</span>
+        {c.what && <span className="block text-sm text-zinc-400 mt-1 leading-snug">{c.what}</span>}
         <span className="block text-xs text-zinc-500 mt-1">
           {showTopic ? `${c.topic} - ` : ''}{c.likes.toLocaleString('en-AU')} likes - {c.comments.toLocaleString('en-AU')} comments - {c.date}{c.cta ? ' - comment giveaway' : ''}
         </span>
@@ -1851,7 +1983,7 @@ export default function DainData() {
               <Kicker>Carousels</Kicker>
               <H2 className="mb-4">Your carousels above 2 x.</H2>
               <P className="mb-10 text-zinc-500 text-sm">
-                50 carousels, Jan 2025 to Nov 2026. Instagram doesn't show views on carousels, so each one is measured on likes against your 15 carousels before it. Comment giveaway posts are marked, their comments are inflated.
+                50 carousels, Jan 2025 to Nov 2026. Instagram doesn't show views on carousels, so each one is measured on likes against your 15 carousels before it. Topics come from reading every slide, not the caption. Comment giveaway posts are marked, their comments are inflated.
               </P>
               <div className="divide-y divide-white/5 rounded-2xl border border-white/10 mb-12">
                 {CAR_KIND.map(([k, n, m, h, l]) => (
