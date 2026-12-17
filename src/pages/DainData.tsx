@@ -8,9 +8,9 @@ import PasswordGate from '../components/PasswordGate';
 /* Dain Walker (@dainwalker). Content data page, same shape as the /tom "Your data" tab.
    Sean, 16 Dec 2026: own URL so /dain (Rivyl Operator Intensive proposal) stays untouched.
    Same gate as /dain (storageKey dain-unlocked), so one password opens both.
-   Source: Sandcastles, 195 Instagram posts, 16 Dec 2024 to 4 Nov 2026. 24 months because
-   he posted 53 times in the last 12. Each post is measured against the median of his
-   previous 30 posts. Built from ~/Desktop/Bottleneck Analysis/builder/dain_tsx.py. */
+   Source: Sandcastles. Sean, 17 Dec: no podcast clips, they're all boosted. 55 Agency Podcast
+   clips and 1 guest spot removed, 139 solo and personal posts left (Jan 2025 to Sep 2026).
+   Baseline = median of his previous 30 non podcast posts. Built from ~/Desktop/Bottleneck Analysis/builder/dain_tsx.py. */
 
 function Wrap({ children }: { children: React.ReactNode }) {
   return (
@@ -42,17 +42,8 @@ const TIERS: { label: string; action: string; count: number; posts: Post[] }[] =
  {
   "label": "10 x above baseline",
   "action": "Repurpose first",
-  "count": 7,
+  "count": 2,
   "posts": [
-   {
-    "x": 181.2,
-    "views": 2848767,
-    "date": "30 Oct 26",
-    "topic": "Brand stories and famous brands",
-    "fmt": "Podcast clip",
-    "line": "You don’t need a Super Bowl budget.",
-    "url": "https://www.instagram.com/reel/DfHHlRCPyt8/"
-   },
    {
     "x": 29.9,
     "views": 343297,
@@ -70,68 +61,14 @@ const TIERS: { label: string; action: string; count: number; posts: Post[] }[] =
     "fmt": "Solo",
     "line": "Authenticity is a starting point, not the destination.",
     "url": "https://www.instagram.com/reel/DHS8vI5zSUn/"
-   },
-   {
-    "x": 11.2,
-    "views": 263780,
-    "date": "4 Sep 26",
-    "topic": "Failure and the long game",
-    "fmt": "Podcast clip",
-    "line": "Are you actually built for entrepreneurship, or do you just like the founder title?",
-    "url": "https://www.instagram.com/reel/Dc22u36Pibx/"
-   },
-   {
-    "x": 11.0,
-    "views": 109010,
-    "date": "28 Nov 25",
-    "topic": "Elite performance and the impossible",
-    "fmt": "Podcast clip",
-    "line": "Mitchie Brusco is one of the most accomplished skateboarders in history, known for redefining what’s possible on a vert ...",
-    "url": "https://www.instagram.com/reel/DRlm6U2j-hC/"
-   },
-   {
-    "x": 10.5,
-    "views": 173337,
-    "date": "3 Apr 26",
-    "topic": "Founder psychology",
-    "fmt": "Podcast clip",
-    "line": "In this episode, we sit down with Calvin Coyles to decode the inner psychology of elite founders.",
-    "url": "https://www.instagram.com/reel/DWp-HN8j1Wn/"
-   },
-   {
-    "x": 10.1,
-    "views": 112277,
-    "date": "30 Jan 26",
-    "topic": "Founder led content",
-    "fmt": "Podcast clip",
-    "line": "In this episode, we sit down with Dan Martell and Taki Moore to dismantle the old playbook of corporate marketing.",
-    "url": "https://www.instagram.com/reel/DUHuGbAD9pm/"
    }
   ]
  },
  {
   "label": "5 x above baseline",
   "action": "Repurpose second",
-  "count": 11,
+  "count": 10,
   "posts": [
-   {
-    "x": 7.7,
-    "views": 88411,
-    "date": "6 Feb 26",
-    "topic": "Founder led content",
-    "fmt": "Podcast clip",
-    "line": "In this episode, we sit down with Sam Gaudet, the Creative Director and “Architect” behind Dan Martell’s media empire.",
-    "url": "https://www.instagram.com/reel/DUZyxA4jwH4/"
-   },
-   {
-    "x": 7.4,
-    "views": 85321,
-    "date": "27 Feb 26",
-    "topic": "Operator growth playbooks",
-    "fmt": "Podcast clip",
-    "line": "In this episode, we sit down with Nathan Chan, the CEO of Foundr, to deconstruct the exact frameworks he has extracted f...",
-    "url": "https://www.instagram.com/reel/DVP1KYcD5P8/"
-   },
    {
     "x": 7.3,
     "views": 163480,
@@ -158,6 +95,15 @@ const TIERS: { label: string; action: string; count: number; posts: Post[] }[] =
     "fmt": "Solo",
     "line": "Most companies think they’re the rock - Stable.",
     "url": "https://www.instagram.com/reel/DK_uViOTNI9/"
+   },
+   {
+    "x": 6.5,
+    "views": 54380,
+    "date": "27 Mar 26",
+    "topic": "Organic content over ads",
+    "fmt": "Solo",
+    "line": "Most founders are still playing a game that stopped working years ago.",
+    "url": "https://www.instagram.com/reel/DWYL98Aj2gf/"
    },
    {
     "x": 5.8,
@@ -187,6 +133,15 @@ const TIERS: { label: string; action: string; count: number; posts: Post[] }[] =
     "url": "https://www.instagram.com/reel/DJVz79vzqeK/"
    },
    {
+    "x": 5.4,
+    "views": 44992,
+    "date": "8 May 26",
+    "topic": "Speaking and events",
+    "fmt": "Personal and promo",
+    "line": "Scan it for my personal branding masterclass, goes live Monday",
+    "url": "https://www.instagram.com/reel/DYE6Rk2tJLK/"
+   },
+   {
     "x": 5.3,
     "views": 52570,
     "date": "12 Jun 25",
@@ -203,32 +158,14 @@ const TIERS: { label: string; action: string; count: number; posts: Post[] }[] =
     "fmt": "Solo",
     "line": "Being 20% better won’t cut it.",
     "url": "https://www.instagram.com/reel/DGgpoMHTCVf/"
-   },
-   {
-    "x": 5.0,
-    "views": 89451,
-    "date": "17 Apr 26",
-    "topic": "Turnarounds and near collapse",
-    "fmt": "Podcast clip",
-    "line": "In this episode, we sit down with Josh Sparks, former CEO of Thom Browne New York, advisor for Deus Ex Machina, and ex-m...",
-    "url": "https://www.instagram.com/reel/DXOTf7GD2j5/"
    }
   ]
  },
  {
   "label": "3 x above baseline",
   "action": "Repurpose third",
-  "count": 15,
+  "count": 7,
   "posts": [
-   {
-    "x": 4.7,
-    "views": 94255,
-    "date": "15 May 26",
-    "topic": "Turnarounds and near collapse",
-    "fmt": "Podcast clip",
-    "line": "Why your obsessive work ethic is destroying your company’s growth.",
-    "url": "https://www.instagram.com/reel/DYWep9YPEd4/"
-   },
    {
     "x": 4.6,
     "views": 101756,
@@ -266,51 +203,6 @@ const TIERS: { label: string; action: string; count: number; posts: Post[] }[] =
     "url": "https://www.instagram.com/reel/DHmdQ8VzebK/"
    },
    {
-    "x": 3.8,
-    "views": 32200,
-    "date": "10 Oct 25",
-    "topic": "Operator growth playbooks",
-    "fmt": "Podcast clip",
-    "line": "How I Made $3.5 Million On LinkedIn Without Going Viral with Matthew Lakajev Stream Now on Youtube, Spotify & Apple Podc...",
-    "url": "https://www.instagram.com/reel/DPnXdr9CZhc/"
-   },
-   {
-    "x": 3.8,
-    "views": 38486,
-    "date": "20 Jun 25",
-    "topic": "Built from nothing",
-    "fmt": "Podcast clip",
-    "line": "Jaryd Terkelsen is the co-founder of Beforeyouspeak Coffee, one of Australia’s fastest-growing performance coffee brands...",
-    "url": "https://www.instagram.com/reel/DLG1aVtTw7w/"
-   },
-   {
-    "x": 3.8,
-    "views": 47349,
-    "date": "13 Mar 26",
-    "topic": "SEO, AI and search",
-    "fmt": "Podcast clip",
-    "line": "In this episode, we sit down with Harry Sanders, Founder of StudioHawk, to deconstruct where the internet is heading and...",
-    "url": "https://www.instagram.com/reel/DV0X-1jD_Tk/"
-   },
-   {
-    "x": 3.7,
-    "views": 50961,
-    "date": "20 Mar 26",
-    "topic": "Turnarounds and near collapse",
-    "fmt": "Podcast clip",
-    "line": "In this episode, we sit down with Michael Breckler, CEO of Betts Shoes, to deconstruct the reality of turning around a r...",
-    "url": "https://www.instagram.com/reel/DWGEEbDD6Xr/"
-   },
-   {
-    "x": 3.7,
-    "views": 54380,
-    "date": "27 Mar 26",
-    "topic": "Organic content over ads",
-    "fmt": "Solo",
-    "line": "Most founders are still playing a game that stopped working years ago.",
-    "url": "https://www.instagram.com/reel/DWYL98Aj2gf/"
-   },
-   {
     "x": 3.5,
     "views": 38217,
     "date": "6 May 25",
@@ -318,24 +210,6 @@ const TIERS: { label: string; action: string; count: number; posts: Post[] }[] =
     "fmt": "Solo",
     "line": "When I started my company, I went on a consumption diet.",
     "url": "https://www.instagram.com/reel/DJTFnkhT2OU/"
-   },
-   {
-    "x": 3.5,
-    "views": 28582,
-    "date": "26 Sep 25",
-    "topic": "Design and creative",
-    "fmt": "Podcast clip",
-    "line": "How To Get Your Dream Clients and Career From A Sketchbook with @sindysinn Sindy Sinn is an illustrator and designer who...",
-    "url": "https://www.instagram.com/reel/DPDfr1EiQeC/"
-   },
-   {
-    "x": 3.4,
-    "views": 104664,
-    "date": "11 Jul 26",
-    "topic": "Built from nothing",
-    "fmt": "Podcast clip",
-    "line": "He arrived in Australia with nothing, slept under a tree, and survived on one meal a day.",
-    "url": "https://www.instagram.com/reel/DapHu9LvPgK/"
    },
    {
     "x": 3.3,
@@ -347,39 +221,19 @@ const TIERS: { label: string; action: string; count: number; posts: Post[] }[] =
     "url": "https://www.instagram.com/reel/DE1rft2zyn0/"
    },
    {
-    "x": 3.3,
-    "views": 51679,
-    "date": "27 Oct 26",
-    "topic": "Skill over followers",
-    "fmt": "Podcast clip",
-    "line": "Followers aren’t expertise.",
-    "url": "https://www.instagram.com/reel/De_JsXZPmel/"
+    "x": 3.2,
+    "views": 28999,
+    "date": "11 Sep 26",
+    "topic": "Authenticity, character and cringe",
+    "fmt": "Solo",
+    "line": "The best way to dress for social media is dress as your own character, not what you think people want from you but how y...",
+    "url": "https://www.instagram.com/reel/DdJE3WLt9OO/"
    }
   ]
  }
 ];
 
 const TOPICS: [string, number, string][] = [
- [
-  "Turnarounds, near collapse and doing the impossible",
-  8,
-  "88%"
- ],
- [
-  "Built from nothing",
-  8,
-  "38%"
- ],
- [
-  "Founder led content",
-  3,
-  "67%"
- ],
- [
-  "Operator growth playbooks",
-  12,
-  "33%"
- ],
  [
   "Ownership, ambition and excuses",
   8,
@@ -391,300 +245,33 @@ const TOPICS: [string, number, string][] = [
   "36%"
  ],
  [
-  "What a brand is, and famous brand stories",
-  21,
-  "24%"
+  "Organic content over ads",
+  10,
+  "10%"
+ ],
+ [
+  "What a brand actually is",
+  16,
+  "25%"
+ ],
+ [
+  "Content formats and habits",
+  12,
+  "33%"
+ ],
+ [
+  "Brand clarity and communication",
+  9,
+  "0%"
+ ],
+ [
+  "Authenticity, character and cringe",
+  8,
+  "25%"
  ]
 ];
 
 const TOPIC_POSTS: Record<string, Post[]> = {
- "Turnarounds, near collapse and doing the impossible": [
-  {
-   "x": 11.2,
-   "views": 263780,
-   "date": "4 Sep 26",
-   "topic": "Turnarounds, near collapse and doing the impossible",
-   "fmt": "Podcast clip",
-   "line": "Are you actually built for entrepreneurship, or do you just like the founder title?",
-   "url": "https://www.instagram.com/reel/Dc22u36Pibx/"
-  },
-  {
-   "x": 11.0,
-   "views": 109010,
-   "date": "28 Nov 25",
-   "topic": "Turnarounds, near collapse and doing the impossible",
-   "fmt": "Podcast clip",
-   "line": "Mitchie Brusco is one of the most accomplished skateboarders in history, known for redefining what’s possible on a vert ...",
-   "url": "https://www.instagram.com/reel/DRlm6U2j-hC/"
-  },
-  {
-   "x": 5.0,
-   "views": 89451,
-   "date": "17 Apr 26",
-   "topic": "Turnarounds, near collapse and doing the impossible",
-   "fmt": "Podcast clip",
-   "line": "In this episode, we sit down with Josh Sparks, former CEO of Thom Browne New York, advisor for Deus Ex Machina, and ex-m...",
-   "url": "https://www.instagram.com/reel/DXOTf7GD2j5/"
-  },
-  {
-   "x": 4.7,
-   "views": 94255,
-   "date": "15 May 26",
-   "topic": "Turnarounds, near collapse and doing the impossible",
-   "fmt": "Podcast clip",
-   "line": "Why your obsessive work ethic is destroying your company’s growth.",
-   "url": "https://www.instagram.com/reel/DYWep9YPEd4/"
-  },
-  {
-   "x": 3.7,
-   "views": 50961,
-   "date": "20 Mar 26",
-   "topic": "Turnarounds, near collapse and doing the impossible",
-   "fmt": "Podcast clip",
-   "line": "In this episode, we sit down with Michael Breckler, CEO of Betts Shoes, to deconstruct the reality of turning around a r...",
-   "url": "https://www.instagram.com/reel/DWGEEbDD6Xr/"
-  },
-  {
-   "x": 2.8,
-   "views": 28830,
-   "date": "19 Dec 25",
-   "topic": "Turnarounds, near collapse and doing the impossible",
-   "fmt": "Podcast clip",
-   "line": "Spencer Frost is a filmmaker and creative director known for producing documentary projects in extreme and unconventiona...",
-   "url": "https://www.instagram.com/reel/DSblUcPD8SN/"
-  },
-  {
-   "x": 2.8,
-   "views": 80070,
-   "date": "3 Jul 26",
-   "topic": "Turnarounds, near collapse and doing the impossible",
-   "fmt": "Podcast clip",
-   "line": "Stuck following the rules, or ready to achieve the impossible?",
-   "url": "https://www.instagram.com/reel/DaUtoiWPs93/"
-  },
-  {
-   "x": 1.5,
-   "views": 33474,
-   "date": "12 Jun 26",
-   "topic": "Turnarounds, near collapse and doing the impossible",
-   "fmt": "Podcast clip",
-   "line": "How did a $30 motocross logo turn into a $150 million global fitness empire?",
-   "url": "https://www.instagram.com/reel/DZeqDH3vv1N/"
-  }
- ],
- "Built from nothing": [
-  {
-   "x": 3.8,
-   "views": 38486,
-   "date": "20 Jun 25",
-   "topic": "Built from nothing",
-   "fmt": "Podcast clip",
-   "line": "Jaryd Terkelsen is the co-founder of Beforeyouspeak Coffee, one of Australia’s fastest-growing performance coffee brands...",
-   "url": "https://www.instagram.com/reel/DLG1aVtTw7w/"
-  },
-  {
-   "x": 3.4,
-   "views": 104664,
-   "date": "11 Jul 26",
-   "topic": "Built from nothing",
-   "fmt": "Podcast clip",
-   "line": "He arrived in Australia with nothing, slept under a tree, and survived on one meal a day.",
-   "url": "https://www.instagram.com/reel/DapHu9LvPgK/"
-  },
-  {
-   "x": 2.3,
-   "views": 85862,
-   "date": "31 Jul 26",
-   "topic": "Built from nothing",
-   "fmt": "Podcast clip",
-   "line": "We sit down with @mikechris, co-founder of Australia’s largest independent music and events company @untitledgroupau .",
-   "url": "https://www.instagram.com/reel/Dbcp4_TP4Eg/"
-  },
-  {
-   "x": 1.7,
-   "views": 52728,
-   "date": "17 Jul 26",
-   "topic": "Built from nothing",
-   "fmt": "Podcast clip",
-   "line": "@thelazyceo realised climbing the corporate ladder was a life she didn't want.",
-   "url": "https://www.instagram.com/reel/Da45X0SPft2/"
-  },
-  {
-   "x": 1.4,
-   "views": 14804,
-   "date": "27 Jun 25",
-   "topic": "Built from nothing",
-   "fmt": "Podcast clip",
-   "line": "Bonnie Gillies is a seasoned beauty professional with over two decades of experience spanning fashion, film, and digital...",
-   "url": "https://www.instagram.com/reel/DLYiP41zlwa/"
-  },
-  {
-   "x": 1.4,
-   "views": 11151,
-   "date": "5 Sep 25",
-   "topic": "Built from nothing",
-   "fmt": "Podcast clip",
-   "line": "A Founder Blueprint For A Better Life with @vince_lebon Vince Lebon is the founder and creative mind behind Rollie Natio...",
-   "url": "https://www.instagram.com/reel/DONhFjjEmZE/"
-  },
-  {
-   "x": 1.2,
-   "views": 12166,
-   "date": "6 Jun 25",
-   "topic": "Built from nothing",
-   "fmt": "Podcast clip",
-   "line": "Steve Chapman is a serial entrepreneur and co-founder of Shine and Hyro, two game-changing beverage brands shaking up th...",
-   "url": "https://www.instagram.com/reel/DKihTf4zS7p/"
-  },
-  {
-   "x": 0.6,
-   "views": 16453,
-   "date": "30 May 26",
-   "topic": "Built from nothing",
-   "fmt": "Podcast clip",
-   "line": "Stop pretending to be the perfect CEO.",
-   "url": "https://www.instagram.com/reel/DY8gj9KvYoe/"
-  }
- ],
- "Founder led content": [
-  {
-   "x": 10.1,
-   "views": 112277,
-   "date": "30 Jan 26",
-   "topic": "Founder led content",
-   "fmt": "Podcast clip",
-   "line": "In this episode, we sit down with Dan Martell and Taki Moore to dismantle the old playbook of corporate marketing.",
-   "url": "https://www.instagram.com/reel/DUHuGbAD9pm/"
-  },
-  {
-   "x": 7.7,
-   "views": 88411,
-   "date": "6 Feb 26",
-   "topic": "Founder led content",
-   "fmt": "Podcast clip",
-   "line": "In this episode, we sit down with Sam Gaudet, the Creative Director and “Architect” behind Dan Martell’s media empire.",
-   "url": "https://www.instagram.com/reel/DUZyxA4jwH4/"
-  },
-  {
-   "x": 1.0,
-   "views": 23276,
-   "date": "22 May 26",
-   "topic": "Founder led content",
-   "fmt": "Podcast clip",
-   "line": "Stop losing B2B sales to outdated LinkedIn advice and generic content marketing.",
-   "url": "https://www.instagram.com/reel/DYoYwLKvpFl/"
-  }
- ],
- "Operator growth playbooks": [
-  {
-   "x": 7.4,
-   "views": 85321,
-   "date": "27 Feb 26",
-   "topic": "Operator growth playbooks",
-   "fmt": "Podcast clip",
-   "line": "In this episode, we sit down with Nathan Chan, the CEO of Foundr, to deconstruct the exact frameworks he has extracted f...",
-   "url": "https://www.instagram.com/reel/DVP1KYcD5P8/"
-  },
-  {
-   "x": 3.8,
-   "views": 32200,
-   "date": "10 Oct 25",
-   "topic": "Operator growth playbooks",
-   "fmt": "Podcast clip",
-   "line": "How I Made $3.5 Million On LinkedIn Without Going Viral with Matthew Lakajev Stream Now on Youtube, Spotify & Apple Podc...",
-   "url": "https://www.instagram.com/reel/DPnXdr9CZhc/"
-  },
-  {
-   "x": 2.9,
-   "views": 27705,
-   "date": "24 Oct 25",
-   "topic": "Operator growth playbooks",
-   "fmt": "Podcast clip",
-   "line": "Allan Dib is a bestselling author, entrepreneur, and marketing strategist best known for The 1-Page Marketing Plan, one ...",
-   "url": "https://www.instagram.com/reel/DQLajy8j4c-/"
-  },
-  {
-   "x": 2.1,
-   "views": 92146,
-   "date": "7 Aug 26",
-   "topic": "Operator growth playbooks",
-   "fmt": "Podcast clip",
-   "line": "Most founders compete.",
-   "url": "https://www.instagram.com/reel/DbuzuyxPLCu/"
-  },
-  {
-   "x": 2.0,
-   "views": 15841,
-   "date": "12 Sep 25",
-   "topic": "Operator growth playbooks",
-   "fmt": "Podcast clip",
-   "line": "Taki Moore is one of the world’s leading business coaches, trusted by entrepreneurs like Alex Hormozi, Dan Martell, Jay ...",
-   "url": "https://www.instagram.com/reel/DOfbsrtkta1/"
-  },
-  {
-   "x": 1.8,
-   "views": 19583,
-   "date": "23 Jan 26",
-   "topic": "Operator growth playbooks",
-   "fmt": "Podcast clip",
-   "line": "James Smith is one of the internet’s most unapologetic voices on fitness and modern culture.",
-   "url": "https://www.instagram.com/reel/DT1zKHwiZXI/"
-  },
-  {
-   "x": 1.7,
-   "views": 13897,
-   "date": "3 Oct 25",
-   "topic": "Operator growth playbooks",
-   "fmt": "Podcast clip",
-   "line": "The Marketing Mindset That Built A Billion Dollar Company with Omer Shai Omer Shai is the Chief Marketing Officer of Wix...",
-   "url": "https://www.instagram.com/reel/DPVWOf3Cchw/"
-  },
-  {
-   "x": 1.3,
-   "views": 19826,
-   "date": "4 Nov 26",
-   "topic": "Operator growth playbooks",
-   "fmt": "Podcast clip",
-   "line": "Advertising is less than 7% of marketing.",
-   "url": "https://www.instagram.com/reel/DfURS52PsPV/"
-  },
-  {
-   "x": 1.0,
-   "views": 38104,
-   "date": "14 Aug 26",
-   "topic": "Operator growth playbooks",
-   "fmt": "Podcast clip",
-   "line": "How do you survive a hostile boardroom pitch?",
-   "url": "https://www.instagram.com/reel/DcAu-wdvWpa/"
-  },
-  {
-   "x": 0.7,
-   "views": 17563,
-   "date": "5 Jun 26",
-   "topic": "Operator growth playbooks",
-   "fmt": "Podcast clip",
-   "line": "Engagement rates have absolutely zero correlation to actual sales.",
-   "url": "https://www.instagram.com/reel/DZMoJ3Ivf0i/"
-  },
-  {
-   "x": 0.6,
-   "views": 6963,
-   "date": "18 Jul 25",
-   "topic": "Operator growth playbooks",
-   "fmt": "Podcast clip",
-   "line": "Richmond Dinh, the creator of the ‘Tiny Challenges’ method and founder of a multi-seven-figure coaching business, shares...",
-   "url": "https://www.instagram.com/reel/DMOo54hzeWq/"
-  },
-  {
-   "x": 0.6,
-   "views": 6352,
-   "date": "4 Jul 25",
-   "topic": "Operator growth playbooks",
-   "fmt": "Podcast clip",
-   "line": "David Parsons is an award-winning expert in customer loyalty and the CEO of Ellipsis, a consultancy helping global brand...",
-   "url": "https://www.instagram.com/reel/DLq6sUDTJgQ/"
-  }
- ],
  "Ownership, ambition and excuses": [
   {
    "x": 5.6,
@@ -723,7 +310,7 @@ const TOPIC_POSTS: Record<string, Post[]> = {
    "url": "https://www.instagram.com/reel/DKmBt72TcX2/"
   },
   {
-   "x": 1.6,
+   "x": 1.7,
    "views": 16791,
    "date": "21 Jun 25",
    "topic": "Ownership, ambition and excuses",
@@ -788,7 +375,7 @@ const TOPIC_POSTS: Record<string, Post[]> = {
    "url": "https://www.instagram.com/reel/DGgpoMHTCVf/"
   },
   {
-   "x": 2.3,
+   "x": 2.4,
    "views": 24977,
    "date": "26 Jun 25",
    "topic": "Differentiation and standing out",
@@ -797,7 +384,7 @@ const TOPIC_POSTS: Record<string, Post[]> = {
    "url": "https://www.instagram.com/reel/DLW5jt0zSa8/"
   },
   {
-   "x": 1.6,
+   "x": 1.7,
    "views": 17034,
    "date": "22 Jun 25",
    "topic": "Differentiation and standing out",
@@ -824,15 +411,6 @@ const TOPIC_POSTS: Record<string, Post[]> = {
    "url": "https://www.instagram.com/reel/DH-03FuTdlC/"
   },
   {
-   "x": 1.2,
-   "views": 9857,
-   "date": "2 Aug 25",
-   "topic": "Differentiation and standing out",
-   "fmt": "Solo",
-   "line": "The biggest breakthroughs don’t come from looking at what exists.",
-   "url": "https://www.instagram.com/reel/DM2Q_2qztHC/"
-  },
-  {
    "x": 1.0,
    "views": 8399,
    "date": "23 Sep 25",
@@ -840,6 +418,15 @@ const TOPIC_POSTS: Record<string, Post[]> = {
    "fmt": "Solo",
    "line": "Whatever your industry, product or service… your goal as a brand should and must be to be “distinctive”.",
    "url": "https://www.instagram.com/reel/DO8XPBLkpJA/"
+  },
+  {
+   "x": 1.0,
+   "views": 9857,
+   "date": "2 Aug 25",
+   "topic": "Differentiation and standing out",
+   "fmt": "Solo",
+   "line": "The biggest breakthroughs don’t come from looking at what exists.",
+   "url": "https://www.instagram.com/reel/DM2Q_2qztHC/"
   },
   {
    "x": 0.7,
@@ -860,21 +447,104 @@ const TOPIC_POSTS: Record<string, Post[]> = {
    "url": "https://www.instagram.com/reel/DGc_9MNTZrC/"
   }
  ],
- "What a brand is, and famous brand stories": [
+ "Organic content over ads": [
   {
-   "x": 181.2,
-   "views": 2848767,
-   "date": "30 Oct 26",
-   "topic": "What a brand is, and famous brand stories",
-   "fmt": "Podcast clip",
-   "line": "You don’t need a Super Bowl budget.",
-   "url": "https://www.instagram.com/reel/DfHHlRCPyt8/"
+   "x": 6.5,
+   "views": 54380,
+   "date": "27 Mar 26",
+   "topic": "Organic content over ads",
+   "fmt": "Solo",
+   "line": "Most founders are still playing a game that stopped working years ago.",
+   "url": "https://www.instagram.com/reel/DWYL98Aj2gf/"
   },
+  {
+   "x": 1.9,
+   "views": 42383,
+   "date": "23 Jan 25",
+   "topic": "Organic content over ads",
+   "fmt": "Solo",
+   "line": "In today’s social media era, content reigns supreme as the key to capturing attention and converting viewers into valuab...",
+   "url": "https://www.instagram.com/reel/DFKjrqpzfg-/"
+  },
+  {
+   "x": 1.5,
+   "views": 12963,
+   "date": "15 Jun 26",
+   "topic": "Organic content over ads",
+   "fmt": "Solo",
+   "line": "67% of all message traffic on short format platforms are people asking for help.",
+   "url": "https://www.instagram.com/reel/DZmhsW-t7G0/"
+  },
+  {
+   "x": 1.3,
+   "views": 14866,
+   "date": "24 Apr 25",
+   "topic": "Organic content over ads",
+   "fmt": "Solo",
+   "line": "Every “product feature” post, every “limited time offer” tweet – it’s a missed opportunity to build something bigger.",
+   "url": "https://www.instagram.com/reel/DI1A61Hzc5z/"
+  },
+  {
+   "x": 1.2,
+   "views": 13261,
+   "date": "16 Apr 25",
+   "topic": "Organic content over ads",
+   "fmt": "Solo",
+   "line": "Lazy marketing is DEAD !",
+   "url": "https://www.instagram.com/reel/DIhZLdUyvca/"
+  },
+  {
+   "x": 1.1,
+   "views": 10763,
+   "date": "2 Jun 25",
+   "topic": "Organic content over ads",
+   "fmt": "Solo",
+   "line": "You don’t need a pitch when your content has already done the heavy lifting and closed the deal.",
+   "url": "https://www.instagram.com/reel/DKZTCIOz6Hk/"
+  },
+  {
+   "x": 0.9,
+   "views": 8165,
+   "date": "3 Sep 26",
+   "topic": "Organic content over ads",
+   "fmt": "Solo",
+   "line": "I often hear how ‘bad’ people want to succeed, yet they’re afraid to make content for their brand.",
+   "url": "https://www.instagram.com/reel/Dc0jQTVNd2K/"
+  },
+  {
+   "x": 0.9,
+   "views": 10092,
+   "date": "1 May 25",
+   "topic": "Organic content over ads",
+   "fmt": "Solo",
+   "line": "Ever feel like you’re pouring money into marketing and getting nothing back?",
+   "url": "https://www.instagram.com/reel/DJH6L6NT-Fl/"
+  },
+  {
+   "x": 0.8,
+   "views": 6514,
+   "date": "18 Jun 26",
+   "topic": "Organic content over ads",
+   "fmt": "Solo",
+   "line": "If anyone tells you Instagram’s for dancing & LinkedIn is for leads is full of sh*t, I’ve built my companies on this pla...",
+   "url": "https://www.instagram.com/reel/DZthdD8NyQg/"
+  },
+  {
+   "x": 0.6,
+   "views": 20727,
+   "date": "17 Feb 25",
+   "topic": "Organic content over ads",
+   "fmt": "Solo",
+   "line": "Paid ads aren’t working like they used to.",
+   "url": "https://www.instagram.com/reel/DGK9p3GzPZK/"
+  }
+ ],
+ "What a brand actually is": [
   {
    "x": 29.9,
    "views": 343297,
    "date": "18 Apr 25",
-   "topic": "What a brand is, and famous brand stories",
+   "topic": "What a brand actually is",
    "fmt": "Solo",
    "line": "Branding, marketing, and sales aren’t just separate departments—they’re symbiotic.",
    "url": "https://www.instagram.com/reel/DIlJgm_zH_Y/"
@@ -883,7 +553,7 @@ const TOPIC_POSTS: Record<string, Post[]> = {
    "x": 4.6,
    "views": 101756,
    "date": "17 Jan 25",
-   "topic": "What a brand is, and famous brand stories",
+   "topic": "What a brand actually is",
    "fmt": "Solo",
    "line": "Your brand is a complex system of layers that must be considered and carefully crafted.",
    "url": "https://www.instagram.com/reel/DE61MCyz6oR/"
@@ -892,7 +562,7 @@ const TOPIC_POSTS: Record<string, Post[]> = {
    "x": 4.2,
    "views": 41132,
    "date": "3 Jun 25",
-   "topic": "What a brand is, and famous brand stories",
+   "topic": "What a brand actually is",
    "fmt": "Solo",
    "line": "My thoughts, what do you think?",
    "url": "https://www.instagram.com/reel/DKcF8y5ziV5/"
@@ -901,7 +571,7 @@ const TOPIC_POSTS: Record<string, Post[]> = {
    "x": 2.8,
    "views": 32192,
    "date": "27 Apr 25",
-   "topic": "What a brand is, and famous brand stories",
+   "topic": "What a brand actually is",
    "fmt": "Solo",
    "line": "Let’s rip up the rulebook.",
    "url": "https://www.instagram.com/reel/DI8Nt3XzDsY/"
@@ -910,25 +580,34 @@ const TOPIC_POSTS: Record<string, Post[]> = {
    "x": 1.7,
    "views": 17382,
    "date": "19 Jun 25",
-   "topic": "What a brand is, and famous brand stories",
+   "topic": "What a brand actually is",
    "fmt": "Solo",
    "line": "Your ad talks about the product.",
    "url": "https://www.instagram.com/reel/DLEyzYNzhop/"
   },
   {
-   "x": 1.7,
+   "x": 1.6,
    "views": 13286,
    "date": "1 Sep 25",
-   "topic": "What a brand is, and famous brand stories",
+   "topic": "What a brand actually is",
    "fmt": "Solo",
    "line": "Have you noticed how performance marketing results have leaped off a cliff?",
    "url": "https://www.instagram.com/reel/DODhrrXktJj/"
   },
   {
+   "x": 1.4,
+   "views": 12132,
+   "date": "2 Sep 26",
+   "topic": "What a brand actually is",
+   "fmt": "Solo",
+   "line": "I’ve worked with thousands of brands over almost a decade and almost every company has the same “values” what are your t...",
+   "url": "https://www.instagram.com/reel/Dcx4QEONPQQ/"
+  },
+  {
    "x": 1.1,
    "views": 12185,
    "date": "22 Apr 25",
-   "topic": "What a brand is, and famous brand stories",
+   "topic": "What a brand actually is",
    "fmt": "Solo",
    "line": "You think branding is all about aesthetics?",
    "url": "https://www.instagram.com/reel/DIvjpf3TFj0/"
@@ -937,25 +616,16 @@ const TOPIC_POSTS: Record<string, Post[]> = {
    "x": 1.1,
    "views": 10511,
    "date": "11 Jun 25",
-   "topic": "What a brand is, and famous brand stories",
+   "topic": "What a brand actually is",
    "fmt": "Solo",
    "line": "As business owners it should be your goal to build something people want to be part of.",
    "url": "https://www.instagram.com/reel/DKwMZvTuMhH/"
   },
   {
    "x": 1.0,
-   "views": 11105,
-   "date": "6 May 25",
-   "topic": "What a brand is, and famous brand stories",
-   "fmt": "Solo",
-   "line": "A crucial branding lesson from Gymshark: brands can’t be everything to everyone.",
-   "url": "https://www.instagram.com/reel/DJTY23VT9HN/"
-  },
-  {
-   "x": 1.0,
    "views": 8393,
    "date": "20 Oct 25",
-   "topic": "What a brand is, and famous brand stories",
+   "topic": "What a brand actually is",
    "fmt": "Solo",
    "line": "Your brand design & identity systems walk into the room before anything else, what you say in your messaging is importan...",
    "url": "https://www.instagram.com/reel/DQB9rckEgKM/"
@@ -964,168 +634,329 @@ const TOPIC_POSTS: Record<string, Post[]> = {
    "x": 1.0,
    "views": 10305,
    "date": "19 May 25",
-   "topic": "What a brand is, and famous brand stories",
+   "topic": "What a brand actually is",
    "fmt": "Solo",
    "line": "If your business is crossing the $1M mark, you’ve probably noticed: the game changes.",
    "url": "https://www.instagram.com/reel/DJ03TTDTrkf/"
   },
   {
    "x": 0.9,
-   "views": 14812,
-   "date": "2 Nov 26",
-   "topic": "What a brand is, and famous brand stories",
-   "fmt": "Podcast clip",
-   "line": "@omega didn’t pay for this placement.",
-   "url": "https://www.instagram.com/reel/DfO7hl9vRxO/"
-  },
-  {
-   "x": 0.9,
    "views": 11216,
    "date": "7 Apr 25",
-   "topic": "What a brand is, and famous brand stories",
+   "topic": "What a brand actually is",
    "fmt": "Solo",
    "line": "Where is branding even going?",
    "url": "https://www.instagram.com/reel/DIJORyTTqrU/"
   },
   {
-   "x": 0.9,
-   "views": 15139,
-   "date": "13 Mar 25",
-   "topic": "What a brand is, and famous brand stories",
-   "fmt": "Solo",
-   "line": "Want to create a brand that people love?",
-   "url": "https://www.instagram.com/reel/DHIsMfXT0h1/"
-  },
-  {
-   "x": 0.9,
-   "views": 7098,
-   "date": "8 Sep 25",
-   "topic": "What a brand is, and famous brand stories",
-   "fmt": "Solo",
-   "line": "Branding isn’t about logos.",
-   "url": "https://www.instagram.com/reel/DOVsthmEqQm/"
-  },
-  {
    "x": 0.8,
    "views": 9326,
    "date": "5 May 25",
-   "topic": "What a brand is, and famous brand stories",
+   "topic": "What a brand actually is",
    "fmt": "Solo",
    "line": "At its heart, branding taps into our innate human desire for tribalism – the need to belong and identify with a group.",
    "url": "https://www.instagram.com/reel/DJRs1-Pzuw6/"
   },
   {
+   "x": 0.8,
+   "views": 7098,
+   "date": "8 Sep 25",
+   "topic": "What a brand actually is",
+   "fmt": "Solo",
+   "line": "Branding isn’t about logos.",
+   "url": "https://www.instagram.com/reel/DOVsthmEqQm/"
+  },
+  {
    "x": 0.7,
    "views": 7562,
    "date": "7 Jul 25",
-   "topic": "What a brand is, and famous brand stories",
+   "topic": "What a brand actually is",
    "fmt": "Solo",
    "line": "Most people confuse branding, marketing, and advertising.",
    "url": "https://www.instagram.com/reel/DLzEJU8TWUR/"
   },
   {
-   "x": 0.6,
+   "x": 0.7,
    "views": 7243,
    "date": "15 Jul 25",
-   "topic": "What a brand is, and famous brand stories",
+   "topic": "What a brand actually is",
    "fmt": "Solo",
    "line": "Build all three Craft a solid fundamental strategy Execute it with clear communication Wrap it in a beautiful visual ide...",
    "url": "https://www.instagram.com/reel/DMISbPLz8sD/"
+  }
+ ],
+ "Content formats and habits": [
+  {
+   "x": 5.8,
+   "views": 144790,
+   "date": "29 Jan 25",
+   "topic": "Content formats and habits",
+   "fmt": "Solo",
+   "line": "Creating content is way easier than you think.",
+   "url": "https://www.instagram.com/reel/DFbLPQLzqDW/"
+  },
+  {
+   "x": 5.3,
+   "views": 52570,
+   "date": "12 Jun 25",
+   "topic": "Content formats and habits",
+   "fmt": "Solo",
+   "line": "If you are stuck with content growth I would seriously recommend you to do The 1-3-1 Challenge: One post, three stories,...",
+   "url": "https://www.instagram.com/reel/DKy4AtvzqvT/"
+  },
+  {
+   "x": 4.1,
+   "views": 98620,
+   "date": "24 Jan 25",
+   "topic": "Content formats and habits",
+   "fmt": "Solo",
+   "line": "Don’t just sell - captivate!",
+   "url": "https://www.instagram.com/reel/DFNLSvQzymN/"
+  },
+  {
+   "x": 4.0,
+   "views": 55725,
+   "date": "24 Mar 25",
+   "topic": "Content formats and habits",
+   "fmt": "Solo",
+   "line": "“Is your business being heard?",
+   "url": "https://www.instagram.com/reel/DHmdQ8VzebK/"
+  },
+  {
+   "x": 1.7,
+   "views": 14993,
+   "date": "4 Sep 26",
+   "topic": "Content formats and habits",
+   "fmt": "Solo",
+   "line": "I see so many people who claim “they’re making content”, however they or their brands treat their social profile like an...",
+   "url": "https://www.instagram.com/reel/Dc4h2DbyQg8/"
+  },
+  {
+   "x": 1.3,
+   "views": 11159,
+   "date": "13 Aug 25",
+   "topic": "Content formats and habits",
+   "fmt": "Solo",
+   "line": "You’re either here to educate or entertain.",
+   "url": "https://www.instagram.com/reel/DNSl8WITL93/"
+  },
+  {
+   "x": 0.8,
+   "views": 8675,
+   "date": "4 Jul 25",
+   "topic": "Content formats and habits",
+   "fmt": "Solo",
+   "line": "Everyone’s obsessed with better gear, cleaner edits, and studio-grade production, but here’s the truth.",
+   "url": "https://www.instagram.com/reel/DLro1T8zSqp/"
+  },
+  {
+   "x": 0.8,
+   "views": 9283,
+   "date": "21 Apr 25",
+   "topic": "Content formats and habits",
+   "fmt": "Solo",
+   "line": "Using a book as a marketing tool is an often underutilised strategy and it’s something you don’t hear a lot about.",
+   "url": "https://www.instagram.com/reel/DItTaE6TLCg/"
+  },
+  {
+   "x": 0.8,
+   "views": 9913,
+   "date": "31 Mar 25",
+   "topic": "Content formats and habits",
+   "fmt": "Solo",
+   "line": "Ever wondered why top creators seem to be everywhere?",
+   "url": "https://www.instagram.com/reel/DH2zzgJzD47/"
+  },
+  {
+   "x": 0.7,
+   "views": 6925,
+   "date": "21 May 25",
+   "topic": "Content formats and habits",
+   "fmt": "Solo",
+   "line": "Most podcasts today miss the mark.",
+   "url": "https://www.instagram.com/reel/DJ65bVqzdYV/"
   },
   {
    "x": 0.6,
-   "views": 6150,
-   "date": "14 May 25",
-   "topic": "What a brand is, and famous brand stories",
+   "views": 6358,
+   "date": "7 May 25",
+   "topic": "Content formats and habits",
    "fmt": "Solo",
-   "line": "What happens when you Frankenstein luxury with the streets?",
-   "url": "https://www.instagram.com/reel/DJn_TmRzi7w/"
+   "line": "Everyone’s obsessed with the end result, but they’re missing the key: the process.",
+   "url": "https://www.instagram.com/reel/DJV9weVzPYy/"
   },
   {
-   "x": 0.3,
-   "views": 12132,
-   "date": "2 Sep 26",
-   "topic": "What a brand is, and famous brand stories",
+   "x": 0.4,
+   "views": 11953,
+   "date": "26 Feb 25",
+   "topic": "Content formats and habits",
    "fmt": "Solo",
-   "line": "I’ve worked with thousands of brands over almost a decade and almost every company has the same “values” what are your t...",
-   "url": "https://www.instagram.com/reel/Dcx4QEONPQQ/"
+   "line": "YouTube is an underrated goldmine for business owners.",
+   "url": "https://www.instagram.com/reel/DGjLih-T0nn/"
+  }
+ ],
+ "Brand clarity and communication": [
+  {
+   "x": 1.3,
+   "views": 10371,
+   "date": "22 Sep 25",
+   "topic": "Brand clarity and communication",
+   "fmt": "Solo",
+   "line": "Five signs you need to rebrand!",
+   "url": "https://www.instagram.com/reel/DO5zjWokvfl/"
+  },
+  {
+   "x": 1.3,
+   "views": 10769,
+   "date": "4 Sep 25",
+   "topic": "Brand clarity and communication",
+   "fmt": "Solo",
+   "line": "Branding is the art of communication for an individual or a company.",
+   "url": "https://www.instagram.com/reel/DOLHkAbktNU/"
+  },
+  {
+   "x": 1.1,
+   "views": 9101,
+   "date": "3 Sep 25",
+   "topic": "Brand clarity and communication",
+   "fmt": "Solo",
+   "line": "Ever sent an email to someone with one intention & their response was completely out of context?",
+   "url": "https://www.instagram.com/reel/DOIdTcZknqW/"
+  },
+  {
+   "x": 1.0,
+   "views": 14088,
+   "date": "23 Mar 25",
+   "topic": "Brand clarity and communication",
+   "fmt": "Solo",
+   "line": "In our last video, we broke down the W in the WHAC Method—your What, Who, and Why.",
+   "url": "https://www.instagram.com/reel/DHiRJmKTOtJ/"
+  },
+  {
+   "x": 1.0,
+   "views": 8417,
+   "date": "12 Aug 25",
+   "topic": "Brand clarity and communication",
+   "fmt": "Solo",
+   "line": "Keep your brand message simple.",
+   "url": "https://www.instagram.com/reel/DNQSpWNzhSj/"
+  },
+  {
+   "x": 0.8,
+   "views": 9912,
+   "date": "29 Apr 25",
+   "topic": "Brand clarity and communication",
+   "fmt": "Solo",
+   "line": "What gives you goosebumps?",
+   "url": "https://www.instagram.com/reel/DJBvnmYTyK6/"
+  },
+  {
+   "x": 0.6,
+   "views": 7435,
+   "date": "8 Apr 25",
+   "topic": "Brand clarity and communication",
+   "fmt": "Solo",
+   "line": "Ever feel like you’re speaking a different language and struggling to get the right message across?",
+   "url": "https://www.instagram.com/reel/DIL13zGTWq1/"
+  },
+  {
+   "x": 0.6,
+   "views": 10599,
+   "date": "20 Mar 25",
+   "topic": "Brand clarity and communication",
+   "fmt": "Solo",
+   "line": "Branding to me is all about clarity.",
+   "url": "https://www.instagram.com/reel/DHcHPxlzoKS/"
+  },
+  {
+   "x": 0.5,
+   "views": 6076,
+   "date": "10 Apr 25",
+   "topic": "Brand clarity and communication",
+   "fmt": "Solo",
+   "line": "Level up your communication game!",
+   "url": "https://www.instagram.com/reel/DIP-v3eTJzQ/"
+  }
+ ],
+ "Authenticity, character and cringe": [
+  {
+   "x": 11.4,
+   "views": 167768,
+   "date": "17 Mar 25",
+   "topic": "Authenticity, character and cringe",
+   "fmt": "Solo",
+   "line": "Authenticity is a starting point, not the destination.",
+   "url": "https://www.instagram.com/reel/DHS8vI5zSUn/"
+  },
+  {
+   "x": 3.2,
+   "views": 28999,
+   "date": "11 Sep 26",
+   "topic": "Authenticity, character and cringe",
+   "fmt": "Solo",
+   "line": "The best way to dress for social media is dress as your own character, not what you think people want from you but how y...",
+   "url": "https://www.instagram.com/reel/DdJE3WLt9OO/"
+  },
+  {
+   "x": 1.1,
+   "views": 9360,
+   "date": "7 Sep 26",
+   "topic": "Authenticity, character and cringe",
+   "fmt": "Solo",
+   "line": "If you want to crush socials and have a brand people love you need these three ingredients to combine.",
+   "url": "https://www.instagram.com/reel/Dc-wUNstCQK/"
+  },
+  {
+   "x": 0.9,
+   "views": 11089,
+   "date": "1 Apr 25",
+   "topic": "Authenticity, character and cringe",
+   "fmt": "Solo",
+   "line": "If you want to stay relevant, you can’t be a one-dimensional character.",
+   "url": "https://www.instagram.com/reel/DH5ilawzPch/"
+  },
+  {
+   "x": 0.8,
+   "views": 7906,
+   "date": "30 Jul 25",
+   "topic": "Authenticity, character and cringe",
+   "fmt": "Solo",
+   "line": "This whole notion of “cringe” is stupid.",
+   "url": "https://www.instagram.com/reel/DMvu0WUzSN8/"
+  },
+  {
+   "x": 0.7,
+   "views": 6906,
+   "date": "28 Jul 25",
+   "topic": "Authenticity, character and cringe",
+   "fmt": "Solo",
+   "line": "Own your flaws before someone sells them as your downfall.",
+   "url": "https://www.instagram.com/reel/DMph2R4T-ES/"
+  },
+  {
+   "x": 0.7,
+   "views": 6592,
+   "date": "24 Jul 25",
+   "topic": "Authenticity, character and cringe",
+   "fmt": "Solo",
+   "line": "Social media doesn’t just expose your content.",
+   "url": "https://www.instagram.com/reel/DMfIvm8zSln/"
+  },
+  {
+   "x": 0.6,
+   "views": 6141,
+   "date": "23 May 25",
+   "topic": "Authenticity, character and cringe",
+   "fmt": "Solo",
+   "line": "You don’t need a dramatic backstory to share something meaningful.",
+   "url": "https://www.instagram.com/reel/DJ_zedhTfpe/"
   }
  ]
 };
 
-/* [format, posts, median x, share above 2 x, total views] */
-const FORMATS: [string, number, string, string, number][] = [
- [
-  "Podcast clip",
-  55,
-  "1.69",
-  "40%",
-  5130644
- ],
- [
-  "Solo",
-  124,
-  "0.92",
-  "17%",
-  3095785
- ],
- [
-  "Personal and promo",
-  16,
-  "0.55",
-  "6%",
-  168909
- ]
-];
-const FORMATS_YEAR: [string, number, string, string, number][] = [
- [
-  "Podcast clip, 2026",
-  34,
-  "1.87",
-  "47%",
-  4714240
- ],
- [
-  "Podcast clip, 2025",
-  21,
-  "1.39",
-  "29%",
-  416404
- ],
- [
-  "Solo, 2025",
-  116,
-  "0.94",
-  "17%",
-  2948279
- ],
- [
-  "Personal and promo, 2025",
-  6,
-  "0.80",
-  "0%",
-  60618
- ],
- [
-  "Solo, 2026",
-  8,
-  "0.48",
-  "12%",
-  147506
- ],
- [
-  "Personal and promo, 2026",
-  10,
-  "0.31",
-  "10%",
-  108291
- ]
-];
-
 const TABS = [
   { id: 'data', label: 'Your data' },
   { id: 'topics', label: 'By topic' },
-  { id: 'format', label: 'By format' },
 ];
 
 function PostRow({ p, showTopic, dim }: { p: Post; showTopic: boolean; dim: boolean }) {
@@ -1145,22 +976,6 @@ function PostRow({ p, showTopic, dim }: { p: Post; showTopic: boolean; dim: bool
       </span>
       <ArrowUpRight className="w-4 h-4 text-zinc-500 mt-1 flex-shrink-0" />
     </a>
-  );
-}
-
-function FormatTable({ rows }: { rows: [string, number, string, string, number][] }) {
-  return (
-    <div className="divide-y divide-white/5 rounded-2xl border border-white/10">
-      {rows.map(([f, n, m, h, t]) => (
-        <div key={f} className="flex flex-wrap items-baseline gap-x-6 gap-y-1 px-5 py-4">
-          <span className="font-display text-lg font-extrabold text-white w-20 flex-shrink-0">{m}x</span>
-          <span className="flex-1 min-w-[10rem] text-zinc-200">{f}</span>
-          <span className="text-xs text-zinc-500">
-            {n} posts - {h} above 2 x - {t.toLocaleString('en-AU')} views
-          </span>
-        </div>
-      ))}
-    </div>
   );
 }
 
@@ -1197,7 +1012,7 @@ export default function DainData() {
               <span className="text-zinc-500">by the numbers.</span>
             </h1>
             <P className="text-zinc-500 text-sm">
-              195 Instagram posts, 16 Dec 2024 to 4 Nov 2026. Each post is measured against your 30 posts before it, so a quiet month or a big month doesn't skew it.
+              139 Instagram posts, Jan 2025 to Sep 2026. Podcast clips are left out because they're boosted. Each post is measured against your 30 posts before it, so a quiet month or a big month doesn't skew it.
             </P>
           </div>
         </section>
@@ -1249,17 +1064,6 @@ export default function DainData() {
                 </div>
               ))}
             </div>
-          </Wrap>
-        )}
-
-        {tab === 'format' && (
-          <Wrap>
-            <Kicker>By format</Kicker>
-            <H2 className="mb-4">Podcast clips vs solo.</H2>
-            <P className="mb-10 text-zinc-500 text-sm">The number on the left is the median post against your baseline. 1.00x is a normal post.</P>
-            <FormatTable rows={FORMATS} />
-            <h3 className="font-display text-xl md:text-2xl font-extrabold text-white mt-12 mb-4">By year</h3>
-            <FormatTable rows={FORMATS_YEAR} />
           </Wrap>
         )}
 
