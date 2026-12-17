@@ -43,14 +43,18 @@ export const handler: Handler = async (event) => {
   if (!contactId) return reply(200, { sent: false, reason: "no GHL contact" });
 
   const ul = (items: string[]) => `<ul>${items.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`;
-  const tab = formats.length ? "formats" : playbooks.length ? "playbooks" : "";
+  /* Sean, 2026-12-17: "just make it casual. Yo, think these could be helpful",
+     and "i don't think they're all playbooks, just write walkthrough vids". One
+     heading. The link opens Home, where the plan sits: some portals hide the
+     Formats and Playbooks tabs. A caller's own intro still wins. */
+  const rest = [...formats, ...playbooks];
   const { sent, reason } = await sendEmail(token, contactId, "New from Sean on your portal", [
-    `<p>${esc(firstName || "there")},</p>`,
-    `<p>${esc(intro || "I've picked these for you.")}</p>`,
+    `<p>Yo${firstName ? ` ${esc(firstName)}` : ""},</p>`,
+    `<p>${esc(intro || "Think these could be helpful.")}</p>`,
+    `<p><b>Walkthrough videos</b></p>`,
     trainings.length ? `<ol>${trainings.map((t) => `<li>${esc(t)}</li>`).join("")}</ol>` : "",
-    formats.length ? `<p><b>Formats</b></p>${ul(formats)}` : "",
-    playbooks.length ? `<p><b>Playbooks</b></p>${ul(playbooks)}` : "",
-    `<p>They're on your portal. <a href="https://contentengine.live/portal${tab ? `?tab=${tab}` : ""}">Open it here</a>.</p>`,
+    rest.length ? ul(rest) : "",
+    `<p>They're on your portal. <a href="https://contentengine.live/portal">Open it here</a>.</p>`,
     `<p>Sean</p>`,
   ].join(""));
   console.log("prescribed-email", sent ? "sent" : `not sent: ${reason}`, contactUrl(contactId));
