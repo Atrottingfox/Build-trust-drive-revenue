@@ -48,18 +48,38 @@ function nudgeLines(first: string, n: Nudge): string[] {
   ];
 }
 
-function toText(first: string, url: string, n?: Nudge) {
-  return (n ? nudgeLines(first, n) : lines(first)).map((l) => (l === "[link]" ? url : l.startsWith("# ") ? `\n${l.slice(2)}` : l)).join("\n");
+// A new idea, to whoever the client has asked to hear about them (Sean, 18 Dec
+// 2026: "It also needs to send an email to Aiden whenever there are new ideas").
+// The link opens that idea on their portal.
+type Idea = { from: string; text: string };
+function ideaLines(first: string, i: Idea): string[] {
+  return [`${first},`, `${i.from} just added an idea.`, ...(i.text ? [`"${i.text}"`] : []), "[link]"];
 }
 
-function toHtml(first: string, url: string, n?: Nudge) {
+// The reminder a person turns on for themselves on the portal's idea card
+// (Sean, 18 Dec 2026: 'the option of "Remind Me". The reminders must work').
+// The line is the one from the setup email.
+function remindLines(first: string): string[] {
+  return [`${first},`, "Whenever something's on your mind, tap it and talk.", "[link]", "Sean"];
+}
+
+type Kind = { n?: Nudge; idea?: Idea; remind?: boolean };
+const pick = (first: string, k: Kind) => (k.idea ? ideaLines(first, k.idea) : k.remind ? remindLines(first) : k.n ? nudgeLines(first, k.n) : lines(first));
+
+function toText(first: string, url: string, k: Kind = {}) {
+  return pick(first, k).map((l) => (l === "[link]" ? url : l.startsWith("# ") ? `\n${l.slice(2)}` : l)).join("\n");
+}
+
+function toHtml(first: string, url: string, k: Kind = {}) {
   const out: string[] = [];
   let list: string[] = [];
   const flush = () => { if (list.length) { out.push(`<ul>${list.join("")}</ul>`); list = []; } };
-  for (const l of (n ? nudgeLines(esc(first), n) : lines(esc(first)))) {
+  const button = k.idea || k.remind ? "Open it" : "Set it up";
+  const safe: Kind = { ...k, idea: k.idea ? { from: esc(k.idea.from), text: esc(k.idea.text) } : undefined };
+  for (const l of pick(esc(first), safe)) {
     if (l.startsWith("- ")) { list.push(`<li>${l.slice(2)}</li>`); continue; }
     flush();
-    if (l === "[link]") out.push(`<p><a href="${esc(url)}" style="display:inline-block;padding:12px 22px;border-radius:10px;background:#3B7DFF;color:#fff;font-weight:600;text-decoration:none">Set it up</a></p>`);
+    if (l === "[link]") out.push(`<p><a href="${esc(url)}" style="display:inline-block;padding:12px 22px;border-radius:10px;background:#3B7DFF;color:#fff;font-weight:600;text-decoration:none">${button}</a></p>`);
     else if (l.startsWith("# ")) out.push(`<p style="margin-top:20px"><strong>${l.slice(2)}</strong></p>`);
     else out.push(`<p>${l}</p>`);
   }
@@ -78,7 +98,13 @@ export const handler: Handler = async (event) => {
   const email = String(body.email || "").trim().toLowerCase();
   const name = String(body.name || "").trim();
   const url = String(body.url || "").trim();
-  if (!/^https:\/\/contentengine\.live\/c\/[A-Za-z0-9_-]{16,64}$/.test(url)) return reply(400, { sent: false, reason: "not a capture link" });
+  const idea: Idea | undefined = body.idea && String(body.idea.from || "").trim()
+    ? { from: String(body.idea.from).trim().slice(0, 60), text: String(body.idea.text || "").replace(/\s+/g, " ").trim().slice(0, 400) }
+    : undefined;
+  const remind = !idea && body.remind === true;
+  // An idea email opens that idea on the portal. Everything else opens their capture link.
+  const okUrl = idea ? /^https:\/\/contentengine\.live\/ideas\?idea=[0-9a-f-]{36}$/ : /^https:\/\/contentengine\.live\/c\/[A-Za-z0-9_-]{16,64}$/;
+  if (!okUrl.test(url)) return reply(400, { sent: false, reason: idea ? "not an idea link" : "not a capture link" });
   const [firstName, ...rest] = name.split(/\s+/);
   const first = firstName || "Hey";
 
@@ -86,8 +112,9 @@ export const handler: Handler = async (event) => {
     ? { have: Math.max(0, Number(body.nudge.have) || 0), need: Number(body.nudge.need), due: esc(String(body.nudge.due || "").slice(0, 40)) }
     : undefined;
   const togo = n ? Math.max(1, n.need - n.have) : 0;
-  const subject = n ? `${togo} idea${togo === 1 ? "" : "s"} to go this week` : SUBJECT;
-  if (body.preview) return reply(200, { subject, text: toText(first, url, n) });
+  const kind: Kind = idea ? { idea } : remind ? { remind } : { n };
+  const subject = idea ? `New idea from ${idea.from}` : remind ? "Capture what's on your mind" : n ? `${togo} idea${togo === 1 ? "" : "s"} to go this week` : SUBJECT;
+  if (body.preview) return reply(200, { subject, text: toText(first, url, kind) });
 
   const token = process.env.GHL_TOKEN;
   const location = process.env.GHL_LOCATION_ID;
@@ -96,7 +123,7 @@ export const handler: Handler = async (event) => {
 
   const contactId = await findOrCreateByEmail(token, location, email, { firstName: firstName || undefined, lastName: rest.join(" ") || undefined });
   if (!contactId) return reply(200, { sent: false, reason: "no GHL contact" });
-  const { sent, reason } = await sendEmail(token, contactId, subject, toHtml(first, url, n));
+  const { sent, reason } = await sendEmail(token, contactId, subject, toHtml(first, url, kind));
   console.log("capture-link-email", sent ? "sent" : `not sent: ${reason}`, contactUrl(contactId));
   return reply(200, { sent, reason });
 };
