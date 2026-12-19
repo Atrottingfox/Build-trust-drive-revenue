@@ -46,6 +46,7 @@ const UndeniableNotes = React.lazy(() => import('./pages/UndeniableNotes'));
 const TomPlan = React.lazy(() => import('./pages/TomPlan'));
 const BrandonPlan = React.lazy(() => import('./pages/BrandonPlan'));
 const DainData = React.lazy(() => import('./pages/DainData'));
+const JeremyData = React.lazy(() => import('./pages/JeremyData'));
 const Positioning = React.lazy(() => import('./pages/Positioning'));
 const UndeniableNextSteps = React.lazy(() => import('./pages/UndeniableNextSteps'));
 const UndeniableMap = React.lazy(() => import('./pages/UndeniableMap'));
@@ -279,6 +280,7 @@ export default function App() {
           <Route path="/tom" element={<TomPlan />} />
           <Route path="/brandon" element={<BrandonPlan />} />
           <Route path="/dainwalker" element={<DainData />} />
+          <Route path="/jeremyhaynes" element={<JeremyData />} />
           <Route path="/positioning" element={<Positioning />} />
           <Route path="/positioning-10" element={<Positioning />} />
           <Route path="/morgan" element={<Morgan />} />
