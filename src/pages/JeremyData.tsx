@@ -1193,6 +1193,1000 @@ const TOPIC_POSTS: Record<string, Post[]> = {
 type Row = [string, number, string, string, number];
 type Opp = { title: string; stat: string; rows?: Row[]; posts: Post[] };
 /* [label, posts, median x, share above 2 x, posts above 3 x] */
+type Theme = { title: string; what: string; stat: string; posts: Post[] };
+/* Themes of every post above 2 x, read by hand from the captions (jeremy_themes.py). */
+const THEMES: Theme[] = [
+ {
+  "title": "His own business, real numbers",
+  "what": "How his own team, prices, revenue, margins and tests actually run.",
+  "stat": "16 posts - 7 above 3 x",
+  "posts": [
+   {
+    "x": 10.9,
+    "views": 83681,
+    "date": "16 Oct 26",
+    "topic": "His own business, real numbers",
+    "fmt": "Story",
+    "line": "Before any tweet or clip goes out, two people on my team have to approve it.",
+    "url": "https://www.instagram.com/reel/Dejzvu-jz8k/"
+   },
+   {
+    "x": 5.2,
+    "views": 41976,
+    "date": "4 Nov 26",
+    "topic": "His own business, real numbers",
+    "fmt": "Story",
+    "line": "Last time I explained my two-step content approval process, and people loved it.",
+    "url": "https://www.instagram.com/reel/DfU8ZhrE_DQ/"
+   },
+   {
+    "x": 5.1,
+    "views": 36114,
+    "date": "15 Dec 26",
+    "topic": "His own business, real numbers",
+    "fmt": "Story",
+    "line": "The expenses it takes to build a big business scare most people off before they ever get there.",
+    "url": "https://www.instagram.com/reel/Dg-hBpgzQyI/"
+   },
+   {
+    "x": 3.8,
+    "views": 14135,
+    "date": "30 Nov 26",
+    "topic": "His own business, real numbers",
+    "fmt": "Principle",
+    "line": "When we built JeremyAi, an AI clone of me, we made it agentic so it could go out and actually do things.",
+    "url": "https://www.instagram.com/reel/DgX5GaWq8cf/"
+   },
+   {
+    "x": 3.8,
+    "views": 33145,
+    "date": "18 Nov 26",
+    "topic": "His own business, real numbers",
+    "fmt": "Story",
+    "line": "The goal of an AI setter is simple: give your list real value, then make a contextual pitch at the right moment.",
+    "url": "https://www.instagram.com/reel/Df4_i0yPOP9/"
+   },
+   {
+    "x": 3.6,
+    "views": 39204,
+    "date": "16 Oct 26",
+    "topic": "His own business, real numbers",
+    "fmt": "Principle",
+    "line": "$50K a month sounds like you’ve made it.",
+    "url": "https://www.instagram.com/reel/DekBXA0ETcN/"
+   },
+   {
+    "x": 3.4,
+    "views": 21840,
+    "date": "19 Aug 26",
+    "topic": "His own business, real numbers",
+    "fmt": "Principle",
+    "line": "Jeremy AI crossed $150,000 a month in recurring revenue, roughly $1.7 million annualized, from a product that launched i...",
+    "url": "https://www.instagram.com/reel/DcPHXMWD_i_/"
+   },
+   {
+    "x": 2.9,
+    "views": 21249,
+    "date": "15 Oct 26",
+    "topic": "His own business, real numbers",
+    "fmt": "Story",
+    "line": "For 30 days I ignored every organic rule I was ever taught.",
+    "url": "https://www.instagram.com/reel/DehVyUDjISU/"
+   },
+   {
+    "x": 2.5,
+    "views": 21886,
+    "date": "17 Nov 26",
+    "topic": "His own business, real numbers",
+    "fmt": "Story",
+    "line": "Some of the biggest players in AI are talking about how computing power should be allocated across the world.",
+    "url": "https://www.instagram.com/reel/Df2T7i9HN9B/"
+   },
+   {
+    "x": 2.4,
+    "views": 14315,
+    "date": "13 Oct 26",
+    "topic": "His own business, real numbers",
+    "fmt": "Story",
+    "line": "Over the past stretch, my team pushed every platform hard.",
+    "url": "https://www.instagram.com/reel/DecMIKhDUnq/"
+   },
+   {
+    "x": 2.4,
+    "views": 10892,
+    "date": "17 Jul 26",
+    "topic": "His own business, real numbers",
+    "fmt": "Principle",
+    "line": "We priced it to attract serious operators, not bargain hunters.",
+    "url": "https://www.instagram.com/reel/Da5z6imDwtD/"
+   },
+   {
+    "x": 2.4,
+    "views": 17589,
+    "date": "30 Oct 26",
+    "topic": "His own business, real numbers",
+    "fmt": "Story",
+    "line": "In 2025, my education company hit $10 million in cash collected.",
+    "url": "https://www.instagram.com/reel/DfH9oWJDzL0/"
+   },
+   {
+    "x": 2.3,
+    "views": 18175,
+    "date": "11 Nov 26",
+    "topic": "His own business, real numbers",
+    "fmt": "Story",
+    "line": "How fast you fix a problem in your business comes down to one thing: your reasons.",
+    "url": "https://www.instagram.com/reel/DfnLtZuCfId/"
+   },
+   {
+    "x": 2.3,
+    "views": 17419,
+    "date": "7 Oct 26",
+    "topic": "His own business, real numbers",
+    "fmt": "Story",
+    "line": "Inner Circle started at $1,500 a month.",
+    "url": "https://www.instagram.com/reel/DeMohXaCF5H/"
+   },
+   {
+    "x": 2.2,
+    "views": 12447,
+    "date": "8 Dec 26",
+    "topic": "His own business, real numbers",
+    "fmt": "Story",
+    "line": "I'm trying to cut my churn in half.",
+    "url": "https://www.instagram.com/reel/DgsfZAIRyrD/"
+   },
+   {
+    "x": 2.1,
+    "views": 12233,
+    "date": "18 Sep 26",
+    "topic": "His own business, real numbers",
+    "fmt": "Story",
+    "line": "Posting more isn't a scaling strategy on its own.",
+    "url": "https://www.instagram.com/reel/Ddb0PUplL0P/"
+   }
+  ]
+ },
+ {
+  "title": "Personal moments and possessions",
+  "what": "One line posts, cars, the office, his fitness, awards and event dates.",
+  "stat": "16 posts - 5 above 3 x",
+  "posts": [
+   {
+    "x": 8.3,
+    "views": 70369,
+    "date": "15 Nov 26",
+    "topic": "Personal moments and possessions",
+    "fmt": "Story",
+    "line": "I’m under attack lol",
+    "url": "https://www.instagram.com/reel/DfxTrtfBw5M/"
+   },
+   {
+    "x": 5.4,
+    "views": 53985,
+    "date": "22 Oct 26",
+    "topic": "Personal moments and possessions",
+    "fmt": "Story",
+    "line": "Opening my $25M award!",
+    "url": "https://www.instagram.com/reel/Dex-TVvxKpM/"
+   },
+   {
+    "x": 4.8,
+    "views": 42282,
+    "date": "16 Nov 26",
+    "topic": "Personal moments and possessions",
+    "fmt": "Principle",
+    "line": "I’m back - let’s get richer",
+    "url": "https://www.instagram.com/reel/DfzsZkrxXA5/"
+   },
+   {
+    "x": 3.7,
+    "views": 26908,
+    "date": "15 Oct 26",
+    "topic": "Personal moments and possessions",
+    "fmt": "Story",
+    "line": "Quick fitness update.",
+    "url": "https://www.instagram.com/reel/DehciKIlDQ8/"
+   },
+   {
+    "x": 3.2,
+    "views": 24513,
+    "date": "22 Aug 26",
+    "topic": "Personal moments and possessions",
+    "fmt": "Story",
+    "line": "POV you buy your first Rolls Royce Phantom",
+    "url": "https://www.instagram.com/reel/DcUybEjR--A/"
+   },
+   {
+    "x": 2.9,
+    "views": 26991,
+    "date": "27 Oct 26",
+    "topic": "Personal moments and possessions",
+    "fmt": "Story",
+    "line": "Quick collection update.",
+    "url": "https://www.instagram.com/reel/DfAc6EngZIY/"
+   },
+   {
+    "x": 2.9,
+    "views": 25544,
+    "date": "8 Nov 26",
+    "topic": "Personal moments and possessions",
+    "fmt": "Principle",
+    "line": "Get Richer",
+    "url": "https://www.instagram.com/reel/DffRNfWxDEo/"
+   },
+   {
+    "x": 2.8,
+    "views": 17942,
+    "date": "1 Oct 26",
+    "topic": "Personal moments and possessions",
+    "fmt": "Principle",
+    "line": "Must get richer follow for more @jeremy",
+    "url": "https://www.instagram.com/reel/Dd90301ivsM/"
+   },
+   {
+    "x": 2.8,
+    "views": 23648,
+    "date": "13 Nov 26",
+    "topic": "Personal moments and possessions",
+    "fmt": "Principle",
+    "line": "Make it happen",
+    "url": "https://www.instagram.com/reel/Dfqq-2DRCqH/"
+   },
+   {
+    "x": 2.6,
+    "views": 23001,
+    "date": "8 Nov 26",
+    "topic": "Personal moments and possessions",
+    "fmt": "Principle",
+    "line": "Q1 Jeremy’s Inner Circle Mastermind Jan 16th and 17th 2027 ⭕",
+    "url": "https://www.instagram.com/reel/Dfdk7tIRW1k/"
+   },
+   {
+    "x": 2.5,
+    "views": 17935,
+    "date": "17 Dec 26",
+    "topic": "Personal moments and possessions",
+    "fmt": "Story",
+    "line": "I’ll make sure we beat the editing team for that one boys",
+    "url": "https://www.instagram.com/reel/DhCFtDUxDCB/"
+   },
+   {
+    "x": 2.4,
+    "views": 14362,
+    "date": "13 Oct 26",
+    "topic": "Personal moments and possessions",
+    "fmt": "Story",
+    "line": "Most people have seen the megalodon on the side of my office, but few have seen the whole story the building tells.",
+    "url": "https://www.instagram.com/reel/DecS64wAZr1/"
+   },
+   {
+    "x": 2.4,
+    "views": 15347,
+    "date": "14 Oct 26",
+    "topic": "Personal moments and possessions",
+    "fmt": "Story",
+    "line": "Owning a commercial building comes with problems nobody warns you about.",
+    "url": "https://www.instagram.com/reel/Dee-pcLCG0z/"
+   },
+   {
+    "x": 2.3,
+    "views": 13900,
+    "date": "3 Oct 26",
+    "topic": "Personal moments and possessions",
+    "fmt": "Story",
+    "line": "Megalodon Marketing HQ",
+    "url": "https://www.instagram.com/reel/DeDKYDox2ht/"
+   },
+   {
+    "x": 2.2,
+    "views": 12408,
+    "date": "9 Oct 26",
+    "topic": "Personal moments and possessions",
+    "fmt": "Story",
+    "line": "Q4 Jeremy’s Inner Circle Mastermind ⭕",
+    "url": "https://www.instagram.com/reel/DeSoFwgx3fM/"
+   },
+   {
+    "x": 2.1,
+    "views": 13206,
+    "date": "8 Oct 26",
+    "topic": "Personal moments and possessions",
+    "fmt": "Story",
+    "line": "Why pinball?",
+    "url": "https://www.instagram.com/reel/DePbQPMx471/"
+   }
+  ]
+ },
+ {
+  "title": "A real founder or member, with the number",
+  "what": "A specific person, their revenue or result, and what changed.",
+  "stat": "15 posts - 9 above 3 x",
+  "posts": [
+   {
+    "x": 6.6,
+    "views": 46323,
+    "date": "18 Dec 26",
+    "topic": "A real founder or member, with the number",
+    "fmt": "Story",
+    "line": "This founder is doing about $200K to $250K a month in the Spanish-speaking market without any sales calls.",
+    "url": "https://www.instagram.com/reel/DhGdLPGCiSB/"
+   },
+   {
+    "x": 5.2,
+    "views": 28906,
+    "date": "12 Oct 26",
+    "topic": "A real founder or member, with the number",
+    "fmt": "Story",
+    "line": "A business doing $6 million a month was on the edge of collapse.",
+    "url": "https://www.instagram.com/reel/DeZnD_Xk5wC/"
+   },
+   {
+    "x": 4.5,
+    "views": 22382,
+    "date": "3 Dec 26",
+    "topic": "A real founder or member, with the number",
+    "fmt": "Story",
+    "line": "A member doing over $20M a year once told me he didn’t need help with tactics.",
+    "url": "https://www.instagram.com/reel/Dgf8B9DToaq/"
+   },
+   {
+    "x": 4.4,
+    "views": 19750,
+    "date": "21 Jul 26",
+    "topic": "A real founder or member, with the number",
+    "fmt": "Story",
+    "line": "75% show rate.",
+    "url": "https://www.instagram.com/reel/DbD8vGwgaVX/"
+   },
+   {
+    "x": 3.9,
+    "views": 17153,
+    "date": "2 Dec 26",
+    "topic": "A real founder or member, with the number",
+    "fmt": "Story",
+    "line": "A member thought he had lost a $100K deal.",
+    "url": "https://www.instagram.com/reel/Dgc76-yNIpv/"
+   },
+   {
+    "x": 3.5,
+    "views": 15237,
+    "date": "17 Aug 26",
+    "topic": "A real founder or member, with the number",
+    "fmt": "Principle",
+    "line": "There are experts saying certain call funnel numbers just aren't achievable anymore.",
+    "url": "https://www.instagram.com/reel/DcJUE19mJ4v/"
+   },
+   {
+    "x": 3.4,
+    "views": 41954,
+    "date": "16 Oct 26",
+    "topic": "A real founder or member, with the number",
+    "fmt": "Story",
+    "line": "I sat down with a founder doing $400K a month who wants to hit $1M a month in 60 days.",
+    "url": "https://www.instagram.com/reel/DekINuXCYqf/"
+   },
+   {
+    "x": 3.3,
+    "views": 18526,
+    "date": "13 Oct 26",
+    "topic": "A real founder or member, with the number",
+    "fmt": "Story",
+    "line": "You can’t show up as your best self in your business while you’re running on defeat.",
+    "url": "https://www.instagram.com/reel/DecFOt8DAXn/"
+   },
+   {
+    "x": 3.1,
+    "views": 25617,
+    "date": "3 Nov 26",
+    "topic": "A real founder or member, with the number",
+    "fmt": "Story",
+    "line": "The richest member of Inner Circle, doing $12 million a month, checks his Trustpilot reviews every day the way most peop...",
+    "url": "https://www.instagram.com/reel/DfSlVl8j23f/"
+   },
+   {
+    "x": 2.8,
+    "views": 26062,
+    "date": "25 Aug 26",
+    "topic": "A real founder or member, with the number",
+    "fmt": "Story",
+    "line": "A founder doing 3 to 400K a month sat down with me in Miami and admitted he was stalled with no clear reasons why.",
+    "url": "https://www.instagram.com/reel/Dcd6PFjH9rq/"
+   },
+   {
+    "x": 2.5,
+    "views": 13986,
+    "date": "7 Dec 26",
+    "topic": "A real founder or member, with the number",
+    "fmt": "Story",
+    "line": "Two members of my Inner Circle just made the top 10 of Australia’s fastest growing companies, at number 7 and number 8.",
+    "url": "https://www.instagram.com/reel/Dgpz5SGSGWC/"
+   },
+   {
+    "x": 2.4,
+    "views": 20729,
+    "date": "6 Nov 26",
+    "topic": "A real founder or member, with the number",
+    "fmt": "Story",
+    "line": "A founder I spoke with went from $80K to $100K to $240K in 90 days, and then asked me whether he should move into a new ...",
+    "url": "https://www.instagram.com/reel/DfaapEFgsgO/"
+   },
+   {
+    "x": 2.2,
+    "views": 12853,
+    "date": "23 Sep 26",
+    "topic": "A real founder or member, with the number",
+    "fmt": "Story",
+    "line": "One of our clients runs a cold paid ads call funnel on a 22,000 dollar offer and holds a show rate above 75% with a clos...",
+    "url": "https://www.instagram.com/reel/DdolfaqjGHk/"
+   },
+   {
+    "x": 2.1,
+    "views": 11947,
+    "date": "17 Sep 26",
+    "topic": "A real founder or member, with the number",
+    "fmt": "Story",
+    "line": "Content is worth filming at every stage of business.",
+    "url": "https://www.instagram.com/reel/DdZIyb2jNN3/"
+   },
+   {
+    "x": 2.0,
+    "views": 17211,
+    "date": "3 Sep 26",
+    "topic": "A real founder or member, with the number",
+    "fmt": "Story",
+    "line": "Ask yourself how often you say you want to get richer.",
+    "url": "https://www.instagram.com/reel/Dc1TNLZCSL3/"
+   }
+  ]
+ },
+ {
+  "title": "One fix for one funnel step",
+  "what": "A single page, video, message or rule for one step: show rate, sales page, proof, opt in, webinar.",
+  "stat": "12 posts - 2 above 3 x",
+  "posts": [
+   {
+    "x": 3.9,
+    "views": 26616,
+    "date": "11 Sep 26",
+    "topic": "One fix for one funnel step",
+    "fmt": "Principle",
+    "line": "Assume every lead is going to research you between booking and showing.",
+    "url": "https://www.instagram.com/reel/DdJr2c4iOQI/"
+   },
+   {
+    "x": 3.7,
+    "views": 32977,
+    "date": "16 Oct 26",
+    "topic": "One fix for one funnel step",
+    "fmt": "Story",
+    "line": "I ran the same sales page for years.",
+    "url": "https://www.instagram.com/reel/Dej6VwXgPLt/"
+   },
+   {
+    "x": 2.9,
+    "views": 13527,
+    "date": "20 Jul 26",
+    "topic": "One fix for one funnel step",
+    "fmt": "Principle",
+    "line": "Everyone's fighting for more registrations when the real leverage is what happens the second after they register.",
+    "url": "https://www.instagram.com/reel/DbBNmtoD-u4/"
+   },
+   {
+    "x": 2.9,
+    "views": 17604,
+    "date": "16 Sep 26",
+    "topic": "One fix for one funnel step",
+    "fmt": "Principle",
+    "line": "If nobody's pressing play on your VSL, the video probably isn't the problem.",
+    "url": "https://www.instagram.com/reel/DdWqrutCoeW/"
+   },
+   {
+    "x": 2.7,
+    "views": 11155,
+    "date": "23 Jul 26",
+    "topic": "One fix for one funnel step",
+    "fmt": "Principle",
+    "line": "If your confirmation process depends on someone answering the phone, your show rate was decided before you ever dialed.",
+    "url": "https://www.instagram.com/reel/DbJGUE0Dubo/"
+   },
+   {
+    "x": 2.5,
+    "views": 14321,
+    "date": "9 Dec 26",
+    "topic": "One fix for one funnel step",
+    "fmt": "Principle",
+    "line": "I’m strongly in favor of showing your price upfront, especially when you sell to wealthy buyers.",
+    "url": "https://www.instagram.com/reel/DgvY2h5htsM/"
+   },
+   {
+    "x": 2.4,
+    "views": 19283,
+    "date": "21 Aug 26",
+    "topic": "One fix for one funnel step",
+    "fmt": "Principle",
+    "line": "Three things have to be fixed before you run another webinar.",
+    "url": "https://www.instagram.com/reel/DcTnKnbCnG6/"
+   },
+   {
+    "x": 2.4,
+    "views": 10029,
+    "date": "26 Nov 26",
+    "topic": "One fix for one funnel step",
+    "fmt": "Principle",
+    "line": "Most people load their pages with cherry picked testimonials, so prospects assume they’re fake or that only the winners ...",
+    "url": "https://www.instagram.com/reel/DgN6fl3Nv7L/"
+   },
+   {
+    "x": 2.4,
+    "views": 12320,
+    "date": "19 Aug 26",
+    "topic": "One fix for one funnel step",
+    "fmt": "Principle",
+    "line": "Five things every high performing webinar does that most people skip.",
+    "url": "https://www.instagram.com/reel/DcOdi-Un5F8/"
+   },
+   {
+    "x": 2.4,
+    "views": 21255,
+    "date": "19 Nov 26",
+    "topic": "One fix for one funnel step",
+    "fmt": "Principle",
+    "line": "If prospects are finding negative reviews about you before a sales call, don’t hope they skip them.",
+    "url": "https://www.instagram.com/reel/Df7rRuDi8JO/"
+   },
+   {
+    "x": 2.3,
+    "views": 19775,
+    "date": "16 Nov 26",
+    "topic": "One fix for one funnel step",
+    "fmt": "Principle",
+    "line": "Making people opt in before they can see your offer could be pushing your best buyers away.",
+    "url": "https://www.instagram.com/reel/Df0DtHCgXZ5/"
+   },
+   {
+    "x": 2.2,
+    "views": 12128,
+    "date": "24 Sep 26",
+    "topic": "One fix for one funnel step",
+    "fmt": "Principle",
+    "line": "Nobody is watching your VSL start to finish.",
+    "url": "https://www.instagram.com/reel/DdrJxWqDhsO/"
+   }
+  ]
+ },
+ {
+  "title": "The $100K to $300K a month founder",
+  "what": "Calls out one revenue band by name: what wealth, workload and the next level look like there.",
+  "stat": "11 posts - 6 above 3 x",
+  "posts": [
+   {
+    "x": 4.8,
+    "views": 19536,
+    "date": "1 Dec 26",
+    "topic": "The $100K to $300K a month founder",
+    "fmt": "Principle",
+    "line": "Making $100K to $300K a month doesn’t automatically mean you’re wealthy.",
+    "url": "https://www.instagram.com/reel/DgaXBV3y1AT/"
+   },
+   {
+    "x": 4.4,
+    "views": 24869,
+    "date": "8 Dec 26",
+    "topic": "The $100K to $300K a month founder",
+    "fmt": "Principle",
+    "line": "At $100K to $300K a month, life gets a lot better.",
+    "url": "https://www.instagram.com/reel/DgsYoYtB5iC/"
+   },
+   {
+    "x": 4.0,
+    "views": 23119,
+    "date": "14 Oct 26",
+    "topic": "The $100K to $300K a month founder",
+    "fmt": "Principle",
+    "line": "Businesses doing $100K to $300K a month tend to overcomplicate everything about getting to the next level.",
+    "url": "https://www.instagram.com/reel/Deew2mPFlRH/"
+   },
+   {
+    "x": 3.7,
+    "views": 26640,
+    "date": "11 Dec 26",
+    "topic": "The $100K to $300K a month founder",
+    "fmt": "Story",
+    "line": "I can often tell how much a business makes just from how the founder talks.",
+    "url": "https://www.instagram.com/reel/Dg0Ury1lTAP/"
+   },
+   {
+    "x": 3.2,
+    "views": 19344,
+    "date": "15 Sep 26",
+    "topic": "The $100K to $300K a month founder",
+    "fmt": "Principle",
+    "line": "Between 100K and 300K a month, everything feels harder than it should.",
+    "url": "https://www.instagram.com/reel/DdUF3YFjX0z/"
+   },
+   {
+    "x": 3.0,
+    "views": 31894,
+    "date": "26 Aug 26",
+    "topic": "The $100K to $300K a month founder",
+    "fmt": "Story",
+    "line": "A founder told me he dropped 50 grand on a watch and made the call in two days.",
+    "url": "https://www.instagram.com/reel/Dcgl_tGH9zT/"
+   },
+   {
+    "x": 2.9,
+    "views": 28561,
+    "date": "20 Oct 26",
+    "topic": "The $100K to $300K a month founder",
+    "fmt": "Principle",
+    "line": "What got you to $100K to $300K a month usually won’t get you much further.",
+    "url": "https://www.instagram.com/reel/DeupJUQCDt9/"
+   },
+   {
+    "x": 2.7,
+    "views": 26997,
+    "date": "20 Oct 26",
+    "topic": "The $100K to $300K a month founder",
+    "fmt": "Principle",
+    "line": "When you feel like slacking off or coasting through the day, remind yourself why you’re doing this.",
+    "url": "https://www.instagram.com/reel/DeuUhUOn1zU/"
+   },
+   {
+    "x": 2.6,
+    "views": 13834,
+    "date": "25 Sep 26",
+    "topic": "The $100K to $300K a month founder",
+    "fmt": "Principle",
+    "line": "The pattern I see most often in the 100 to 300K a month range is people who genuinely feel busy, engaged, and overwhelme...",
+    "url": "https://www.instagram.com/reel/Ddt129ODKq0/"
+   },
+   {
+    "x": 2.5,
+    "views": 14411,
+    "date": "29 Sep 26",
+    "topic": "The $100K to $300K a month founder",
+    "fmt": "Principle",
+    "line": "There’s a point where making more money stops being about buying more stuff.",
+    "url": "https://www.instagram.com/reel/Dd4PzWBjmT1/"
+   },
+   {
+    "x": 2.2,
+    "views": 11713,
+    "date": "4 Dec 26",
+    "topic": "The $100K to $300K a month founder",
+    "fmt": "Principle",
+    "line": "Some of my staff are wealthier than founders I coach who make $100K to $300K a month.",
+    "url": "https://www.instagram.com/reel/DgiMQAdta5k/"
+   }
+  ]
+ },
+ {
+  "title": "Rules for scaling",
+  "what": "Why returns dip before they grow, trusting a mentor, filming everywhere, fixing the bottleneck you cannot see.",
+  "stat": "10 posts - 4 above 3 x",
+  "posts": [
+   {
+    "x": 3.8,
+    "views": 13724,
+    "date": "7 Aug 26",
+    "topic": "Rules for scaling",
+    "fmt": "Principle",
+    "line": "There is a trough between where you are and where you want to be.",
+    "url": "https://www.instagram.com/reel/DbvztqcCa65/"
+   },
+   {
+    "x": 3.4,
+    "views": 26375,
+    "date": "30 Oct 26",
+    "topic": "Rules for scaling",
+    "fmt": "Principle",
+    "line": "The fastest way to get results from a mentor is to stop fighting the process.",
+    "url": "https://www.instagram.com/reel/DfILRUPDNuF/"
+   },
+   {
+    "x": 3.3,
+    "views": 23457,
+    "date": "31 Aug 26",
+    "topic": "Rules for scaling",
+    "fmt": "Story",
+    "line": "Someone told me he hit a million a month in euros watching my free content and never bought a thing, because the free co...",
+    "url": "https://www.instagram.com/reel/DctrnHJD6IP/"
+   },
+   {
+    "x": 3.3,
+    "views": 22296,
+    "date": "6 Oct 26",
+    "topic": "Rules for scaling",
+    "fmt": "Principle",
+    "line": "Doing what works even when you don't enjoy it is one of the most underrated traits in business.",
+    "url": "https://www.instagram.com/reel/DeKfFMXASyu/"
+   },
+   {
+    "x": 2.7,
+    "views": 12555,
+    "date": "18 Aug 26",
+    "topic": "Rules for scaling",
+    "fmt": "Principle",
+    "line": "Ad fatigue will take you apart if you can't read it.",
+    "url": "https://www.instagram.com/reel/DcMGmJijhds/"
+   },
+   {
+    "x": 2.5,
+    "views": 16327,
+    "date": "10 Dec 26",
+    "topic": "Rules for scaling",
+    "fmt": "Principle",
+    "line": "If you run a personal brand and want to take your face out of the business, think hard before you do it.",
+    "url": "https://www.instagram.com/reel/Dgx9nm_hNiz/"
+   },
+   {
+    "x": 2.2,
+    "views": 23329,
+    "date": "27 Aug 26",
+    "topic": "Rules for scaling",
+    "fmt": "Principle",
+    "line": "Ask yourself what the real block is.",
+    "url": "https://www.instagram.com/reel/DcjYdBljbHw/"
+   },
+   {
+    "x": 2.2,
+    "views": 12682,
+    "date": "13 Oct 26",
+    "topic": "Rules for scaling",
+    "fmt": "Principle",
+    "line": "The real sales process for a high ticket offer doesn’t happen only on the call.",
+    "url": "https://www.instagram.com/reel/DecniIDCLJ2/"
+   },
+   {
+    "x": 2.2,
+    "views": 8985,
+    "date": "14 Aug 26",
+    "topic": "Rules for scaling",
+    "fmt": "Principle",
+    "line": "You can be completely convinced you need one thing and be looking at the exact wrong part of the business.",
+    "url": "https://www.instagram.com/reel/DcBli7fna4d/"
+   },
+   {
+    "x": 2.1,
+    "views": 12775,
+    "date": "10 Dec 26",
+    "topic": "Rules for scaling",
+    "fmt": "Principle",
+    "line": "Your audience notices sameness before they notice your message.",
+    "url": "https://www.instagram.com/reel/Dgx2zRrhQTj/"
+   }
+  ]
+ },
+ {
+  "title": "Inside knowledge of Meta and AI",
+  "what": "What Meta tracks, how AI should run ads and sales calls, and what gets an account banned.",
+  "stat": "8 posts - 0 above 3 x",
+  "posts": [
+   {
+    "x": 2.7,
+    "views": 12400,
+    "date": "3 Dec 26",
+    "topic": "Inside knowledge of Meta and AI",
+    "fmt": "Principle",
+    "line": "Connecting AI to your ad account the wrong way can get that account flagged or even banned.",
+    "url": "https://www.instagram.com/reel/DgfnhcuKMua/"
+   },
+   {
+    "x": 2.5,
+    "views": 9237,
+    "date": "7 Aug 26",
+    "topic": "Inside knowledge of Meta and AI",
+    "fmt": "Principle",
+    "line": "Fast answers are cheap.",
+    "url": "https://www.instagram.com/reel/Dbv5LeulkmF/"
+   },
+   {
+    "x": 2.3,
+    "views": 10388,
+    "date": "17 Aug 26",
+    "topic": "Inside knowledge of Meta and AI",
+    "fmt": "Principle",
+    "line": "Generic AI gives you generic answers because it doesn't know your business.",
+    "url": "https://www.instagram.com/reel/DcJho7NDaGT/"
+   },
+   {
+    "x": 2.3,
+    "views": 18800,
+    "date": "2 Jul 26",
+    "topic": "Inside knowledge of Meta and AI",
+    "fmt": "Principle",
+    "line": "Meta doesn't just track clicks.",
+    "url": "https://www.instagram.com/reel/DaTPXMigqmD/"
+   },
+   {
+    "x": 2.3,
+    "views": 8117,
+    "date": "3 Aug 26",
+    "topic": "Inside knowledge of Meta and AI",
+    "fmt": "Principle",
+    "line": "Meta Andromeda is already old news.",
+    "url": "https://www.instagram.com/reel/DblXr9mG9M_/"
+   },
+   {
+    "x": 2.2,
+    "views": 7903,
+    "date": "4 Aug 26",
+    "topic": "Inside knowledge of Meta and AI",
+    "fmt": "Principle",
+    "line": "If you're still doing your marketing the old way, you're leaving an enormous amount on the table.",
+    "url": "https://www.instagram.com/reel/Dbn8fZlknmm/"
+   },
+   {
+    "x": 2.2,
+    "views": 8271,
+    "date": "10 Aug 26",
+    "topic": "Inside knowledge of Meta and AI",
+    "fmt": "Principle",
+    "line": "If you are still listening to sales calls yourself, you are burning a couple hundred hours a year on work an agent can d...",
+    "url": "https://www.instagram.com/reel/Db3ZBe-jaUe/"
+   },
+   {
+    "x": 2.1,
+    "views": 9203,
+    "date": "1 Dec 26",
+    "topic": "Inside knowledge of Meta and AI",
+    "fmt": "Principle",
+    "line": "Should AI be running your Meta ads?",
+    "url": "https://www.instagram.com/reel/Dgad6VShroe/"
+   }
+  ]
+ },
+ {
+  "title": "Who to sell to and what to sell",
+  "what": "Wealthy buyers vs the mass market, buyer types, offer stacks and messaging at the buyer's level.",
+  "stat": "8 posts - 3 above 3 x",
+  "posts": [
+   {
+    "x": 7.0,
+    "views": 39402,
+    "date": "19 Aug 26",
+    "topic": "Who to sell to and what to sell",
+    "fmt": "Principle",
+    "line": "Five attributes keep clients long term, and the first three do most of the work.",
+    "url": "https://www.instagram.com/reel/DcPA_b5Fbl3/"
+   },
+   {
+    "x": 3.7,
+    "views": 20915,
+    "date": "9 Oct 26",
+    "topic": "Who to sell to and what to sell",
+    "fmt": "Principle",
+    "line": "Selling to wealthy buyers and selling to the mass market are two completely different businesses.",
+    "url": "https://www.instagram.com/reel/DeSUX1aiEEt/"
+   },
+   {
+    "x": 3.6,
+    "views": 20415,
+    "date": "16 Sep 26",
+    "topic": "Who to sell to and what to sell",
+    "fmt": "Principle",
+    "line": "Most people think a personal brand should squeeze every possible dollar out of every possible buyer.",
+    "url": "https://www.instagram.com/reel/DdXGITgCX2_/"
+   },
+   {
+    "x": 3.0,
+    "views": 18323,
+    "date": "30 Sep 26",
+    "topic": "Who to sell to and what to sell",
+    "fmt": "Principle",
+    "line": "Your ideal buyer should read your copy and feel like it was written by someone who operates at their level.",
+    "url": "https://www.instagram.com/reel/Dd7JMBzjKSo/"
+   },
+   {
+    "x": 2.8,
+    "views": 16238,
+    "date": "17 Sep 26",
+    "topic": "Who to sell to and what to sell",
+    "fmt": "Principle",
+    "line": "If the wrong people keep coming through your funnel, your offer probably isn't the issue.",
+    "url": "https://www.instagram.com/reel/DdZPiLhjIfY/"
+   },
+   {
+    "x": 2.6,
+    "views": 13209,
+    "date": "18 Aug 26",
+    "topic": "Who to sell to and what to sell",
+    "fmt": "Principle",
+    "line": "Your show rate isn't a show rate problem.",
+    "url": "https://www.instagram.com/reel/DcMXrmxAD5i/"
+   },
+   {
+    "x": 2.5,
+    "views": 10699,
+    "date": "14 Aug 26",
+    "topic": "Who to sell to and what to sell",
+    "fmt": "Principle",
+    "line": "Most people sell to cold traffic with the exact same offer they built for a warm audience, and then wonder why the numbe...",
+    "url": "https://www.instagram.com/reel/DcBsbWNio94/"
+   },
+   {
+    "x": 2.2,
+    "views": 18619,
+    "date": "2 Sep 26",
+    "topic": "Who to sell to and what to sell",
+    "fmt": "Principle",
+    "line": "Weak offers usually solve one problem and stop there.",
+    "url": "https://www.instagram.com/reel/DcyoRasCW9h/"
+   }
+  ]
+ },
+ {
+  "title": "An everyday object with a price on it",
+  "what": "A tree, a dog's surgery, energy drink cans, a fixer upper, groceries, a road rebuilt in days.",
+  "stat": "7 posts - 1 above 3 x",
+  "posts": [
+   {
+    "x": 6.0,
+    "views": 46434,
+    "date": "20 Aug 26",
+    "topic": "An everyday object with a price on it",
+    "fmt": "Story",
+    "line": "Eight grand a month feels stable right up until something costs five thousand dollars on a day you weren't expecting it.",
+    "url": "https://www.instagram.com/reel/DcRMnijCbyz/"
+   },
+   {
+    "x": 3.0,
+    "views": 28336,
+    "date": "4 Sep 26",
+    "topic": "An everyday object with a price on it",
+    "fmt": "Principle",
+    "line": "A mature oak with a 60 to 70 foot canopy runs somewhere between 50 and 100 grand, and the average lands around 75K.",
+    "url": "https://www.instagram.com/reel/Dc4TY1WjTlg/"
+   },
+   {
+    "x": 2.8,
+    "views": 11761,
+    "date": "27 Nov 26",
+    "topic": "An everyday object with a price on it",
+    "fmt": "Story",
+    "line": "One of my team members had about two dozen empty energy drink cans stacked on his desk.",
+    "url": "https://www.instagram.com/reel/DgQD2CBNxTp/"
+   },
+   {
+    "x": 2.6,
+    "views": 15451,
+    "date": "12 Oct 26",
+    "topic": "An everyday object with a price on it",
+    "fmt": "Story",
+    "line": "Japan has rebuilt a collapsed road in a matter of days.",
+    "url": "https://www.instagram.com/reel/DeZ098ejbmj/"
+   },
+   {
+    "x": 2.3,
+    "views": 13603,
+    "date": "14 Sep 26",
+    "topic": "An everyday object with a price on it",
+    "fmt": "Principle",
+    "line": "Stopping your ad spend before the money comes back is the same as putting a down payment on a fixer upper and walking aw...",
+    "url": "https://www.instagram.com/reel/DdRhD--DN9q/"
+   },
+   {
+    "x": 2.3,
+    "views": 19886,
+    "date": "13 Nov 26",
+    "topic": "An everyday object with a price on it",
+    "fmt": "Principle",
+    "line": "If your price is too low, people won’t take you seriously.",
+    "url": "https://www.instagram.com/reel/DfsOcSiGYPN/"
+   },
+   {
+    "x": 2.1,
+    "views": 23191,
+    "date": "19 Oct 26",
+    "topic": "An everyday object with a price on it",
+    "fmt": "Principle",
+    "line": "When something sounds overpriced, it’s usually because you can’t see everything that goes into it.",
+    "url": "https://www.instagram.com/reel/Derh_GjGDCM/"
+   }
+  ]
+ }
+];
 const KIND_ROWS: Row[] = [
  [
   "Story",
@@ -1737,6 +2731,7 @@ function StatRows({ rows, unit }: { rows: Row[]; unit: string }) {
 const TABS = [
   { id: 'data', label: 'Your data' },
   { id: 'topics', label: 'By topic' },
+  { id: 'themes', label: 'Outlier themes' },
   { id: 'opportunities', label: 'Opportunities' },
 ];
 
@@ -1835,6 +2830,30 @@ export default function JeremyData() {
                   <div className="divide-y divide-white/5 rounded-2xl border border-white/10">
                     {(TOPIC_POSTS[t] || []).map((p) => (
                       <PostRow key={p.url} p={p} showTopic={false} dim />
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </Wrap>
+        )}
+
+        {tab === 'themes' && (
+          <Wrap>
+            <Kicker>Outlier themes</Kicker>
+            <H2 className="mb-4">Themes of the 103 posts above 2 x.</H2>
+            <P className="mb-10">Each post sits in one theme, read from its caption.</P>
+            <div className="space-y-12">
+              {THEMES.map((o) => (
+                <div key={o.title}>
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2">
+                    <h3 className="font-display text-xl md:text-2xl font-extrabold text-white">{o.title}</h3>
+                    <span className="text-sm font-medium text-blue-400">{o.stat}</span>
+                  </div>
+                  <P className="mb-4">{o.what}</P>
+                  <div className="divide-y divide-white/5 rounded-2xl border border-white/10">
+                    {o.posts.map((p) => (
+                      <PostRow key={p.url} p={p} showTopic={false} dim={false} />
                     ))}
                   </div>
                 </div>
