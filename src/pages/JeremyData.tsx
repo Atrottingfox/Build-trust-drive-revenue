@@ -2187,6 +2187,154 @@ const THEMES: Theme[] = [
   ]
  }
 ];
+/* First line of the caption, all posts. Rows overlap: one post can match more than one. */
+const OPEN_ROWS: Row[] = [
+ [
+  "Names a revenue band, like $100K to $300K a month",
+  12,
+  "2.85",
+  "75%",
+  5
+ ],
+ [
+  "Starts with a person: a founder, a member, a client",
+  18,
+  "2.11",
+  "50%",
+  5
+ ],
+ [
+  "A $ or revenue figure in the first line",
+  52,
+  "1.85",
+  "46%",
+  16
+ ],
+ [
+  "Starts with I, My or We",
+  23,
+  "1.22",
+  "39%",
+  5
+ ],
+ [
+  "A percentage anywhere in the caption",
+  28,
+  "1.24",
+  "29%",
+  6
+ ],
+ [
+  "First line is a question",
+  17,
+  "1.04",
+  "12%",
+  0
+ ],
+ [
+  "Starts with You or Your",
+  85,
+  "0.91",
+  "9%",
+  1
+ ],
+ [
+  "All posts",
+  590,
+  "0.98",
+  "17%",
+  37
+ ]
+];
+const OPEN_EX: Record<string, Post[]> = {
+ "Names a revenue band, like $100K to $300K a month": [
+  {
+   "x": 6.6,
+   "views": 46323,
+   "date": "18 Dec 26",
+   "topic": "Founder breakdowns",
+   "fmt": "Story",
+   "line": "This founder is doing about $200K to $250K a month in the Spanish-speaking market without any sales calls.",
+   "url": "https://www.instagram.com/reel/DhGdLPGCiSB/"
+  },
+  {
+   "x": 4.8,
+   "views": 19536,
+   "date": "1 Dec 26",
+   "topic": "Money and investing",
+   "fmt": "Principle",
+   "line": "Making $100K to $300K a month doesn’t automatically mean you’re wealthy.",
+   "url": "https://www.instagram.com/reel/DgaXBV3y1AT/"
+  },
+  {
+   "x": 4.4,
+   "views": 24869,
+   "date": "8 Dec 26",
+   "topic": "Money and investing",
+   "fmt": "Principle",
+   "line": "At $100K to $300K a month, life gets a lot better.",
+   "url": "https://www.instagram.com/reel/DgsYoYtB5iC/"
+  }
+ ],
+ "Starts with a person: a founder, a member, a client": [
+  {
+   "x": 6.6,
+   "views": 46323,
+   "date": "18 Dec 26",
+   "topic": "Founder breakdowns",
+   "fmt": "Story",
+   "line": "This founder is doing about $200K to $250K a month in the Spanish-speaking market without any sales calls.",
+   "url": "https://www.instagram.com/reel/DhGdLPGCiSB/"
+  },
+  {
+   "x": 5.2,
+   "views": 28906,
+   "date": "12 Oct 26",
+   "topic": "Meta platform knowledge",
+   "fmt": "Story",
+   "line": "A business doing $6 million a month was on the edge of collapse.",
+   "url": "https://www.instagram.com/reel/DeZnD_Xk5wC/"
+  },
+  {
+   "x": 4.5,
+   "views": 22382,
+   "date": "3 Dec 26",
+   "topic": "Founder breakdowns",
+   "fmt": "Story",
+   "line": "A member doing over $20M a year once told me he didn’t need help with tactics.",
+   "url": "https://www.instagram.com/reel/Dgf8B9DToaq/"
+  }
+ ],
+ "A $ or revenue figure in the first line": [
+  {
+   "x": 6.6,
+   "views": 46323,
+   "date": "18 Dec 26",
+   "topic": "Founder breakdowns",
+   "fmt": "Story",
+   "line": "This founder is doing about $200K to $250K a month in the Spanish-speaking market without any sales calls.",
+   "url": "https://www.instagram.com/reel/DhGdLPGCiSB/"
+  },
+  {
+   "x": 6.0,
+   "views": 46434,
+   "date": "20 Aug 26",
+   "topic": "Why scale now",
+   "fmt": "Story",
+   "line": "Eight grand a month feels stable right up until something costs five thousand dollars on a day you weren't expecting it.",
+   "url": "https://www.instagram.com/reel/DcRMnijCbyz/"
+  },
+  {
+   "x": 5.4,
+   "views": 53985,
+   "date": "22 Oct 26",
+   "topic": "Member results",
+   "fmt": "Story",
+   "line": "Opening my $25M award!",
+   "url": "https://www.instagram.com/reel/Dex-TVvxKpM/"
+  }
+ ]
+};
 const KIND_ROWS: Row[] = [
  [
   "Story",
@@ -2896,6 +3044,25 @@ export default function JeremyData() {
               <H2 className="mb-4">Posted 10 or more times, rarely above 2 x.</H2>
               <P className="mb-10">Sales team and closing as a whole: 32 posts, none above 2 x.</P>
               <StatRows rows={LESS} unit="posts" />
+            </Wrap>
+            <div className="gradient-line" />
+            <Wrap>
+              <Kicker>Openers</Kicker>
+              <H2 className="mb-4">The first line of the caption.</H2>
+              <P className="mb-10">One post can sit in more than one row.</P>
+              <StatRows rows={OPEN_ROWS} unit="posts" />
+              <div className="space-y-12 mt-12">
+                {Object.entries(OPEN_EX).map(([k, ps]) => (
+                  <div key={k}>
+                    <h3 className="font-display text-xl md:text-2xl font-extrabold text-white mb-4">{k}</h3>
+                    <div className="divide-y divide-white/5 rounded-2xl border border-white/10">
+                      {ps.map((p) => (
+                        <PostRow key={p.url} p={p} showTopic dim={false} />
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
             </Wrap>
             <div className="gradient-line" />
             <Wrap>
