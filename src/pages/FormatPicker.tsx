@@ -121,10 +121,64 @@ function Numbered({ items, cols }: { items: string[]; cols: string }) {
   );
 }
 
+const LATER_COLS: Record<number, string> = { 1: 'grid-cols-1 max-w-sm', 2: 'grid-cols-2 max-w-2xl', 3: 'grid-cols-3' };
+
 const Section = ({ children, className = '' }: { children: React.ReactNode; className?: string }) => (
   <section className={`border-t border-zinc-800/60 py-20 md:py-28 ${className}`}><div className="max-w-6xl mx-auto px-5 lg:px-8">{children}</div></section>
 );
 const Glow = () => <div aria-hidden className="pointer-events-none absolute left-1/2 top-0 h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-[#3B7DFF]/10 blur-[120px]" />;
+
+/* ---------- the hero picture ----------
+   Three options on the preview, switched with ?hero=a, b or c. Sean picks one, the rest go.
+   a: Sean, Training 07 Content Formats at 0:28, the "Four ways to educate" card (Story, Belief, Teach, Show).
+   b: two real phone screens of this tool, question 1 and the result.
+   c: one example post per job, shown whole. */
+const C_PICS = ['Clipped moments', 'Off the cuff', 'Question and answer', 'Client interview']
+  .map((n) => FORMATS.find((f) => f.name === n)!)
+  .map((f) => ({ f, job: JOBS.find((j) => j.id === f.job)! }));
+
+function HeroPicture({ kind, onStart }: { kind: string; onStart: () => void }) {
+  const box = `group relative block aspect-video w-full overflow-hidden rounded-2xl border border-zinc-800 ${GLOW}`;
+  const pills = (
+    <span className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-[12px] font-semibold">
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-zinc-900 transition group-hover:bg-zinc-200">Start <ArrowRight className="h-3.5 w-3.5" /></span>
+      <span className="rounded-full bg-black/60 px-3 py-1.5 tabular-nums text-white/90 backdrop-blur">{SCREENS.length} questions, 2 min</span>
+    </span>
+  );
+  if (kind === 'b') return (
+    <button type="button" onClick={onStart} aria-label="Pick my formats" className={`${box} bg-[#0E1016]`}>
+      <span className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_80%,rgba(59,125,255,0.22),transparent_60%)]" />
+      <span className="absolute inset-x-0 top-[9%] flex justify-center gap-[5%]">
+        <img src="/lm/format-picker/screen-q1.jpg" alt="Question 1 of the format picker" width={508} height={1100} className="w-[27%] rounded-[20px] border border-zinc-700 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)] translate-y-[8%] transition duration-500 group-hover:translate-y-[4%]" />
+        <img src="/lm/format-picker/screen-result.jpg" alt="A format picker result: the bottleneck and four scores" width={508} height={1100} className="w-[27%] rounded-[20px] border border-zinc-700 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)] transition duration-500 group-hover:-translate-y-[3%]" />
+      </span>
+      <span className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#0E1016] to-transparent" />
+      {pills}
+    </button>
+  );
+  if (kind === 'c') return (
+    <button type="button" onClick={onStart} aria-label="Pick my formats" className={`${box} bg-[#0E1016]`}>
+      <span className="absolute inset-0 flex items-start justify-center gap-[2.5%] px-[5%] pt-[6%]">
+        {C_PICS.map(({ f, job }) => (
+          <span key={f.name} className="w-[21%]">
+            <span className="relative block aspect-[9/16] overflow-hidden rounded-lg border border-zinc-700 bg-zinc-900">
+              <img src={f.example!.img} alt={f.name} width={450} height={800} className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]" />
+            </span>
+            <span className="mt-2 block text-center text-[10px] md:text-[12px] font-bold uppercase tracking-[0.12em] text-zinc-300">{job.type}</span>
+          </span>
+        ))}
+      </span>
+      {pills}
+    </button>
+  );
+  return (
+    <button type="button" onClick={onStart} aria-label="Pick my formats" className={`${box} bg-black`}>
+      <img src="/lm/format-picker/hero-four-ways.jpg" alt="Sean Fox: four ways to educate. Story, belief, teach, show." width={1280} height={720} className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-[1.02]" />
+      <span className="absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-black/50 to-transparent" />
+      {pills}
+    </button>
+  );
+}
 
 /* ---------- the quiz ---------- */
 
@@ -278,6 +332,11 @@ function Result({ a, unlocked, onUnlock, mountedAt, onRetake }: { a: Answers; un
   const bn = bottleneck(scores);
   const b = SCORES.find((s) => s.id === bn.id)!;
   const picks = useMemo(() => lineUp(count, new Set(a.have), !!a.media), [count, a.have, a.media]);
+  /* What they don't run yet. Over 4: the extra formats, added later. Under 15 posts: the job held back. */
+  const later = count > picks.length
+    ? Array.from({ length: count - picks.length }, (_, i) => ({ n: picks.length + i + 1, label: 'Picked by your scores' }))
+    : JOBS.filter((j) => !picks.some((p) => p.job.id === j.id)).map((j, i) => ({ n: picks.length + i + 1, label: `${j.name} - ${j.type}, at 15 posts a week` }));
+  const ready = [...new Set(picks.flatMap((p) => p.alsoReady.map((x) => x.name)))];
   useEffect(() => { window.scrollTo({ top: 0 }); }, []);
   const toForm = () => { document.getElementById('fp-unlock')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); window.setTimeout(() => document.getElementById('fp-name')?.focus({ preventScroll: true }), 500); };
 
@@ -314,7 +373,7 @@ function Result({ a, unlocked, onUnlock, mountedAt, onRetake }: { a: Answers; un
         <div className="max-w-3xl">
           <Kicker>Your format line up</Kicker>
           <H2>{count > 4 ? `${count} formats. Start with these 4.` : `${count} formats.`}</H2>
-          <p className="mt-5 text-lg md:text-xl text-zinc-400">{count === 3 ? RULES.howMany[0] : RULES.howMany[1]}</p>
+          {count === 3 && <p className="mt-5 text-lg md:text-xl text-zinc-400">{RULES.howMany[0]}</p>}
         </div>
         <div className="mt-12 grid items-start gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
           {picks.map((p) => p.format ? (
@@ -335,10 +394,36 @@ function Result({ a, unlocked, onUnlock, mountedAt, onRetake }: { a: Answers; un
               </div>
               <p className={`mt-4 text-[12px] font-semibold uppercase tracking-[0.14em] ${BLUE}`}>{p.job.name} - {p.job.type}</p>
               <p className="mt-2 text-[15px] leading-relaxed text-zinc-400">{RULES.nothing}</p>
-              {unlocked && <div className="mt-2 space-y-1.5 text-[14px] leading-relaxed text-zinc-500">{p.feeds.map((x) => <p key={x.name}><span className="font-semibold text-zinc-300">{x.name}</span> is filmed from {x.filmedFrom}</p>)}</div>}
+              {unlocked && (
+                <ul className="mt-4 divide-y divide-zinc-800/80 border-y border-zinc-800/80">
+                  {p.feeds.filter((x) => x.mode === 'Capture').map((x) => (
+                    <li key={x.name} className="py-3 text-[14px] leading-relaxed text-zinc-500"><span className="block font-semibold text-zinc-200">{x.name}</span>{x.filmedFrom}</li>
+                  ))}
+                </ul>
+              )}
             </div>
           ))}
         </div>
+
+        {/* WHAT COMES NEXT: the formats they don't run yet, locked, with his rule */}
+        {later.length > 0 && (
+          <div className="mt-16">
+            <Kicker>Then</Kicker>
+            <div className={`mt-6 grid gap-px overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-800 ${LATER_COLS[later.length] ?? 'grid-cols-2 sm:grid-cols-4'}`}>
+              {later.map((l) => (
+                <div key={l.n} className="flex min-h-[150px] flex-col justify-between bg-[#0E1016] p-6">
+                  <div className="flex items-start justify-between">
+                    <span className="font-display text-4xl md:text-5xl font-extrabold tabular-nums text-zinc-700">{String(l.n).padStart(2, '0')}</span>
+                    <Lock className="h-4 w-4 text-zinc-600" />
+                  </div>
+                  <p className="mt-6 text-[14px] font-semibold text-zinc-400">{l.label}</p>
+                </div>
+              ))}
+            </div>
+            <p className="mt-5 max-w-3xl text-[16px] leading-relaxed text-zinc-400">{RULES.addMore}</p>
+            {ready.length > 0 && <p className="mt-2 max-w-3xl text-[15px] leading-relaxed text-zinc-500">Ready to come in: {ready.join(', ')}.</p>}
+          </div>
+        )}
         <button type="button" onClick={onRetake} className="mt-12 text-[14px] text-zinc-500 underline underline-offset-4 hover:text-white">Take it again</button>
       </Section>
 
@@ -367,8 +452,24 @@ function Result({ a, unlocked, onUnlock, mountedAt, onRetake }: { a: Answers; un
             <Numbered items={RULES.checks} cols="lg:grid-cols-3" />
           </Section>
           <Section>
-            <div className="max-w-3xl"><Kicker>Review and change</Kicker></div>
-            <Numbered items={[...RULES.review, RULES.addMore]} cols="lg:grid-cols-3" />
+            <div className="max-w-3xl">
+              <Kicker>In 4 weeks</Kicker>
+              {/* MINE: the heading */}
+              <H2 size="md:text-4xl">Score again. Which one will be lowest?</H2>
+            </div>
+            <ol className="mt-12 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-800 lg:grid-cols-4">
+              {SCORES.map((s) => (
+                <li key={s.id} className="bg-[#0E1016] p-6 md:p-7">
+                  <p className={`text-[15px] font-semibold ${s.id === bn.id ? 'text-white' : 'text-zinc-400'}`}>{s.name}</p>
+                  <p className="mt-3 flex items-baseline gap-3 font-display font-extrabold tabular-nums">
+                    <span className={`text-4xl md:text-5xl ${s.id === bn.id ? BLUE : 'text-zinc-300'}`}>{scores[s.id]}</span>
+                    <ArrowRight className="h-5 w-5 self-center text-zinc-600" />
+                    <span className="text-4xl md:text-5xl text-zinc-700">?</span>
+                  </p>
+                </li>
+              ))}
+            </ol>
+            <Numbered items={RULES.review} cols="lg:grid-cols-2" />
           </Section>
         </>
       )}
@@ -412,8 +513,10 @@ export default function FormatPicker() {
     if (unlocked && lead?.email && !isTeam()) post({ kind: 'interest', slug: SLUG, email: lead.email, topic: bn });
   };
 
-  /* One picture per job for the hero, the first format with a picture. */
-  const heroPics = JOBS.map((j) => ({ job: j, f: FORMATS.find((f) => f.job === j.id && f.example?.img)! }));
+  const res = answers ? (() => { const bn = bottleneck(answers.scores as Record<ScoreId, number>); const b = SCORES.find((x) => x.id === bn.id)!; return { b, n: (answers.scores as Record<ScoreId, number>)[bn.id] }; })() : null;
+  const closeQ = stage === 'result' && res ? `What moves ${res.b.name} from ${res.n} to 5?` : null;
+  const closeLine = stage === 'result' && res && unlocked ? `The next 30 days are about: ${res.b.next.toLowerCase()}.` : null;
+  const heroKind = useMemo(() => { try { return new URLSearchParams(window.location.search).get('hero') || 'a'; } catch { return 'a'; } }, []);
 
   return (
     <div className="min-h-screen bg-[#0B0D12] text-white">
@@ -446,26 +549,7 @@ export default function FormatPicker() {
                 <div className="mt-6"><FacesRow /></div>
               </div>
               <div className="order-1 lg:order-2">
-                <button type="button" onClick={() => start('still')} aria-label="Pick my formats" className={`group relative block aspect-video w-full overflow-hidden rounded-2xl border border-zinc-800 bg-black ${GLOW}`}>
-                  <span className="absolute inset-0 grid grid-cols-4 gap-px bg-zinc-900">
-                    {heroPics.map(({ job, f }) => (
-                      <span key={job.id} className="relative overflow-hidden">
-                        <img src={f.example!.img} alt="" width={360} height={640} className="absolute inset-0 h-full w-full object-cover object-top transition duration-700 group-hover:scale-[1.03]" />
-                        <span className="absolute left-2 top-2 hidden sm:inline-block rounded-full bg-black/60 px-2 py-1 text-[10px] md:text-[11px] font-bold uppercase tracking-[0.08em] text-white/90 backdrop-blur">{job.name}</span>
-                      </span>
-                    ))}
-                  </span>
-                  <span className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-black/20" />
-                  <span className="absolute inset-0 flex items-center justify-center">
-                    <span className="flex h-16 w-16 md:h-20 md:w-20 items-center justify-center rounded-full bg-white/95 text-zinc-900 shadow-xl transition group-hover:scale-105">
-                      <ArrowRight className="h-6 w-6 md:h-7 md:w-7" />
-                    </span>
-                  </span>
-                  <span className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-[12px] font-semibold text-white/90">
-                    <span className="rounded-full bg-black/60 px-3 py-1.5 backdrop-blur">No email to start</span>
-                    <span className="rounded-full bg-black/60 px-3 py-1.5 tabular-nums backdrop-blur">{SCREENS.length} questions</span>
-                  </span>
-                </button>
+                <HeroPicture kind={heroKind} onStart={() => start('still')} />
               </div>
             </div>
           </section>
@@ -493,6 +577,11 @@ export default function FormatPicker() {
                   </div>
                 </div>
               ))}
+            </div>
+            {/* MINE: the open question */}
+            <div className="mt-16 flex flex-col gap-6 rounded-2xl border border-zinc-800 bg-[#0E1016] p-7 md:flex-row md:items-center md:justify-between md:p-10">
+              <p className="font-display text-2xl md:text-[34px] font-extrabold tracking-[-0.02em] leading-[1.15] [text-wrap:balance]">{FORMATS.length} formats. Which ones does your week already feed?</p>
+              <button type="button" onClick={() => start('inside')} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-7 py-4 text-[16px] font-semibold text-zinc-900 transition hover:bg-zinc-200">Find mine <ArrowRight className="h-4 w-4" /></button>
             </div>
           </Section>
 
@@ -527,8 +616,9 @@ export default function FormatPicker() {
       {/* CLOSE */}
       <section className="border-t border-zinc-800/60 py-20 md:py-28 pb-32 md:pb-28">
         <div className="max-w-xl mx-auto px-5 lg:px-8 text-center">
-          <h2 className="font-display text-3xl md:text-5xl font-extrabold tracking-[-0.03em] leading-[1.08]">Which formats should you be running?</h2>
-          <p className="text-zinc-400 text-[17px] mt-4 [text-wrap:balance]">{T07.close}</p>
+          {/* MINE on the result: "What moves X from N to 5?" */}
+          <h2 className="font-display text-3xl md:text-5xl font-extrabold tracking-[-0.03em] leading-[1.08] [text-wrap:balance]">{closeQ ?? 'Which formats should you be running?'}</h2>
+          <p className="text-zinc-400 text-[17px] mt-4 [text-wrap:balance]">{closeLine ?? T07.close}</p>
           <div className="mt-8">
             {stage === 'result' && unlocked ? (
               <a href={`/builder?src=${SLUG}`} onClick={() => trackCta(`lm-${SLUG}-apply`)} className="inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 text-[15px] font-semibold text-zinc-900 transition hover:bg-zinc-200">
