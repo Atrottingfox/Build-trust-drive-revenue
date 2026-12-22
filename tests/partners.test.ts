@@ -1,0 +1,86 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { PARTNERS, cleanSlug, findPartner, partnerFromTags, PARTNER_SEAT_CENTS } from "../netlify/functions/_partners";
+import { handler as checkout } from "../netlify/functions/create-checkout-session";
+
+/*
+  Sean, 22 Dec 2026: a partner sells the Strategy Day at $10k, the founder pays
+  Sean $10,000 on /lock-in, Sean pays the partner $5,000. Everybody else still
+  pays $5,000. These pin both halves: the partner price only ever reaches a
+  contact tagged with a listed partner, and nobody else's price moves.
+*/
+
+const list = [{ slug: "jane-citizen", name: "Jane Citizen" }];
+
+describe("partner slugs and tags", () => {
+  it("cleans and finds only listed partners", () => {
+    expect(cleanSlug(" Jane-Citizen ")).toBe("jane-citizen");
+    expect(cleanSlug("bad slug!")).toBeNull();
+    expect(findPartner("jane-citizen", list)?.name).toBe("Jane Citizen");
+    expect(findPartner("someone-else", list)).toBeNull();
+  });
+
+  it("reads the partner from GHL tags, never from founder-partner", () => {
+    expect(partnerFromTags(["applied", "partner-jane-citizen"], list)?.slug).toBe("jane-citizen");
+    expect(partnerFromTags(["founder-partner", "partner-offer"], list)).toBeNull();
+    expect(partnerFromTags(undefined, list)).toBeNull();
+  });
+});
+
+describe("/lock-in checkout price", () => {
+  const sent: string[] = [];
+  let tags: string[] = [];
+
+  beforeEach(() => {
+    sent.length = 0;
+    PARTNERS.push(...list);
+    process.env.STRIPE_SECRET_KEY = "sk_test_x";
+    process.env.GHL_TOKEN = "ghl_x";
+    process.env.STRIPE_PRICE_ID = "price_catalogue";
+    delete process.env.CHECKOUT_AMOUNT_CENTS;
+    vi.stubGlobal("fetch", vi.fn(async (url: string, init?: any) => {
+      if (String(url).includes("api.stripe.com")) {
+        sent.push(String(init?.body || ""));
+        return new Response(JSON.stringify({ client_secret: "cs_x" }), { status: 200 });
+      }
+      return new Response(JSON.stringify({ contact: { id: "c1", tags, firstName: "Test" } }), { status: 200 });
+    }));
+  });
+
+  afterEach(() => {
+    PARTNERS.length = 0;
+    vi.unstubAllGlobals();
+  });
+
+  const run = async () => {
+    const res: any = await checkout({ httpMethod: "POST", body: JSON.stringify({ contactId: "c1" }) } as any, {} as any);
+    return JSON.parse(res.body);
+  };
+
+  it("charges a partner's founder $10,000 and names the partner for the payout", async () => {
+    tags = ["applied", "partner-jane-citizen"];
+    const out = await run();
+    expect(out.amountCents).toBe(PARTNER_SEAT_CENTS);
+    expect(out.partner).toBe("Jane Citizen");
+    const body = new URLSearchParams(sent[0]);
+    expect(body.get("line_items[0][price_data][unit_amount]")).toBe("1000000");
+    expect(body.get("line_items[0][price]")).toBeNull();
+    expect(body.get("metadata[partner]")).toBe("jane-citizen");
+    expect(body.get("metadata[partner_payout_cents]")).toBe("500000");
+  });
+
+  it("leaves everybody else on the $5,000 catalogue price", async () => {
+    tags = ["applied"];
+    const out = await run();
+    expect(out.amountCents).toBe(500000);
+    expect(out.partner).toBeNull();
+    const body = new URLSearchParams(sent[0]);
+    expect(body.get("line_items[0][price]")).toBe("price_catalogue");
+    expect(body.get("metadata[partner]")).toBeNull();
+  });
+
+  it("ignores a partner tag for somebody not on the list", async () => {
+    tags = ["partner-made-up"];
+    const out = await run();
+    expect(out.amountCents).toBe(500000);
+  });
+});

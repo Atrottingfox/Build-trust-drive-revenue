@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { readAttribution, readLeadMagnets } from '../lib/attribution';
+import { readAttribution, readLeadMagnets, readPartner } from '../lib/attribution';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useInView } from 'react-intersection-observer';
 import { Container } from '../components/ui/Container';
@@ -365,6 +365,7 @@ export default function Builder() {
           /* Lead magnets and first/last touch from this browser (Sean, 12 Dec: full lead tracking). */
           leadMagnets: Object.keys(readLeadMagnets()),
           attribution: readAttribution(),
+          partner: readPartner(),
           ...form,
           contentOpsPerson: opsToNotion[form.contentOpsPerson] || form.contentOpsPerson,
         }),

@@ -235,6 +235,20 @@ const handler: Handler = async (event) => {
         here means the normal path worked.
       */
       if (kind === "brand-day") {
+        /* Sean, 22 Dec: a partner's founder paid $10,000 and Sean owes the partner
+           $5,000 within 7 days of delivering the day. Said every time, whichever
+           path confirmed the payment, because nothing else records the debt. */
+        const partnerName = String(obj?.metadata?.partner_name || "").slice(0, 80);
+        if (obj?.metadata?.partner) {
+          await tag(contactId, ["partner-payout-due"]);
+          await slack(
+            [
+              `:handshake: *Partner sale: ${who} paid ${money(obj?.amount_total ?? 0, obj?.currency)} through ${partnerName || obj.metadata.partner}.*`,
+              `You owe ${partnerName || obj.metadata.partner} ${money(Number(obj?.metadata?.partner_payout_cents) || 500000, obj?.currency)} within 7 days of delivering their Strategy Day. Tagged partner-payout-due.${link}`,
+            ].join("\n")
+          );
+        }
+
         const token = process.env.GHL_TOKEN;
         let tagged = false;
         if (token && contactId) {

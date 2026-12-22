@@ -1,5 +1,6 @@
 import type { Handler } from "@netlify/functions";
 import { opsToStored } from "../../src/lib/formOptions";
+import { cleanSlug, findPartner, partnerTag } from "./_partners";
 
 /* "First found you: instagram / reel (12 Dec), landed /hooks". Sean, 12 Dec: full lead tracking. */
 function touchLine(a: any): string | null {
@@ -595,6 +596,9 @@ const handler: Handler = async (event) => {
           /* Sean, 12 Dec: a lead magnet signup who later applies. */
           const magnets: string[] = Array.isArray(data.leadMagnets) ? data.leadMagnets.filter((m: unknown) => typeof m === "string" && /^[a-z-]{1,30}$/.test(m)) : [];
           if (!isOperator) for (const m of magnets) tags.push(`applied-after-${m}`);
+          /* Sean, 22 Dec: came through a partner's link, so /lock-in charges the partner price. */
+          const partner = isOperator ? null : findPartner(data.partner);
+          if (partner) tags.push(partnerTag(partner.slug));
           const tagRes = await fetch(tagUrl, {
             method: "POST",
             headers: ghlAuth,
@@ -758,6 +762,12 @@ const handler: Handler = async (event) => {
               /* Sean, 12 Dec: lead magnets this browser opted into, and where they first found him. */
               Array.isArray(data.leadMagnets) && data.leadMagnets.length ? `*Lead magnet first:* ${data.leadMagnets.map((m: unknown) => String(m).replace(/[^a-z-]/g, "")).join(", ")}` : null,
               touchLine(data.attribution),
+              /* Sean, 22 Dec: the partner sells the day at $10k, Sean keeps $5k. */
+              findPartner(data.partner)
+                ? `:handshake: *Partner:* ${findPartner(data.partner)!.name}. If you invite them, their payment page charges $10,000 and you owe ${findPartner(data.partner)!.name} $5,000 within 7 days of the day.`
+                : cleanSlug(data.partner)
+                  ? `:warning: *Partner link not recognised:* "${cleanSlug(data.partner)}". Not tagged, so they would pay $5,000. Add the partner to netlify/functions/_partners.ts if this is one.`
+                  : null,
               /*
                 The invitation link, ready to paste, and only for /builder.
 

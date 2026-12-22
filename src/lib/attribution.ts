@@ -25,6 +25,7 @@ export type Touch = {
 
 const FT = 'ae_ft';
 const LT = 'ae_lt';
+const PT = 'ae_partner';
 const KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid', 'gclid'] as const;
 
 const clip = (s: string, n = 200) => s.slice(0, n);
@@ -46,9 +47,18 @@ export function captureAttribution(): void {
     }
     if (!localStorage.getItem(FT)) localStorage.setItem(FT, JSON.stringify(t));
     if (campaign || ref || !localStorage.getItem(LT)) localStorage.setItem(LT, JSON.stringify(t));
+    /* Sean, 22 Dec: a partner's link is ?partner=<slug>. The latest partner wins.
+       The server checks the slug against its partner list (netlify/functions/_partners.ts). */
+    const partner = (q.get('partner') || '').trim().toLowerCase();
+    if (/^[a-z0-9-]{2,40}$/.test(partner)) localStorage.setItem(PT, JSON.stringify({ slug: partner, at: t.at }));
   } catch {
     /* private mode: no attribution, never an error */
   }
+}
+
+/* The partner whose link this browser last came through, or null. */
+export function readPartner(): string | null {
+  try { return (JSON.parse(localStorage.getItem(PT) || 'null') as { slug?: string } | null)?.slug || null; } catch { return null; }
 }
 
 export function readAttribution(): { first: Touch | null; last: Touch | null } {

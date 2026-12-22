@@ -1,5 +1,6 @@
 import type { Handler } from "@netlify/functions";
 import { isTestContact, priceCents, realCents } from "./_pricing";
+import { PARTNER_PAYOUT_CENTS, PARTNER_SEAT_CENTS, contactPartner } from "./_partners";
 
 /*
   Creates a Stripe Checkout Session in embedded mode, so the card fields render
@@ -166,11 +167,16 @@ const handler: Handler = async (event) => {
        once and used for both the catalogue decision and the inline amount, so
        the two can never disagree. */
     const isTest = await isTestContact(contactId);
+    /* Sean, 22 Dec: a founder who applied through a partner's link pays $10,000
+       ("Founder pays you $10k"), and Sean pays the partner $5,000. */
+    const partner = intensive ? null : await contactPartner(contactId);
     const amountCents = isTest
       ? priceCents("CHECKOUT_AMOUNT_CENTS", true)
       : intensive
         ? INTENSIVE.amountCents
-        : await realCents("CHECKOUT_AMOUNT_CENTS", 500000);
+        : partner
+          ? PARTNER_SEAT_CENTS
+          : await realCents("CHECKOUT_AMOUNT_CENTS", 500000);
 
     const form = new URLSearchParams({
       "ui_mode": "embedded",
@@ -207,7 +213,7 @@ const handler: Handler = async (event) => {
       stops anyone paying.
     */
     // An explicit test amount always wins, even over the catalogue price.
-    if (priceId && !process.env.CHECKOUT_AMOUNT_CENTS && !isTest && !intensive) {
+    if (priceId && !process.env.CHECKOUT_AMOUNT_CENTS && !isTest && !intensive && !partner) {
       form.set("line_items[0][price]", priceId);
     } else {
       form.set("line_items[0][price_data][currency]", "aud");
@@ -242,6 +248,12 @@ const handler: Handler = async (event) => {
       anywhere noticed a five thousand dollar payment had arrived.
     */
     form.set("metadata[payment]", intensive ? "intensive-1" : "brand-day");
+    /* Read by stripe-events to raise the partner payout line. */
+    if (partner) {
+      form.set("metadata[partner]", partner.slug);
+      form.set("metadata[partner_name]", partner.name);
+      form.set("metadata[partner_payout_cents]", String(PARTNER_PAYOUT_CENTS));
+    }
 
     if (contactId) {
       form.set("metadata[ghl_contact_id]", String(contactId));
@@ -291,6 +303,7 @@ const handler: Handler = async (event) => {
         clientSecret: session.client_secret,
         amountCents,
         test: isTest,
+        partner: partner ? partner.name : null,
       }),
     };
   } catch (err) {

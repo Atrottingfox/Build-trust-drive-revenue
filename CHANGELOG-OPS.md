@@ -200,3 +200,8 @@ lives at "Margot - Call breakdown" under Extra pages.
 - What: every button on /brandday and /brand-day goes to /builder?src=brandday (was the $5,000 Stripe link). CTA 'Apply for your Strategy Day', next step 1 'Apply for your Strategy Day.', both his /strategyday wording. Approved founders get the pay link from the existing Invite tap.
 - Rollback: git revert this commit and push, or one click rollback in Netlify Deploys.
 - Why: Sean, 22 Dec: "the offer should be directly into just the strategy day. there is no obligation but they must be approved and first apply. we only work with specifictypes of peope".
+
+## 2026-12-22 · Partner sold Strategy Days ($10,000, $5,000 to the partner)
+- What: a partner's link is any page with ?partner=<slug> (kept in localStorage ae_partner by src/lib/attribution.ts). /builder sends it, builder-application tags the GHL contact partner-<slug> and the Slack alert names the partner (or warns if the slug is not listed). /lock-in's checkout (create-checkout-session) charges a tagged contact $10,000 inline with metadata partner, partner_name, partner_payout_cents; the page shows the amount the server set. stripe-events posts a partner payout line on every partner payment and tags partner-payout-due. Partners live in netlify/functions/_partners.ts PARTNERS, empty until the first one signs, so nothing changes for anyone yet. Tests: tests/partners.test.ts.
+- Rollback: git revert this commit and push, or one click rollback in Netlify Deploys. Removing a partner from PARTNERS returns their founders to $5,000.
+- Why: Sean, 22 Dec: partner sells the day at $10k, Sean keeps $5k; "Founder pays you $10k" and Sean pays the partner $5,000 within 7 days of the day.
