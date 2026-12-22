@@ -27,6 +27,9 @@ function useRemaining() {
   Sean, 10 Dec 2026:
   - Same day as the Strategy Day, keep the name Strategy Day. No 90 days on the page.
   - Pay direct on the $5,000 Stripe link (the one /lock-in and /geronimo used).
+    22 Dec: replaced. "there is no obligation but they must be approved and first apply.
+    we only work with specifictypes of peope". Every button now goes to the application,
+    same as /strategyday. The Invite tap emails the approved founder the pay link.
   - Walkthrough video up top, captions burned in.
   - Round 3: "the exact structure of a killer landing page". Hero, proof, problem,
     the shift, the day, what you leave with, results, fit, process, offer, close.
@@ -43,8 +46,9 @@ function useRemaining() {
   Earlier versions in git: f0951e7, f75b248.
 */
 
-const STRIPE_LINK = 'https://buy.stripe.com/14A3co6uA0Vi5Swfdh0000h';
-const CTA = 'Book your Strategy Day'; /* his /founding next steps wording */
+/* Straight to /builder, as /strategyday does (/apply redirects there). */
+const APPLY_LINK = '/builder?src=brandday';
+const CTA = 'Apply for your Strategy Day'; /* his /strategyday wording, 11 Dec */
 const PRICE = '$5,000 AUD';
 
 
@@ -63,12 +67,10 @@ const Dark = ({ children, className = '', id }: { children: React.ReactNode; cla
   <section id={id} className={`bg-[#0B0D12] text-white py-16 md:py-28 ${className}`}>{children}</section>
 );
 
-/* Every button is the same pay link. `location` names the block for GA4. */
+/* Every button is the same application link. `location` names the block for GA4. */
 const Book = ({ location, className = '' }: { location: string; className?: string }) => (
   <a
-    href={STRIPE_LINK}
-    target="_blank"
-    rel="noopener noreferrer"
+    href={APPLY_LINK}
     onClick={() => trackCta(location)}
     className={`btn-shine inline-flex items-center justify-center gap-2 rounded-full bg-[#3B7DFF] hover:bg-[#2f6be6] text-white px-8 py-4 text-[16px] font-semibold transition-colors shadow-[0_18px_40px_-16px_rgba(59,125,255,0.7)] ${className}`}
   >
@@ -171,7 +173,7 @@ const NOT_FOR = [
 ];
 
 const PROCESS = [
-  ['Book', 'Book your Strategy Day on the Stripe checkout.'],
+  ['Apply', 'Apply for your Strategy Day.'],
   ['Prep call', "Once we've had our prep call, I pull out the pages that are going to be most relevant."],
   ['The day', 'We inject them into the day, and then we just go and smash it out.'],
 ];

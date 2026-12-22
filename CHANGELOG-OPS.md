@@ -195,3 +195,8 @@ lives at "Margot - Call breakdown" under Extra pages.
 - What: new gated page /brandon (BrandonPlan.tsx + brandonData.ts), built from /tom without YouTube, Short form, VSL or Prompts. Data is his 500 post Instagram pull from 15 Dec (same rolling baseline). Positioning tab is the Positioning 10, now in components/PositioningTen.tsx, shared with /positioning. /positioning: heading "10 pieces", first tab "Foundation", Example tab is Tom's positioning word for word from /tom.
 - Rollback: git revert this commit and push, or one click rollback in Netlify Deploys.
 - Why: Sean, 15-16 Dec: "make one for brandon willington ... use the /positioning page to blend both", "write toms just like i had it written".
+
+## 2026-12-22 · /brandday is apply first
+- What: every button on /brandday and /brand-day goes to /builder?src=brandday (was the $5,000 Stripe link). CTA 'Apply for your Strategy Day', next step 1 'Apply for your Strategy Day.', both his /strategyday wording. Approved founders get the pay link from the existing Invite tap.
+- Rollback: git revert this commit and push, or one click rollback in Netlify Deploys.
+- Why: Sean, 22 Dec: "the offer should be directly into just the strategy day. there is no obligation but they must be approved and first apply. we only work with specifictypes of peope".
