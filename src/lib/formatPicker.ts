@@ -37,48 +37,48 @@ export interface Format {
   fedBy?: SourceId[];
   /** A Create format that also needs one of these (Client breakdown needs a client result). */
   needs?: SourceId[];
-  example?: { title: string; url: string; who: string };
+  example?: { title: string; url: string; img?: string; who: string };
 }
 
 // Page order inside each job, Capture first, as the gallery has them.
 export const FORMATS: Format[] = [
   { name: 'Event clips', job: 'attention', mode: 'Capture', what: 'Clips from the stage and room at each event.', filmedFrom: "every stage you're on, and every event you host or go to.", fedBy: ['events'],
-    example: { title: 'Your expertise is worth more as content than it is as labor', url: 'https://www.instagram.com/p/DTfvCh7j06v/', who: '43,309 views - @sharransrivatsaa' } },
+    example: { title: 'Your expertise is worth more as content than it is as labor', url: 'https://www.instagram.com/p/DTfvCh7j06v/', img: '/lm/format-picker/event-clips.jpg', who: '43,309 views - @sharransrivatsaa' } },
   { name: 'Clipped moments', job: 'attention', mode: 'Capture', what: 'Clips from a podcast, a long form video, an event stage, or a moment caught as it happens.', filmedFrom: 'every podcast, long form video and event stage, and the moments caught as they happen.', fedBy: ['podcast', 'longform', 'events'],
-    example: { title: 'Make it so people can say no', url: 'https://www.instagram.com/p/De78f1oh0DC/', who: '5,479 views - @tomnoske' } },
+    example: { title: 'Make it so people can say no', url: 'https://www.instagram.com/p/De78f1oh0DC/', img: '/lm/format-picker/clipped-moments.jpg', who: '5,479 views - @tomnoske' } },
   { name: 'Report / React', job: 'attention', mode: 'Capture', what: "React live to something people are already interested in, or break down what's happening.", filmedFrom: "this week's news, posts and comments in your space, or a mystery shop.", fedBy: ['news'],
-    example: { title: 'How Endota spas actually makes money', url: 'https://www.instagram.com/reel/DYLo3FOge5b/', who: '555,065 views - @jaywrightofficial' } },
+    example: { title: 'How Endota spas actually makes money', url: 'https://www.instagram.com/reel/DYLo3FOge5b/', img: 'https://storage.googleapis.com/prod-sandcastles-thumbnails/cbcfa193-c2da-4692-9443-fdd6d7cc973a.jpg', who: '555,065 views - @jaywrightofficial' } },
   { name: 'Signature series', job: 'attention', mode: 'Create', what: 'A named repeating series: same name, same opening, same structure every episode, a new subject each time.', filmedFrom: 'one episode slot on every media day.',
-    example: { title: 'Lesson 17 of 30: when do you walk away from a friend?', url: 'https://www.instagram.com/reel/DDrwl5ix3a0/', who: '9,098,506 views - @chloe.shih' } },
+    example: { title: 'Lesson 17 of 30: when do you walk away from a friend?', url: 'https://www.instagram.com/reel/DDrwl5ix3a0/', img: 'https://storage.googleapis.com/prod-sandcastles-thumbnails/91c564c3-9d0d-4abb-9e4f-ccdd8c59e4ad.jpg', who: '9,098,506 views - @chloe.shih' } },
   { name: 'Outcome breakdown', job: 'attention', mode: 'Create', what: 'The dream outcome the buyer wants, broken into the steps behind it.', filmedFrom: "a result: a known person's, your own, or a client's.",
-    example: { title: 'Claude edited this video for me completely', url: 'https://www.instagram.com/p/DehbdDYssBE/', who: '366,154 views - @justyn.ai' } },
+    example: { title: 'Claude edited this video for me completely', url: 'https://www.instagram.com/p/DehbdDYssBE/', img: 'https://storage.googleapis.com/prod-sandcastles-thumbnails/915c926c-a27b-4f91-9581-ed1824361084.jpg', who: '366,154 views - @justyn.ai' } },
 
   // MINE: walks and drives feeding Yap. His step 3 list names "walks and drives" as a week
   // moment; Yap's Filmed from is "something that happened this week ... filmed the same day".
   { name: 'Yap', job: 'alignment', mode: 'Capture', what: 'One simple point, said direct to phone or camera, without overthinking.', filmedFrom: 'something that happened this week, a moment or a feeling, filmed the same day.', fedBy: ['walks'],
-    example: { title: 'The Rustys of the world are legends, not liabilities', url: 'https://www.instagram.com/reel/De4uh4ztdhD/', who: '147,007 views - @joshhamiltonsworld' } },
+    example: { title: 'The Rustys of the world are legends, not liabilities', url: 'https://www.instagram.com/reel/De4uh4ztdhD/', img: 'https://storage.googleapis.com/prod-sandcastles-thumbnails/5e0c5d57-a0f6-4a61-9381-c9f246cc5a7b.jpg', who: '147,007 views - @joshhamiltonsworld' } },
   { name: 'Off the cuff', job: 'alignment', mode: 'Capture', what: "Mid conversation, sharing your worldview to align with the audience's beliefs.", filmedFrom: 'the moment someone gets fired up, mid conversation or mid task, with the camera already rolling.', fedBy: ['camera'],
-    example: { title: 'A loss is only a loss if it kills you', url: 'https://www.instagram.com/p/DcMhAfnt143/', who: '251,946 views - @greglav' } },
+    example: { title: 'A loss is only a loss if it kills you', url: 'https://www.instagram.com/p/DcMhAfnt143/', img: '/lm/format-picker/off-the-cuff.jpg', who: '251,946 views - @greglav' } },
   { name: 'Belief breaker', job: 'alignment', mode: 'Create', what: 'Abolish a belief that holds the viewer back from getting the outcome they desire.', filmedFrom: 'one row of the Belief Map, filmed on the media day.',
-    example: { title: 'Ask yourself this one question before you post', url: 'https://www.instagram.com/p/DW6dtMdkXkA/', who: '10,732 views - @storybrand' } },
+    example: { title: 'Ask yourself this one question before you post', url: 'https://www.instagram.com/p/DW6dtMdkXkA/', img: '/lm/format-picker/belief-breaker.jpg', who: '10,732 views - @storybrand' } },
   { name: 'For / against', job: 'alignment', mode: 'Create', what: 'What you stand against (the enemy) and what you stand for.', filmedFrom: 'the for and against in the Brand Bible, filmed on the media day.',
-    example: { title: 'Here are some paintings. They are for sale.', url: 'https://www.instagram.com/reel/DbnsQ9px5Tx/', who: '308,576 views - @kentyoungstrom' } },
+    example: { title: 'Here are some paintings. They are for sale.', url: 'https://www.instagram.com/reel/DbnsQ9px5Tx/', img: '/lm/format-picker/for-against.jpg', who: '308,576 views - @kentyoungstrom' } },
 
   { name: 'Strategy breakdown', job: 'authorship', mode: 'Capture', what: 'Breaking down a strategy by a big name, a brand, a client or ourselves.', filmedFrom: 'strategy days, whiteboard sessions, and calls where a decision gets explained.', fedBy: ['sessions'],
-    example: { title: '6 minute VSL audit for Ralston Select', url: 'https://www.instagram.com/p/DdjUMSGOlcb/', who: '5,900 views - @joshhamiltonsworld' } },
+    example: { title: '6 minute VSL audit for Ralston Select', url: 'https://www.instagram.com/p/DdjUMSGOlcb/', img: 'https://storage.googleapis.com/prod-sandcastles-thumbnails/463813e6-8243-42a5-9fd6-a80eb027c3a9.jpg', who: '5,900 views - @joshhamiltonsworld' } },
   { name: 'Question and answer', job: 'authorship', mode: 'Capture', what: 'A question every buyer wants the answer to. One clip per answer.', filmedFrom: 'questions from DMs, client calls, office hours, events and sales calls.', fedBy: ['dms', 'calls', 'events'],
-    example: { title: 'I make 5M per month with a 50% show rate', url: 'https://www.instagram.com/reel/Devm04AkT4N/', who: '16,365 views - @daniel_iles' } },
+    example: { title: 'I make 5M per month with a 50% show rate', url: 'https://www.instagram.com/reel/Devm04AkT4N/', img: '/lm/format-picker/question-and-answer.jpg', who: '16,365 views - @daniel_iles' } },
   { name: 'Draw / show', job: 'authorship', mode: 'Create', what: 'Share a model, or draw on screen, a whiteboard, paper or an iPad. A visual to illustrate.', filmedFrom: 'a whiteboard, screen or iPad session on the media day.',
-    example: { title: 'Packaging process for @orenmeetsworld', url: 'https://www.instagram.com/p/DfDHTDrPwVw/', who: '8,178 views - @omar.creo' } },
+    example: { title: 'Packaging process for @orenmeetsworld', url: 'https://www.instagram.com/p/DfDHTDrPwVw/', img: '/lm/format-picker/draw-show.jpg', who: '8,178 views - @omar.creo' } },
   { name: 'Tutorial / how to', job: 'authorship', mode: 'Create', what: 'One simple problem, one clear takeaway and the exact steps to get it, taught on camera.', filmedFrom: 'a buyer problem, or a question asked twice in a month, filmed on the media day.',
-    example: { title: 'How to write a hook so good it is impossible to skip', url: 'https://www.instagram.com/reel/De_5mQ0R8PE/', who: '283,140 views - @kallawaymarketing' } },
+    example: { title: 'How to write a hook so good it is impossible to skip', url: 'https://www.instagram.com/reel/De_5mQ0R8PE/', img: 'https://storage.googleapis.com/prod-sandcastles-thumbnails/3d754638-ffe7-4fad-a4ac-7c41eafc8f52.jpg', who: '283,140 views - @kallawaymarketing' } },
 
   { name: 'Live breakdowns', job: 'achievability', mode: 'Capture', what: 'Break down something as it happens, with expertise demonstrated live.', filmedFrom: 'an audit, a teardown or a submission, done live.', fedBy: ['audits'],
-    example: { title: '$80 a week is not a pricing strategy. It is a burnout strategy.', url: 'https://www.instagram.com/p/DeyLonkjwgB/', who: '4,548 views - @rhyslivingstone' } },
+    example: { title: '$80 a week is not a pricing strategy. It is a burnout strategy.', url: 'https://www.instagram.com/p/DeyLonkjwgB/', img: '/lm/format-picker/live-breakdowns.jpg', who: '4,548 views - @rhyslivingstone' } },
   { name: 'Client interview', job: 'achievability', mode: 'Capture', what: "A client who has the ICP's aspirational outcome, walking through how they got it.", filmedFrom: 'a client who has the result, booked in to talk about it.', fedBy: ['client'],
-    example: { title: 'Coaches getting coffee, with Alex and Leila Hormozi', url: 'https://www.instagram.com/tv/B0ZsCuUFmXy/', who: 'IGTV, 2019 - @takimoore' } },
+    example: { title: 'Coaches getting coffee, with Alex and Leila Hormozi', url: 'https://www.instagram.com/tv/B0ZsCuUFmXy/', img: '/lm/format-picker/client-interview.jpg', who: 'IGTV, 2019 - @takimoore' } },
   { name: 'Client breakdown', job: 'achievability', mode: 'Create', what: "A client's result broken down live with numbers, to share how they got it.", filmedFrom: 'a client result, with their written yes to share the numbers.', needs: ['client'],
-    example: { title: '$100k profit in one week, off the grand final hype', url: 'https://www.instagram.com/reel/DeGtDdCAxl_/', who: '12,333 views - @jaywrightofficial' } },
+    example: { title: '$100k profit in one week, off the grand final hype', url: 'https://www.instagram.com/reel/DeGtDdCAxl_/', img: 'https://storage.googleapis.com/prod-sandcastles-thumbnails/c82e26f1-e191-409f-9303-3b4f7d9822f1.jpg', who: '12,333 views - @jaywrightofficial' } },
 ];
 
 /* What already happens in the week. Labels are his step 3 list ("podcasts, events, client

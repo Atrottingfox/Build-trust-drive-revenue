@@ -1,15 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, ArrowRight, Check, Crown, Eye, Lightbulb, Loader2, Mail, Megaphone, Target, TrendingUp, Users, AlertTriangle } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Loader2, Lock } from 'lucide-react';
 import SEO from '../components/SEO';
-import Footer from '../components/Footer';
-import { Container } from '../components/ui/Container';
-import { GradientText } from '../components/ui/GradientText';
+import { Kicker, FacesMarquee, FacesRow, SeanBio } from '../components/lead/LeadBits';
 import { trackCta } from '../lib/track';
 import { markLeadMagnet, readAttribution } from '../lib/attribution';
 import {
   FORMATS, JOBS, POSTS, RULES, SCORES, SOURCES, bottleneck, lineUp,
-  type JobId, type Pick, type ScoreId, type SourceId,
+  type Format, type ScoreId, type SourceId,
 } from '../lib/formatPicker';
 
 /*
@@ -24,10 +21,13 @@ import {
   Every rule and line comes from Sean's pages (src/lib/formatPicker.ts says which). Words that
   are mine are marked MINE below, for Sean to keep or change.
 
-  Look: the free tool style the live tools share (/quiz, /diagnostic-tool, /congruence,
-  /belief-bridge): pill badge, centred headline with the second line in blue, stat boxes, blue
-  glowing start button, #111113 cards, gradient progress bar, the Apply / Explore more tools close.
-  Sean, 22 Dec: "this is not using the style we have defined."
+  Look: the lead magnet template, /the-events-playbook (src/pages/LeadMagnet.tsx). Sean, 22 Dec:
+  "this doesn't look like the events playbook lead magent at all" ... "that's the style". Hero
+  with a picture on the right, picture cards, the blue 01 to 05 grid, his line, faces, bio, close.
+  Format pictures: the example thumbnail on each contentengine.live format card (index.json).
+
+  His words from Training 07 Content Formats (src/content/lead-magnets.ts, content-formats):
+  the hero lead, the Inside sub, the quote and the close.
 
   Tracking, same as /content-archetype: lead-magnet.ts kind optin, slug format-picker (GHL tags
   lead-magnet + lead-magnet-format-picker + src-<utm_source>, note, Slack), then kind interest,
@@ -63,54 +63,77 @@ const SCREENS: Screen[] = [
   { kind: 'media', kicker: 'Your media day', q: 'Do you have a set day to film, a media day?' },
 ];
 
-/* ---------- the free tool parts (same classes as /quiz and /diagnostic-tool) ---------- */
-
-const CARD = 'bg-[#111113] border border-white/[0.06] rounded-2xl';
-const BLUE_BTN = 'inline-flex items-center justify-center gap-2 bg-gradient-to-r from-blue-600 to-blue-500 text-white font-semibold rounded-full hover:brightness-110 shadow-[0_0_30px_-5px_rgba(59,130,246,0.4)] transition-all';
-const SMALL = 'text-[11px] font-bold text-zinc-400 uppercase tracking-widest';
-const INPUT = 'w-full bg-white/[0.05] border border-white/[0.06] rounded-xl px-4 py-3 text-white placeholder:text-zinc-600 focus:border-blue-500/50 focus:ring-1 focus:ring-blue-500/20 focus:outline-none transition-all';
-
-type Look = { icon: React.ElementType; text: string; bg: string; border: string; glow: string };
-const JOB_LOOK: Record<JobId, Look> = {
-  attention: { icon: Eye, text: 'text-blue-400', bg: 'bg-blue-400/10', border: 'border-blue-400/20', glow: 'rgba(96,165,250,0.35)' },
-  alignment: { icon: Users, text: 'text-indigo-400', bg: 'bg-indigo-400/10', border: 'border-indigo-400/20', glow: 'rgba(129,140,248,0.35)' },
-  authorship: { icon: Lightbulb, text: 'text-amber-400', bg: 'bg-amber-400/10', border: 'border-amber-400/20', glow: 'rgba(251,191,36,0.3)' },
-  achievability: { icon: TrendingUp, text: 'text-emerald-400', bg: 'bg-emerald-400/10', border: 'border-emerald-400/20', glow: 'rgba(52,211,153,0.3)' },
-};
-const SCORE_ICON: Record<ScoreId, React.ElementType> = { clarity: Target, visibility: Megaphone, authority: Crown, quality: Users };
-const Tile = ({ look, size = 'w-10 h-10' }: { look: Look; size?: string }) => {
-  const I = look.icon;
-  return <div className={`${size} rounded-xl ${look.bg} ${look.border} border flex items-center justify-center flex-shrink-0`}><I className={`w-5 h-5 ${look.text}`} /></div>;
+/* His lines from Training 07 Content Formats (lead-magnets.ts, content-formats, with timestamps there). */
+const T07 = {
+  lead: 'There are four ways that we can educate our audience.',
+  sick: "If you're just going to be teaching with education every single time, people are going to get pretty sick of it.",
+  quote: "We've got ideation and we've got excavation. Excavation is where opportunity exists.",
+  close: 'The best thing that we can do is find content to capture rather than create.',
 };
 
-const Rule = () => <div className="w-10 h-[3px] bg-gradient-to-r from-blue-500 to-blue-400 rounded-full mx-auto mb-6" />;
+const H2 = ({ children, size = 'md:text-5xl' }: { children: React.ReactNode; size?: string }) => (
+  <h2 className={`font-display text-3xl ${size} font-extrabold tracking-[-0.03em] leading-[1.08] mt-3 [text-wrap:balance]`}>{children}</h2>
+);
+const WHITE_BTN = 'flex w-full items-center justify-center gap-2 rounded-xl bg-white px-6 py-4 text-[16px] font-semibold text-zinc-900 transition hover:bg-zinc-200';
+const GLOW = 'shadow-[0_40px_120px_-40px_rgba(59,125,255,0.35)]';
+const BLUE = 'text-[#3B7DFF]';
+const views = (who: string) => who.split(' - ')[0];
 
-function Ticks({ items }: { items: string[] }) {
+/* A format card, the events playbook's picture card in portrait. */
+function FormatCard({ f, job, onClick, locked, stack, children }: { f: Format; job?: string; onClick?: () => void; locked?: boolean; stack?: boolean; children?: React.ReactNode }) {
+  const img = f.example?.img;
+  const inner = (
+    <>
+      <div className={`relative ${stack ? 'aspect-[4/3] sm:aspect-[4/5]' : 'aspect-[4/5]'} overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900`}>
+        {img && <img src={img} alt={f.name} loading="lazy" width={640} height={800} className="absolute inset-0 h-full w-full object-cover object-top transition duration-500 group-hover:scale-[1.04]" />}
+        <span className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+        <span className="absolute left-2.5 top-2.5">
+          <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.08em] ${f.mode === 'Capture' ? 'bg-white text-zinc-900' : 'bg-[#3B7DFF] text-white'}`}>{f.mode}</span>
+        </span>
+        {f.example && <span className="absolute bottom-2.5 right-2.5 rounded-full bg-black/70 px-2.5 py-1 text-[11px] font-semibold tabular-nums text-white/90 backdrop-blur">{views(f.example.who)}</span>}
+        {locked && (
+          <span className="absolute inset-0 flex items-center justify-center opacity-0 transition group-hover:opacity-100">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-[12px] font-semibold text-zinc-900"><Lock className="h-3.5 w-3.5" /> Full breakdown</span>
+          </span>
+        )}
+      </div>
+      {job && <p className={`mt-4 text-[12px] font-semibold uppercase tracking-[0.14em] ${BLUE}`}>{job}</p>}
+      <p className={`${job ? 'mt-1.5' : 'mt-4'} text-[16px] font-bold leading-snug text-white`}>{f.name}</p>
+      {children}
+    </>
+  );
+  return onClick
+    ? <button type="button" onClick={onClick} className="group flex w-full flex-col text-left">{inner}</button>
+    : <div className="group flex w-full flex-col text-left">{inner}</div>;
+}
+
+/* The blue 01 to 05 grid from the events playbook. */
+function Numbered({ items, cols }: { items: string[]; cols: string }) {
   return (
-    <ul className="space-y-2.5">
-      {items.map((t) => (
-        <li key={t} className="flex gap-2.5 text-sm text-zinc-300 leading-relaxed">
-          <Check className="w-4 h-4 text-blue-400 flex-shrink-0 mt-0.5" /><span>{t}</span>
+    <ol className={`mt-12 grid gap-px overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-800 sm:grid-cols-2 ${cols}`}>
+      {items.map((s, i) => (
+        <li key={s} className="bg-[#0E1016] p-6 md:p-7">
+          <span className={`font-display text-4xl md:text-5xl font-extrabold tabular-nums ${BLUE}`}>{String(i + 1).padStart(2, '0')}</span>
+          <p className="mt-4 text-[16px] font-semibold leading-snug text-zinc-100">{s}</p>
         </li>
       ))}
-    </ul>
+    </ol>
   );
 }
 
-const choice = (on: boolean) =>
-  `w-full text-left p-5 rounded-2xl border transition-all group ${on ? 'border-blue-500/30 bg-blue-500/[0.06]' : 'border-white/[0.06] bg-[#111113] hover:border-white/[0.12] hover:bg-white/[0.02]'}`;
-const Radio = ({ on }: { on: boolean }) => (
-  <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-all ${on ? 'border-blue-500 bg-blue-500' : 'border-zinc-600 group-hover:border-zinc-400'}`}>
-    {on && <Check className="w-3 h-3 text-white" />}
-  </div>
+const Section = ({ children, className = '' }: { children: React.ReactNode; className?: string }) => (
+  <section className={`border-t border-zinc-800/60 py-20 md:py-28 ${className}`}><div className="max-w-6xl mx-auto px-5 lg:px-8">{children}</div></section>
 );
-const Box = ({ on }: { on: boolean }) => (
-  <div className={`w-5 h-5 rounded-md border-2 flex items-center justify-center flex-shrink-0 transition-all ${on ? 'border-blue-500 bg-blue-500' : 'border-zinc-600 group-hover:border-zinc-400'}`}>
-    {on && <Check className="w-3 h-3 text-white" strokeWidth={3} />}
-  </div>
-);
+const Glow = () => <div aria-hidden className="pointer-events-none absolute left-1/2 top-0 h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-[#3B7DFF]/10 blur-[120px]" />;
 
 /* ---------- the quiz ---------- */
+
+const LETTER = ['A', 'B', 'C', 'D', 'E', 'F'];
+const Letter = ({ on, n }: { on: boolean; n: number }) => (
+  <span className={`flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-[13px] font-bold ${on ? 'bg-zinc-900 text-white' : 'bg-zinc-800 text-zinc-400'}`}>{LETTER[n]}</span>
+);
+const option = (on: boolean) =>
+  `flex w-full items-center gap-4 rounded-xl border px-5 py-4 text-left text-[16px] md:text-[17px] transition ${on ? 'border-white bg-white text-zinc-900' : 'border-zinc-800 bg-zinc-900/60 text-zinc-200 hover:border-zinc-500'}`;
 
 function Quiz({ onFinish, onExit }: { onFinish: (a: Answers) => void; onExit: () => void }) {
   const [i, setI] = useState(0);
@@ -118,7 +141,6 @@ function Quiz({ onFinish, onExit }: { onFinish: (a: Answers) => void; onExit: ()
   const timer = useRef<number>();
   const s = SCREENS[i];
   const total = SCREENS.length;
-  const pct = ((i + 1) / total) * 100;
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
   useEffect(() => { window.scrollTo({ top: 0 }); }, [i]);
@@ -131,95 +153,82 @@ function Quiz({ onFinish, onExit }: { onFinish: (a: Answers) => void; onExit: ()
   const toggle = (id: SourceId) => setA((p) => ({ ...p, have: p.have.includes(id) ? p.have.filter((x) => x !== id) : [...p.have, id] }));
 
   return (
-    <>
-      <div className="pb-6">
-        <div className="flex items-center justify-between mb-2">
-          <span className="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">Question {i + 1} of {total}</span>
-          <span className="text-[11px] font-semibold text-zinc-600">{Math.round(pct)}%</span>
+    <section className="relative overflow-hidden min-h-[100svh] pt-28 pb-20 md:pt-36">
+      <Glow />
+      <div className="relative max-w-2xl mx-auto px-5">
+        <div className="flex items-center justify-between text-[14px] text-zinc-500">
+          <button type="button" onClick={() => (i === 0 ? onExit() : setI(i - 1))} className="inline-flex items-center gap-1.5 hover:text-white transition">
+            <ArrowLeft className="h-4 w-4" /> Back
+          </button>
+          <span className="tabular-nums">{i + 1} of {total}</span>
         </div>
-        <div className="h-1 bg-white/[0.04] rounded-full overflow-hidden">
-          <motion.div className="h-full bg-gradient-to-r from-blue-600 to-indigo-500 rounded-full" initial={false} animate={{ width: `${pct}%` }} transition={{ duration: 0.4 }} />
+        <div className="mt-4 h-1 overflow-hidden rounded-full bg-zinc-800">
+          <div className="h-full rounded-full bg-[#3B7DFF] transition-all duration-300" style={{ width: `${((i + 1) / total) * 100}%` }} />
         </div>
-      </div>
 
-      <AnimatePresence mode="wait">
-        <motion.div key={i} initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 }} transition={{ duration: 0.25 }} className="pt-4">
-          <div className="mb-8">
-            {s.kind === 'score' ? (
-              <div className="flex items-center gap-3 mb-4">
-                <Tile look={{ ...JOB_LOOK.attention, icon: SCORE_ICON[s.id] }} />
-                <span className="text-sm font-bold tracking-widest uppercase text-blue-400">{s.kicker}</span>
-              </div>
-            ) : <p className="text-sm font-bold tracking-widest uppercase text-blue-400 mb-3">{s.kicker}</p>}
-            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-white">{s.q}</h2>
-            {s.kind === 'week' && <p className="text-sm text-zinc-500 mt-2">Tick every one. Each is a format ready to run.</p>}
-          </div>
+        <div key={i} className="mt-14">
+          <Kicker>{s.kicker}</Kicker>
+          <h1 className="mt-3 font-display text-3xl md:text-4xl font-extrabold tracking-[-0.03em] leading-[1.12] [text-wrap:balance]">{s.q}</h1>
 
           {s.kind === 'posts' && (
-            <div className="space-y-3">
-              {POSTS.map((p) => (
-                <button key={p.id} type="button" onClick={() => advance({ ...a, posts: p.id })} className={choice(a.posts === p.id)}>
-                  <div className="flex items-center gap-4"><Radio on={a.posts === p.id} /><p className="text-[15px] font-semibold text-white">{p.label}</p></div>
-                </button>
+            <div className="mt-10 space-y-3">
+              {POSTS.map((p, n) => (
+                <button key={p.id} type="button" onClick={() => advance({ ...a, posts: p.id })} className={option(a.posts === p.id)}><Letter on={a.posts === p.id} n={n} />{p.label}</button>
               ))}
             </div>
           )}
 
           {s.kind === 'score' && (
             <>
-              <div className="grid grid-cols-5 gap-2 sm:gap-3">
+              <div className="mt-10 grid grid-cols-5 gap-2">
                 {[1, 2, 3, 4, 5].map((n) => {
                   const on = a.scores[s.id] === n;
                   return (
                     <button key={n} type="button" onClick={() => advance({ ...a, scores: { ...a.scores, [s.id]: n } })}
-                      className={`h-16 sm:h-20 rounded-2xl border text-2xl font-bold tabular-nums transition-all ${on ? 'border-blue-500/40 bg-blue-500/[0.12] text-white shadow-[0_0_30px_-8px_rgba(59,130,246,0.5)]' : 'border-white/[0.06] bg-[#111113] text-zinc-300 hover:border-white/[0.12] hover:text-white'}`}>{n}</button>
+                      className={`h-16 md:h-20 rounded-xl border font-display text-[24px] font-extrabold tabular-nums transition ${on ? 'border-white bg-white text-zinc-900' : 'border-zinc-800 bg-zinc-900/60 text-zinc-200 hover:border-zinc-500'}`}>{n}</button>
                   );
                 })}
               </div>
-              <div className="mt-3 flex justify-between text-xs text-zinc-500"><span>1 is no</span><span>5 is yes</span></div>
+              <div className="mt-3 flex justify-between text-[13px] text-zinc-500"><span>1 is no</span><span>5 is yes</span></div>
             </>
           )}
 
           {s.kind === 'week' && (
             <>
-              <div className="space-y-3">
+              <p className="mt-4 text-[16px] text-zinc-400">Tick every one. Each is a format ready to run.</p>
+              <div className="mt-8 space-y-3">
                 {SOURCES.map((src) => {
                   const on = a.have.includes(src.id);
                   return (
-                    <button key={src.id} type="button" onClick={() => toggle(src.id)} aria-pressed={on} className={choice(on)}>
-                      <div className="flex items-center gap-4"><Box on={on} /><p className="text-[15px] font-semibold text-white">{src.label}</p></div>
+                    <button key={src.id} type="button" onClick={() => toggle(src.id)} aria-pressed={on}
+                      className={`flex w-full items-center gap-4 rounded-xl border px-5 py-4 text-left text-[16px] md:text-[17px] transition ${on ? 'border-white bg-zinc-900 text-white' : 'border-zinc-800 bg-zinc-900/60 text-zinc-300 hover:border-zinc-500'}`}>
+                      <span className={`flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-md border ${on ? 'border-white bg-white text-zinc-900' : 'border-zinc-600'}`}>{on && <Check className="h-4 w-4" strokeWidth={3} />}</span>
+                      <span>{src.label}</span>
                     </button>
                   );
                 })}
               </div>
-              <button type="button" onClick={() => setI(i + 1)} className={`${BLUE_BTN} w-full mt-8 px-6 py-4 text-base`}>
-                {a.have.length ? 'Next' : 'None of these yet'} <ArrowRight className="w-4 h-4" />
+              <button type="button" onClick={() => setI(i + 1)} className={`mt-8 ${WHITE_BTN}`}>
+                {a.have.length ? 'Next' : 'None of these yet'} <ArrowRight className="h-4 w-4" />
               </button>
             </>
           )}
 
           {s.kind === 'media' && (
-            <div className="space-y-3">
-              {([[true, 'Yes'], [false, 'Not yet']] as const).map(([v, label]) => (
-                <button key={label} type="button" onClick={() => advance({ ...a, media: v })} className={choice(a.media === v)}>
-                  <div className="flex items-center gap-4"><Radio on={a.media === v} /><p className="text-[15px] font-semibold text-white">{label}</p></div>
-                </button>
-              ))}
+            <div className="mt-10 space-y-3">
+              <button type="button" onClick={() => advance({ ...a, media: true })} className={option(a.media === true)}><Letter on={a.media === true} n={0} />Yes</button>
+              <button type="button" onClick={() => advance({ ...a, media: false })} className={option(a.media === false)}><Letter on={a.media === false} n={1} />Not yet</button>
             </div>
           )}
-
-          <button type="button" onClick={() => (i === 0 ? onExit() : setI(i - 1))} className="mt-6 text-sm text-zinc-500 hover:text-zinc-300 transition-colors flex items-center gap-1.5">
-            <ArrowLeft className="w-3.5 h-3.5" /> Back
-          </button>
-        </motion.div>
-      </AnimatePresence>
-    </>
+        </div>
+      </div>
+    </section>
   );
 }
 
-/* ---------- the unlock form ---------- */
+/* ---------- the unlock form, the events playbook's form ---------- */
 
-function UnlockForm({ onDone, mountedAt, topic }: { onDone: (name: string, email: string) => void; mountedAt: number; topic: string }) {
+function UnlockForm({ id, form, onDone, mountedAt, topic }: { id?: string; form: string; onDone: (name: string, email: string) => void; mountedAt: number; topic: string }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
@@ -232,91 +241,36 @@ function UnlockForm({ onDone, mountedAt, topic }: { onDone: (name: string, email
     setBusy(true);
     setError('');
     await post({
-      kind: 'optin', slug: SLUG, name: name.trim(), email: clean, page: window.location.pathname, form: 'result',
+      kind: 'optin', slug: SLUG, name: name.trim(), email: clean, page: window.location.pathname, form,
       returning: !!readLead(), secondsOnPage: Math.round((Date.now() - mountedAt) / 1000), attribution: readAttribution(), team: isTeam() || undefined,
     });
     if (!isTeam()) await post({ kind: 'interest', slug: SLUG, email: clean, topic });
     try { localStorage.setItem(LEAD, JSON.stringify({ name: name.trim(), email: clean })); localStorage.setItem(UNLOCKED, '1'); } catch { /* never load bearing */ }
     markLeadMagnet(SLUG, clean);
     const { last } = readAttribution();
-    ga('generate_lead', { lead_magnet: SLUG, form_location: 'result', bottleneck: topic, utm_source: last?.utm_source, utm_campaign: last?.utm_campaign });
+    ga('generate_lead', { lead_magnet: SLUG, form_location: form, bottleneck: topic, utm_source: last?.utm_source, utm_campaign: last?.utm_campaign });
     clarity('set', 'lead_magnet', SLUG);
     clarity('event', 'lead_magnet_signup');
     setBusy(false);
     onDone(name.trim(), clean);
   };
 
+  const input = 'w-full rounded-xl border border-zinc-700/80 bg-zinc-900/70 px-4 py-3.5 text-[16px] text-white placeholder:text-zinc-500 focus:border-zinc-300 focus:outline-none transition';
   return (
     <form onSubmit={submit} className="space-y-3" noValidate>
       <div className="grid gap-3 sm:grid-cols-2">
-        <input type="text" name="name" autoComplete="given-name" placeholder="First name" value={name} onChange={(e) => setName(e.target.value)} className={INPUT} />
-        <input type="email" name="email" autoComplete="email" inputMode="email" placeholder="you@company.com" value={email} required onChange={(e) => { setEmail(e.target.value); if (error) setError(''); }} className={INPUT} />
+        <input id={id} type="text" name="name" autoComplete="given-name" placeholder="First name" value={name} onChange={(e) => setName(e.target.value)} className={input} />
+        <input type="email" name="email" autoComplete="email" inputMode="email" placeholder="Email" value={email} required onChange={(e) => { setEmail(e.target.value); if (error) setError(''); }} className={input} />
       </div>
-      {error && <p className="text-sm text-red-400">{error}</p>}
-      <button type="submit" disabled={busy} className={`${BLUE_BTN} w-full px-6 py-3.5 disabled:opacity-60`}>
-        {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <>Get my full breakdown <ArrowRight className="w-4 h-4" /></>}
+      {error && <p className="text-[14px] text-red-400">{error}</p>}
+      <button type="submit" disabled={busy} className={`${WHITE_BTN} disabled:opacity-60`}>
+        {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <>Get my full breakdown <ArrowRight className="h-4 w-4" /></>}
       </button>
-      <p className="text-xs text-zinc-600 text-center">No spam. Just your breakdown.</p>
     </form>
   );
 }
 
 /* ---------- the result ---------- */
-
-function Row({ p, open }: { p: Pick; open: boolean }) {
-  const f = p.format;
-  const look = JOB_LOOK[p.job.id];
-  return (
-    <div className={`${CARD} p-5 sm:p-6 ${f ? '' : 'border-dashed !border-amber-500/20'}`} style={f ? { boxShadow: `0 0 50px -28px ${look.glow}` } : undefined}>
-      <div className="flex items-start gap-4">
-        <Tile look={look} size="w-11 h-11" />
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-3">
-            <p className={`text-[11px] font-bold uppercase tracking-widest ${look.text}`}>{p.job.name} - {p.job.type}</p>
-            {f ? (
-              <span className={`ml-auto text-[10px] font-bold tracking-wider uppercase px-3 py-1 rounded-full ${look.bg} ${look.text} border ${look.border}`}>{f.mode}</span>
-            ) : (
-              <span className="ml-auto text-[10px] font-bold tracking-wider uppercase px-3 py-1 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20">Gap</span>
-            )}
-          </div>
-          <p className="text-xs text-zinc-500 mt-1">"{p.job.says}"</p>
-          {f ? (
-            <>
-              <h3 className="text-xl sm:text-2xl font-bold text-white mt-3">{f.name}</h3>
-              {open && (
-                <div className="mt-4 space-y-3">
-                  <p className="text-sm text-zinc-300 leading-relaxed">{f.what}</p>
-                  <p className="text-sm text-zinc-400 leading-relaxed"><span className="font-semibold text-zinc-200">Filmed from:</span> {f.filmedFrom}</p>
-                  {f.example && (
-                    <a href={f.example.url} target="_blank" rel="noreferrer" onClick={() => trackCta(`lm-${SLUG}-example`)} className="group flex items-start justify-between gap-4 bg-white/[0.03] border border-white/[0.06] rounded-xl px-4 py-3 hover:border-blue-500/30 transition-all">
-                      <span><span className="block text-sm font-semibold text-white">{f.example.title}</span><span className="mt-0.5 block text-xs text-zinc-500">{f.example.who}</span></span>
-                      <ArrowRight className="mt-1 w-4 h-4 flex-shrink-0 text-zinc-500 group-hover:text-blue-400" />
-                    </a>
-                  )}
-                  {p.alsoReady.length > 0 && <p className="text-xs text-zinc-500">Also ready to run: {p.alsoReady.map((x) => x.name).join(', ')}.</p>}
-                </div>
-              )}
-            </>
-          ) : (
-            <>
-              {/* MINE: the empty job line. The rule under it is his. */}
-              <h3 className="text-xl sm:text-2xl font-bold text-zinc-300 mt-3">Nothing in your week feeds this yet</h3>
-              <div className="mt-3 flex items-start gap-2 bg-amber-500/[0.05] border border-amber-500/10 rounded-xl px-3.5 py-2.5">
-                <AlertTriangle className="w-4 h-4 text-amber-400 flex-shrink-0 mt-0.5" />
-                <p className="text-sm text-zinc-400">{RULES.nothing}</p>
-              </div>
-              {open && (
-                <div className="mt-3 space-y-1.5 text-sm text-zinc-400 leading-relaxed">
-                  {p.feeds.map((x) => <p key={x.name}><span className="font-semibold text-zinc-200">{x.name}</span> ({x.mode.toLowerCase()}) is filmed from {x.filmedFrom}</p>)}
-                </div>
-              )}
-            </>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-}
 
 function Result({ a, unlocked, onUnlock, mountedAt, onRetake }: { a: Answers; unlocked: boolean; onUnlock: (n: string, e: string) => void; mountedAt: number; onRetake: () => void }) {
   const count = POSTS.find((p) => p.id === a.posts)?.formats ?? 3;
@@ -325,76 +279,100 @@ function Result({ a, unlocked, onUnlock, mountedAt, onRetake }: { a: Answers; un
   const b = SCORES.find((s) => s.id === bn.id)!;
   const picks = useMemo(() => lineUp(count, new Set(a.have), !!a.media), [count, a.have, a.media]);
   useEffect(() => { window.scrollTo({ top: 0 }); }, []);
+  const toForm = () => { document.getElementById('fp-unlock')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); window.setTimeout(() => document.getElementById('fp-name')?.focus({ preventScroll: true }), 500); };
 
   return (
-    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
-      <div className="text-center mb-8">
-        <h1 className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight leading-[0.95] mb-4">
-          <span className="text-white">Your bottleneck is</span><br />
-          <GradientText>{b.name}.</GradientText>
-        </h1>
-        <p className="text-base text-zinc-400 max-w-lg mx-auto leading-relaxed">{bn.tie ? RULES.tie : b.q}</p>
-      </div>
+    <>
+      {/* HERO: the bottleneck, beside the four scores */}
+      <section className="relative overflow-hidden pt-28 pb-16 md:pt-36 md:pb-24">
+        <Glow />
+        <div className="relative max-w-6xl mx-auto px-5 lg:px-8 grid items-center gap-10 md:gap-14 lg:grid-cols-[1fr_1.15fr]">
+          <div>
+            <Kicker>Your bottleneck</Kicker>
+            <h1 className="font-display text-[52px] md:text-7xl font-extrabold tracking-[-0.04em] leading-[1] mt-4">{b.name}.</h1>
+            <p className="text-zinc-100 text-xl md:text-2xl leading-snug mt-5 [text-wrap:balance]">{bn.tie ? RULES.tie : b.q}</p>
+            <p className="text-zinc-400 text-[16px] leading-relaxed mt-4">The next 30 days are about: {unlocked ? <span className="text-white font-semibold">{b.next.toLowerCase()}.</span> : <button type="button" onClick={toForm} className="inline-flex items-center gap-1 text-white underline underline-offset-4"><Lock className="h-3.5 w-3.5" /> in the full breakdown</button>}</p>
+            <div className="mt-8"><FacesRow /></div>
+          </div>
+          <ol className={`grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-800 ${GLOW}`}>
+            {SCORES.map((s) => {
+              const low = s.id === bn.id;
+              return (
+                <li key={s.id} className={`p-6 md:p-8 ${low ? 'bg-[#101a33]' : 'bg-[#0E1016]'}`}>
+                  <span className={`font-display text-5xl md:text-6xl font-extrabold tabular-nums ${low ? BLUE : 'text-zinc-200'}`}>{scores[s.id]}</span>
+                  <span className="ml-1 text-[15px] font-semibold text-zinc-600">of 5</span>
+                  <p className={`mt-3 text-[16px] font-semibold ${low ? 'text-white' : 'text-zinc-400'}`}>{s.name}</p>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      </section>
 
-      {/* The four scores, as the tool's stat boxes */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-12">
-        {SCORES.map((s, n) => {
-          const I = SCORE_ICON[s.id];
-          const low = s.id === bn.id;
-          return (
-            <motion.div key={s.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, delay: 0.1 + n * 0.06 }}
-              className={`rounded-2xl border p-5 text-center ${low ? 'bg-blue-500/[0.08] border-blue-500/40' : 'bg-[#111113] border-white/[0.06]'}`}
-              style={low ? { boxShadow: '0 0 40px -12px rgba(59,130,246,0.55)' } : undefined}>
-              <I className={`w-5 h-5 mx-auto mb-3 ${low ? 'text-blue-400' : 'text-zinc-600'}`} />
-              <p className={`text-3xl sm:text-4xl font-black tabular-nums ${low ? 'text-white' : 'text-zinc-300'}`}>{scores[s.id]}<span className="text-base font-bold text-zinc-600">/5</span></p>
-              <p className={`text-xs mt-1 ${low ? 'text-blue-300 font-semibold' : 'text-zinc-500'}`}>{s.name}</p>
-            </motion.div>
-          );
-        })}
-      </div>
-
-      {/* The line up */}
-      <div className="text-center mb-6">
-        <Rule />
-        <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-white">{count > 4 ? `${count} formats. Start with these 4.` : `${count} formats.`}</h2>
-        <p className="text-sm text-zinc-500 max-w-lg mx-auto mt-2 leading-relaxed">{count === 3 ? RULES.howMany[0] : RULES.howMany[1]}</p>
-      </div>
-      <div className="space-y-3">
-        {picks.map((p, n) => (
-          <motion.div key={p.job.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, delay: 0.3 + n * 0.08 }}>
-            <Row p={p} open={unlocked} />
-          </motion.div>
-        ))}
-      </div>
+      {/* THE LINE UP: picture cards */}
+      <Section>
+        <div className="max-w-3xl">
+          <Kicker>Your format line up</Kicker>
+          <H2>{count > 4 ? `${count} formats. Start with these 4.` : `${count} formats.`}</H2>
+          <p className="mt-5 text-lg md:text-xl text-zinc-400">{count === 3 ? RULES.howMany[0] : RULES.howMany[1]}</p>
+        </div>
+        <div className="mt-12 grid items-start gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+          {picks.map((p) => p.format ? (
+            <FormatCard key={p.job.id} f={p.format} job={`${p.job.name} - ${p.job.type}`} locked={!unlocked} stack onClick={unlocked ? undefined : toForm}>
+              {unlocked ? (
+                <div className="mt-2 space-y-2 text-[15px] leading-relaxed">
+                  <p className="text-zinc-300">{p.format.what}</p>
+                  <p className="text-zinc-500"><span className="font-semibold text-zinc-300">Filmed from:</span> {p.format.filmedFrom}</p>
+                  {p.format.example && <a href={p.format.example.url} target="_blank" rel="noreferrer" onClick={() => trackCta(`lm-${SLUG}-example`)} className="inline-flex items-center gap-1.5 font-semibold text-white hover:text-[#3B7DFF]">Watch the example <ArrowRight className="h-4 w-4" /></a>}
+                  {p.alsoReady.length > 0 && <p className="text-[14px] text-zinc-500">Also ready to run: {p.alsoReady.map((x) => x.name).join(', ')}.</p>}
+                </div>
+              ) : <p className="mt-2 text-[15px] text-zinc-500">{p.format.mode === 'Capture' ? 'Your week already feeds it.' : 'Made on your media day.'}</p>}
+            </FormatCard>
+          ) : (
+            <div key={p.job.id} className="flex w-full flex-col">
+              <div className="flex aspect-[4/3] sm:aspect-[4/5] items-center justify-center rounded-xl border border-dashed border-zinc-700 bg-zinc-900/40 p-5 text-center">
+                <p className="text-[15px] font-semibold text-zinc-400">{/* MINE */}Nothing in your week feeds this yet</p>
+              </div>
+              <p className={`mt-4 text-[12px] font-semibold uppercase tracking-[0.14em] ${BLUE}`}>{p.job.name} - {p.job.type}</p>
+              <p className="mt-2 text-[15px] leading-relaxed text-zinc-400">{RULES.nothing}</p>
+              {unlocked && <div className="mt-2 space-y-1.5 text-[14px] leading-relaxed text-zinc-500">{p.feeds.map((x) => <p key={x.name}><span className="font-semibold text-zinc-300">{x.name}</span> is filmed from {x.filmedFrom}</p>)}</div>}
+            </div>
+          ))}
+        </div>
+        <button type="button" onClick={onRetake} className="mt-12 text-[14px] text-zinc-500 underline underline-offset-4 hover:text-white">Take it again</button>
+      </Section>
 
       {!unlocked ? (
-        <div className="bg-[#111113] border border-blue-500/20 rounded-2xl p-6 sm:p-8 mt-8 relative overflow-hidden" style={{ boxShadow: '0 0 60px -20px rgba(59,130,246,0.35)' }}>
-          <div className="absolute inset-0 bg-gradient-to-br from-blue-500/[0.04] to-transparent pointer-events-none" />
-          <div className="relative">
-            <div className="w-12 h-12 rounded-2xl bg-blue-500/[0.08] border border-blue-500/[0.15] flex items-center justify-center mx-auto mb-4">
-              <Mail className="w-5 h-5 text-blue-400" />
-            </div>
-            <h3 className="text-2xl font-bold text-white text-center mb-2">Get the full breakdown</h3>
-            <p className="text-sm text-zinc-400 text-center max-w-md mx-auto leading-relaxed mb-6">What each format is, what it's filmed from, and an example done well. Plus what the next 30 days are about for {b.name}.</p>
-            <UnlockForm onDone={onUnlock} mountedAt={mountedAt} topic={bn.id} />
+        /* UNLOCK: the events playbook's close, with the form */
+        <section className="border-t border-zinc-800/60 py-20 md:py-28">
+          <div id="fp-unlock" className="max-w-xl mx-auto px-5 lg:px-8 text-center scroll-mt-24">
+            <Kicker>The full breakdown</Kicker>
+            <H2 size="md:text-5xl">What each one is, what it's filmed from, and an example done well.</H2>
+            <p className="text-zinc-400 text-[17px] mt-4 [text-wrap:balance]">Plus what the next 30 days are about for {b.name}.</p>
+            <div className="mt-8 text-left"><UnlockForm id="fp-name" form="result" onDone={onUnlock} mountedAt={mountedAt} topic={bn.id} /></div>
           </div>
-        </div>
+        </section>
       ) : (
-        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }} className="mt-8 space-y-3">
-          <div className="bg-blue-500/[0.06] border border-blue-500/20 rounded-2xl p-6" style={{ boxShadow: '0 0 50px -20px rgba(59,130,246,0.35)' }}>
-            <p className="text-[11px] font-bold tracking-widest uppercase text-blue-300/80 mb-2">The next 30 days are about</p>
-            <p className="text-lg text-white font-semibold leading-snug">{b.next}.</p>
-          </div>
-          <div className={`${CARD} p-6`}><h4 className={`${SMALL} mb-3`}>Before you lock in a format</h4><Ticks items={RULES.checks} /></div>
-          <div className={`${CARD} p-6`}><h4 className={`${SMALL} mb-2`}>Capture or create</h4><p className="text-sm text-zinc-400 leading-relaxed">{RULES.capture}</p></div>
-          <div className={`${CARD} p-6`}><h4 className={`${SMALL} mb-3`}>Review and change</h4><Ticks items={[...RULES.review, RULES.addMore]} /></div>
-        </motion.div>
+        <>
+          {/* HIS LINE: the next 30 days */}
+          <section className="border-t border-zinc-800/60 py-20 md:py-28">
+            <div className="max-w-4xl mx-auto px-5 lg:px-8 text-center">
+              <Kicker>The next 30 days are about</Kicker>
+              <p className="mt-5 font-display text-[30px] md:text-[48px] font-extrabold tracking-[-0.02em] leading-[1.15] [text-wrap:balance]">{b.next}.</p>
+              <p className="mt-6 text-zinc-500 text-[15px]">For {b.name}</p>
+            </div>
+          </section>
+          <Section>
+            <div className="max-w-3xl"><Kicker>Before you lock in a format</Kicker><H2 size="md:text-4xl">{RULES.capture}</H2></div>
+            <Numbered items={RULES.checks} cols="lg:grid-cols-3" />
+          </Section>
+          <Section>
+            <div className="max-w-3xl"><Kicker>Review and change</Kicker></div>
+            <Numbered items={[...RULES.review, RULES.addMore]} cols="lg:grid-cols-3" />
+          </Section>
+        </>
       )}
-
-      <div className="text-center mt-8">
-        <button type="button" onClick={onRetake} className="text-sm text-zinc-600 hover:text-zinc-400 transition-colors">Retake the format picker</button>
-      </div>
-    </motion.div>
+    </>
   );
 }
 
@@ -404,11 +382,26 @@ export default function FormatPicker() {
   const [stage, setStage] = useState<Stage>('intro');
   const [answers, setAnswers] = useState<Answers | null>(null);
   const [unlocked, setUnlocked] = useState(false);
+  const [pastHero, setPastHero] = useState(false);
   const mountedAt = useMemo(() => Date.now(), []);
+  const hero = useRef<HTMLElement>(null);
 
   useEffect(() => { try { setUnlocked(localStorage.getItem(UNLOCKED) === '1'); } catch { /* never load bearing */ } }, []);
+  useEffect(() => {
+    document.documentElement.style.backgroundColor = '#0B0D12';
+    clarity('set', 'page_type', 'lead_magnet');
+    return () => { document.documentElement.style.backgroundColor = ''; };
+  }, []);
+  /* Mobile bar shows once the hero is off screen, as on the events playbook. */
+  useEffect(() => {
+    const el = hero.current;
+    if (!el || !('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver(([e]) => setPastHero(!e.isIntersecting), { threshold: 0 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [stage]);
 
-  const start = () => { setStage('quiz'); trackCta('format-picker-start'); ga('format_picker_start', {}); };
+  const start = (where = 'hero') => { setStage('quiz'); trackCta(`lm-${SLUG}-start-${where}`); ga('format_picker_start', { from: where }); };
   const finish = (a: Answers) => {
     setAnswers(a);
     setStage('result');
@@ -419,124 +412,145 @@ export default function FormatPicker() {
     if (unlocked && lead?.email && !isTeam()) post({ kind: 'interest', slug: SLUG, email: lead.email, topic: bn });
   };
 
+  /* One picture per job for the hero, the first format with a picture. */
+  const heroPics = JOBS.map((j) => ({ job: j, f: FORMATS.find((f) => f.job === j.id && f.example?.img)! }));
+
   return (
-    <div className="min-h-screen bg-base text-white">
-      {/* MINE: the title, description, pill, stat labels, "Your bottleneck is", the gate line and
-          the close heading. Headline is mine too. The line under the headline is his (RULES.why). */}
+    <div className="min-h-screen bg-[#0B0D12] text-white">
+      {/* MINE: title, description, kicker, headline, the line under his lead, the 01 to 05 lines,
+          the Inside heading, unlock heading, button labels. His: T07 lines, RULES, SCORES, formats. */}
       <SEO
         title="Format Picker | The Authority Engine"
         description="Seven questions. Your bottleneck, how many formats to run, and which ones your week already feeds."
         path="/format-picker"
+        image="https://authorityengine.com.au/lm/format-picker/event-clips.jpg"
       />
-      <div className="fixed top-0 left-0 right-0 z-[60] gradient-border-top" />
 
-      {/* Header: the pill */}
-      <section className="pt-32 pb-4 px-4 relative overflow-hidden">
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[600px] bg-[radial-gradient(ellipse_at_50%_0%,rgba(59,130,246,0.08)_0%,rgba(99,102,241,0.03)_40%,transparent_70%)] pointer-events-none" />
-        <Container className="relative">
-          <div className="max-w-2xl mx-auto text-center">
-            <motion.div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-blue-500/20 bg-blue-500/[0.06] mb-6" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-              <div className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse" />
-              <span className="text-sm text-blue-300/90 font-medium">Format Picker</span>
-            </motion.div>
-          </div>
-        </Container>
-      </section>
+      {stage === 'quiz' && <Quiz onFinish={finish} onExit={() => setStage('intro')} />}
+      {stage === 'result' && answers && <Result a={answers} unlocked={unlocked} onUnlock={() => setUnlocked(true)} mountedAt={mountedAt} onRetake={() => { setAnswers(null); setStage('quiz'); }} />}
 
-      <section className="px-4 pb-16">
-        <Container>
-          <div className="max-w-2xl mx-auto">
-            {stage === 'intro' && (
-              <div className="text-center">
-                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
-                  <h1 className="text-5xl sm:text-6xl md:text-7xl font-black tracking-tight leading-[0.95] mb-6">
-                    <span className="text-white">Which formats</span><br />
-                    <GradientText>should you be running?</GradientText>
-                  </h1>
-                  <p className="text-base text-zinc-400 max-w-lg mx-auto leading-relaxed mb-10">{RULES.why}</p>
-                </motion.div>
-
-                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.15 }} className="grid grid-cols-3 gap-3 sm:gap-4 mb-10">
-                  {[
-                    { value: String(SCREENS.length), label: 'Questions' },
-                    { value: String(JOBS.length), label: 'Content jobs' },
-                    { value: '~2m', label: 'To complete' },
-                  ].map((st) => (
-                    <div key={st.label} className={`${CARD} p-4 sm:p-6`}>
-                      <p className="text-2xl sm:text-3xl font-bold text-white mb-1">{st.value}</p>
-                      <p className="text-xs sm:text-sm text-zinc-500">{st.label}</p>
-                    </div>
-                  ))}
-                </motion.div>
-
-                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.3 }}>
-                  <button type="button" onClick={start} className={`${BLUE_BTN} px-8 py-4 text-lg`}>
-                    Pick my formats <ArrowRight className="w-5 h-5" />
-                  </button>
-                  <p className="text-xs text-zinc-600 mt-6">No email required to start.</p>
-                </motion.div>
-              </div>
-            )}
-
-            {stage === 'quiz' && <Quiz onFinish={finish} onExit={() => setStage('intro')} />}
-            {stage === 'result' && answers && <Result a={answers} unlocked={unlocked} onUnlock={() => setUnlocked(true)} mountedAt={mountedAt} onRetake={() => { setAnswers(null); setStage('quiz'); }} />}
-          </div>
-        </Container>
-      </section>
-
-      {/* The four jobs, under the start */}
       {stage === 'intro' && (
-        <section className="py-20 border-t border-zinc-800/60 px-4">
-          <Container>
-            <div className="max-w-2xl mx-auto">
-              <div className="text-center mb-10">
-                <Rule />
-                <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">The four jobs</h2>
+        <>
+          {/* HERO */}
+          <section ref={hero} className="relative overflow-hidden pt-28 pb-16 md:pt-36 md:pb-24">
+            <Glow />
+            <div className="relative max-w-6xl mx-auto px-5 lg:px-8 grid items-center gap-10 md:gap-14 lg:grid-cols-[1fr_1.15fr]">
+              <div className="order-2 lg:order-1">
+                <Kicker>Free tool, {SCREENS.length} questions, 2 min</Kicker>
+                <h1 className="font-display text-[42px] md:text-6xl font-extrabold tracking-[-0.04em] leading-[1.02] mt-4">Which formats should you be running?</h1>
+                <p className="text-zinc-100 text-xl md:text-2xl leading-snug mt-5 [text-wrap:balance]">{T07.lead}</p>
+                <p className="text-zinc-400 text-[16px] leading-relaxed mt-4">Find your bottleneck, how many formats to run, and which ones your week already feeds.</p>
+                <div className="mt-8">
+                  <button type="button" onClick={() => start('hero')} className={WHITE_BTN}>Pick my formats <ArrowRight className="h-4 w-4" /></button>
+                </div>
+                <div className="mt-6"><FacesRow /></div>
               </div>
-              <div className="space-y-3">
-                {JOBS.map((j) => (
-                  <div key={j.id} className={`${CARD} p-5 flex items-start gap-4`}>
-                    <Tile look={JOB_LOOK[j.id]} size="w-11 h-11" />
-                    <div>
-                      <p className={`text-[11px] font-bold uppercase tracking-widest ${JOB_LOOK[j.id].text}`}>{j.name} - {j.type}</p>
-                      <p className="text-lg font-bold text-white mt-1">"{j.says}"</p>
-                      <div className="flex flex-wrap gap-1.5 mt-3">
-                        {FORMATS.filter((f) => f.job === j.id).map((f) => (
-                          <span key={f.name} className="text-xs font-medium text-zinc-400 bg-white/[0.04] border border-white/[0.06] px-2.5 py-1 rounded-lg">{f.name}</span>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                ))}
+              <div className="order-1 lg:order-2">
+                <button type="button" onClick={() => start('still')} aria-label="Pick my formats" className={`group relative block aspect-video w-full overflow-hidden rounded-2xl border border-zinc-800 bg-black ${GLOW}`}>
+                  <span className="absolute inset-0 grid grid-cols-4 gap-px bg-zinc-900">
+                    {heroPics.map(({ job, f }) => (
+                      <span key={job.id} className="relative overflow-hidden">
+                        <img src={f.example!.img} alt="" width={360} height={640} className="absolute inset-0 h-full w-full object-cover object-top transition duration-700 group-hover:scale-[1.03]" />
+                        <span className="absolute left-2 top-2 hidden sm:inline-block rounded-full bg-black/60 px-2 py-1 text-[10px] md:text-[11px] font-bold uppercase tracking-[0.08em] text-white/90 backdrop-blur">{job.name}</span>
+                      </span>
+                    ))}
+                  </span>
+                  <span className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-black/20" />
+                  <span className="absolute inset-0 flex items-center justify-center">
+                    <span className="flex h-16 w-16 md:h-20 md:w-20 items-center justify-center rounded-full bg-white/95 text-zinc-900 shadow-xl transition group-hover:scale-105">
+                      <ArrowRight className="h-6 w-6 md:h-7 md:w-7" />
+                    </span>
+                  </span>
+                  <span className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-[12px] font-semibold text-white/90">
+                    <span className="rounded-full bg-black/60 px-3 py-1.5 backdrop-blur">No email to start</span>
+                    <span className="rounded-full bg-black/60 px-3 py-1.5 tabular-nums backdrop-blur">{SCREENS.length} questions</span>
+                  </span>
+                </button>
               </div>
             </div>
-          </Container>
-        </section>
+          </section>
+
+          {/* INSIDE: every format, by job, with its picture */}
+          <Section>
+            <div className="max-w-3xl">
+              <Kicker>Inside the picker</Kicker>
+              <H2>{RULES.why.split('. ')[0]}.</H2>
+              <p className="mt-5 text-lg md:text-xl text-zinc-400">"{T07.sick}"</p>
+            </div>
+            <div className="mt-14 space-y-16">
+              {JOBS.map((j) => (
+                <div key={j.id}>
+                  <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b border-zinc-800/80 pb-4">
+                    <p className={`text-[13px] font-semibold uppercase tracking-[0.16em] ${BLUE}`}>{j.name} - {j.type}</p>
+                    <p className="font-display text-2xl md:text-3xl font-extrabold tracking-[-0.02em]">"{j.says}"</p>
+                  </div>
+                  <div className="mt-8 grid items-start gap-x-5 gap-y-10 grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+                    {FORMATS.filter((f) => f.job === j.id).map((f) => (
+                      <FormatCard key={f.name} f={f} onClick={() => start('card')}>
+                        <p className="mt-2 text-[15px] leading-relaxed text-zinc-400">{f.what}</p>
+                      </FormatCard>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </Section>
+
+          {/* WHAT YOU'LL HAVE AT THE END */}
+          <Section>
+            <div className="max-w-3xl">
+              <Kicker>What you'll have at the end</Kicker>
+              <H2 size="md:text-4xl">Your line up, built from the week you already have.</H2>
+            </div>
+            <Numbered cols="lg:grid-cols-5" items={[
+              'Your bottleneck, from four questions you score 1 to 5',
+              'How many formats to run, from how many posts you put out a week',
+              'One format for each job, capture first',
+              "What each one is, what it's filmed from, and an example done well",
+              'What the next 30 days are about',
+            ]} />
+          </Section>
+
+          {/* HIS LINE */}
+          <section className="border-t border-zinc-800/60 py-20 md:py-28">
+            <div className="max-w-4xl mx-auto px-5 lg:px-8 text-center">
+              <p className="font-display text-[26px] md:text-[40px] font-extrabold tracking-[-0.02em] leading-[1.2] [text-wrap:balance]">"{T07.quote}"</p>
+              <p className="mt-6 text-zinc-500 text-[15px]">Sean Fox, Content Formats</p>
+            </div>
+          </section>
+        </>
       )}
 
-      {/* Close, same block as /quiz and /congruence */}
-      <section className="py-20 border-t border-zinc-800/60 px-4">
-        <Container>
-          <div className="max-w-2xl mx-auto text-center">
-            <Rule />
-            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight mb-4">Want help running yours?</h2>
-            <p className="text-zinc-400 mb-8 leading-relaxed">
-              The Authority Engine is a consulting partnership that turns your expertise into a content system. Brand, positioning, strategy, and the frameworks to ship consistently.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <a href={`/builder?src=${SLUG}`} onClick={() => trackCta(`lm-${SLUG}-apply`)}
-                className="inline-flex items-center justify-center gap-2 bg-white text-black font-semibold px-8 py-3.5 rounded-full hover:bg-zinc-100 shadow-[0_0_30px_-5px_rgba(255,255,255,0.12)] transition-all">
-                Apply to work together <ArrowRight className="w-4 h-4" />
+      <FacesMarquee />
+      <SeanBio />
+
+      {/* CLOSE */}
+      <section className="border-t border-zinc-800/60 py-20 md:py-28 pb-32 md:pb-28">
+        <div className="max-w-xl mx-auto px-5 lg:px-8 text-center">
+          <h2 className="font-display text-3xl md:text-5xl font-extrabold tracking-[-0.03em] leading-[1.08]">Which formats should you be running?</h2>
+          <p className="text-zinc-400 text-[17px] mt-4 [text-wrap:balance]">{T07.close}</p>
+          <div className="mt-8">
+            {stage === 'result' && unlocked ? (
+              <a href={`/builder?src=${SLUG}`} onClick={() => trackCta(`lm-${SLUG}-apply`)} className="inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 text-[15px] font-semibold text-zinc-900 transition hover:bg-zinc-200">
+                Apply now <ArrowRight className="h-4 w-4" />
               </a>
-              <a href="/resources" className="inline-flex items-center justify-center gap-2 border border-zinc-800 text-zinc-400 font-medium px-8 py-3.5 rounded-full hover:border-zinc-600 hover:text-white transition-all">
-                Explore more tools
-              </a>
-            </div>
+            ) : stage === 'result' ? (
+              <button type="button" onClick={() => document.getElementById('fp-unlock')?.scrollIntoView({ behavior: 'smooth', block: 'center' })} className={WHITE_BTN}>Get my full breakdown <ArrowRight className="h-4 w-4" /></button>
+            ) : (
+              <button type="button" onClick={() => start('close')} className={WHITE_BTN}>Pick my formats <ArrowRight className="h-4 w-4" /></button>
+            )}
           </div>
-        </Container>
+        </div>
       </section>
 
-      <Footer />
+      {/* Mobile: one tap to start once the hero is off screen */}
+      {stage === 'intro' && (
+        <div className={`fixed inset-x-0 bottom-0 z-40 border-t border-zinc-800 bg-[#0B0D12]/95 p-3 backdrop-blur transition-transform duration-300 md:hidden ${pastHero ? 'translate-y-0' : 'translate-y-full'}`}>
+          <button type="button" onClick={() => start('sticky')} className="flex w-full items-center justify-center gap-2 rounded-xl bg-white px-6 py-3.5 text-[15px] font-semibold text-zinc-900">
+            Pick my formats <ArrowRight className="h-4 w-4" />
+          </button>
+        </div>
+      )}
     </div>
   );
 }
