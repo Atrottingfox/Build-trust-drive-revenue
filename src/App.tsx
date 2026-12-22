@@ -76,6 +76,7 @@ const ProfitAnalyst = React.lazy(() => import('./pages/ProfitAnalyst'));
 const TheNextStage = React.lazy(() => import('./pages/TheNextStage'));
 const Offer = React.lazy(() => import('./pages/Offer'));
 const BrandDayOffer = React.lazy(() => import('./pages/BrandDayOffer'));
+const PartnerDay = React.lazy(() => import('./pages/PartnerDay'));
 const StrategyDay = React.lazy(() => import('./pages/StrategyDay'));
 const FoundingV5 = React.lazy(() => import('./pages/FoundingV5'));
 const OpenPage = React.lazy(() => import('./pages/OpenPage'));
@@ -223,6 +224,7 @@ export default function App() {
           <Route path="/thenextstage" element={<TheNextStage />} />
           <Route path="/offer" element={<Offer />} />
           <Route path="/brandday" element={<BrandDayOffer />} />
+          <Route path="/partnerday" element={<PartnerDay />} />
           {/* Sean, 11 Dec: /founding duplicate, focused on the day. */}
           <Route path="/strategyday" element={<StrategyDay />} />
           {/* Sean, 16 Nov: v5 is /founding. The old tests point at it. Old pages are in git (tag pre-founding-v5-live-*). */}

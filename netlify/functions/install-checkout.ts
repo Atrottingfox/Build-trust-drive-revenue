@@ -3,7 +3,7 @@ import { isTestContact, priceCents, realCents } from "./_pricing";
 import { GHL_API, GHL_VERSION } from "./_ghl";
 import { DAY61_OPTION } from "./_variants";
 import { installCents, splitTwo, brisbaneMonth } from "./_installPrice";
-import { contactPartner } from "./_partners";
+import { contactPartnerDay } from "./_partners";
 
 /*
   Takes the first of the two 90 Day Install payments.
@@ -83,8 +83,9 @@ const handler: Handler = async (event) => {
     const isTest = await isTestContact(contactId);
     /* Sean, 22 Dec: the price steps by month, and a partner's founder pays $10,000
        more whatever the month. See _installPrice.ts. */
-    const partner = await contactPartner(contactId);
-    const [firstCents, secondCents] = splitTwo(installCents(new Date(), !!partner));
+    const pd = await contactPartnerDay(contactId);
+    const partner = pd.partner;
+    const [firstCents, secondCents] = splitTwo(installCents(new Date(), pd.partnerDay));
     const chargeCents = isTest ? priceCents("INSTALL_PAYMENT_1_CENTS", true) : firstCents;
     if (!isTest) secondAmount = secondCents;
     /* The page states what the second payment will be. Left alone it would
@@ -157,6 +158,7 @@ const handler: Handler = async (event) => {
        verify-payment invoices exactly this. */
     form.set("metadata[install_2_cents]", String(secondAmount));
     form.set("metadata[price_month]", brisbaneMonth());
+    if (pd.partnerDay) form.set("metadata[partner_day]", "1");
     if (partner) form.set("metadata[partner]", partner.slug);
     if (contactId) {
       form.set("client_reference_id", String(contactId));

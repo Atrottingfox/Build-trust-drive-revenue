@@ -1,6 +1,6 @@
 import type { Handler } from "@netlify/functions";
 import { opsToStored } from "../../src/lib/formOptions";
-import { cleanSlug, findPartner, partnerTag } from "./_partners";
+import { PARTNER_DAY_TAG, cleanSlug, findPartner, partnerTag } from "./_partners";
 
 /* "First found you: instagram / reel (12 Dec), landed /hooks". Sean, 12 Dec: full lead tracking. */
 function touchLine(a: any): string | null {
@@ -135,6 +135,19 @@ export function cleanCtaSource(value: unknown): string {
     .toLowerCase()
     .replace(/[^a-z0-9_-]/g, "")
     .slice(0, 64);
+}
+
+/* The Slack line for a partner day, or for a partner's founder who applied on a
+   direct page instead (they pay $5,000 there, the pages are separate). */
+export function partnerLine(source: string, rawPartner: unknown): string | null {
+  const partner = findPartner(rawPartner);
+  const slug = cleanSlug(rawPartner);
+  if (source === "partnerday") {
+    if (partner) return `:handshake: *Partner day:* ${partner.name}'s founder. If you invite them, their payment page charges $10,000 and you owe ${partner.name} $5,000 within 7 days of the day.`;
+    return `:handshake: *Partner day, no partner named* ${slug ? `(link said "${slug}", not in the partner list)` : "(no partner in their link)"}. If you invite them, their payment page charges $10,000. Check who sent them before paying anyone, and add the partner to netlify/functions/_partners.ts.`;
+  }
+  if (partner || slug) return `*Partner link seen earlier:* ${partner ? partner.name : `"${slug}"`}. They applied on this page, not /partnerday, so they pay $5,000 and no partner is owed.`;
+  return null;
 }
 
 const handler: Handler = async (event) => {
@@ -592,12 +605,14 @@ const handler: Handler = async (event) => {
           /* Sean, 11 Dec: "one specifically so i know they've come through this funnel". */
           const tags = isOperator
             ? ["applied", "operator-intensive"]
-            : cleanSource === "strategyday" ? ["applied", "strategy-day-funnel"] : ["applied"];
+            : cleanSource === "strategyday" ? ["applied", "strategy-day-funnel"]
+            : cleanSource === "partnerday" ? ["applied", PARTNER_DAY_TAG] : ["applied"];
           /* Sean, 12 Dec: a lead magnet signup who later applies. */
           const magnets: string[] = Array.isArray(data.leadMagnets) ? data.leadMagnets.filter((m: unknown) => typeof m === "string" && /^[a-z-]{1,30}$/.test(m)) : [];
           if (!isOperator) for (const m of magnets) tags.push(`applied-after-${m}`);
-          /* Sean, 22 Dec: came through a partner's link, so /lock-in charges the partner price. */
-          const partner = isOperator ? null : findPartner(data.partner);
+          /* Sean, 22 Dec: the partner day is separate. Only an application from
+             /partnerday is one, and it records whose partner sent them. */
+          const partner = !isOperator && cleanSource === "partnerday" ? findPartner(data.partner) : null;
           if (partner) tags.push(partnerTag(partner.slug));
           const tagRes = await fetch(tagUrl, {
             method: "POST",
@@ -708,7 +723,9 @@ const handler: Handler = async (event) => {
               data.whatToFix ? `*What the Operator must own:* ${data.whatToFix}` : null,
             ] : [
               isApply
-                ? (cleanCtaSource(data.ctaSource) === 'strategyday' ? '*New Apply Now Lead from the STRATEGY DAY page*' : '*New Apply Now Lead*')
+                ? (cleanCtaSource(data.ctaSource) === 'strategyday' ? '*New Apply Now Lead from the STRATEGY DAY page*'
+                  : cleanCtaSource(data.ctaSource) === 'partnerday' ? '*New Apply Now Lead from the PARTNER DAY page ($10,000)*'
+                  : '*New Apply Now Lead*')
                 : '*New Brand Builder Day Application*',
               // Labels mirror the questions actually asked on /builder, in the
               // order the form asks them, so the alert reads like the form.
@@ -762,12 +779,8 @@ const handler: Handler = async (event) => {
               /* Sean, 12 Dec: lead magnets this browser opted into, and where they first found him. */
               Array.isArray(data.leadMagnets) && data.leadMagnets.length ? `*Lead magnet first:* ${data.leadMagnets.map((m: unknown) => String(m).replace(/[^a-z-]/g, "")).join(", ")}` : null,
               touchLine(data.attribution),
-              /* Sean, 22 Dec: the partner sells the day at $10k, Sean keeps $5k. */
-              findPartner(data.partner)
-                ? `:handshake: *Partner:* ${findPartner(data.partner)!.name}. If you invite them, their payment page charges $10,000 and you owe ${findPartner(data.partner)!.name} $5,000 within 7 days of the day.`
-                : cleanSlug(data.partner)
-                  ? `:warning: *Partner link not recognised:* "${cleanSlug(data.partner)}". Not tagged, so they would pay $5,000. Add the partner to netlify/functions/_partners.ts if this is one.`
-                  : null,
+              /* Sean, 22 Dec: the partner sells the day at $10k, Sean keeps $5k. Separate page, /partnerday. */
+              partnerLine(cleanCtaSource(data.ctaSource), data.partner),
               /*
                 The invitation link, ready to paste, and only for /builder.
 
