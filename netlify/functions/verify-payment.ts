@@ -71,15 +71,21 @@ async function scheduleSecondInstalment(
   stripeKey: string,
   customerId: string,
   contactId: string | null,
-  sessionId: string
+  sessionId: string,
+  /* install-checkout fixes the second payment when the checkout opens (Sean,
+     22 Dec: the price steps by month). Older sessions carry none and use the env. */
+  lockedCents?: string | null
 ): Promise<void> {
   /* The last step of the journey. A test contact is charged a dollar here too,
      otherwise the rehearsal ends with a real $5,000 invoice scheduled against
      a real card. */
   const isTest = await isTestContact(contactId);
+  const locked = Number(lockedCents);
   const amount = isTest
     ? String(priceCents("INSTALL_PAYMENT_2_CENTS", true))
-    : process.env.INSTALL_PAYMENT_2_CENTS;
+    : Number.isFinite(locked) && locked >= 10000
+      ? String(Math.round(locked))
+      : process.env.INSTALL_PAYMENT_2_CENTS;
   const days = Number(process.env.INSTALL_PAYMENT_2_DAYS) || 30;
   if (!amount) {
     console.error("INSTALL_PAYMENT_2_CENTS not set, second instalment NOT scheduled for", customerId);
@@ -404,7 +410,7 @@ const handler: Handler = async (event) => {
         retries and dunning, which nothing here would.
       */
       if (session.metadata?.payment === "install-1" && session.customer) {
-        await scheduleSecondInstalment(secret, String(session.customer), contactId, sessionId);
+        await scheduleSecondInstalment(secret, String(session.customer), contactId, sessionId, session.metadata?.install_2_cents);
 
         /*
           The email that has to arrive at this exact moment.

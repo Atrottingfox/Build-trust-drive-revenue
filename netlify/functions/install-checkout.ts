@@ -2,6 +2,8 @@ import type { Handler } from "@netlify/functions";
 import { isTestContact, priceCents, realCents } from "./_pricing";
 import { GHL_API, GHL_VERSION } from "./_ghl";
 import { DAY61_OPTION } from "./_variants";
+import { installCents, splitTwo, brisbaneMonth } from "./_installPrice";
+import { contactPartner } from "./_partners";
 
 /*
   Takes the first of the two 90 Day Install payments.
@@ -79,7 +81,12 @@ const handler: Handler = async (event) => {
     /* A test contact walks the whole journey for a dollar, this step included.
        Everybody else pays the real price, which never moves. */
     const isTest = await isTestContact(contactId);
-    const chargeCents = isTest ? priceCents("INSTALL_PAYMENT_1_CENTS", true) : await realCents("INSTALL_PAYMENT_1_CENTS", 500000);
+    /* Sean, 22 Dec: the price steps by month, and a partner's founder pays $10,000
+       more whatever the month. See _installPrice.ts. */
+    const partner = await contactPartner(contactId);
+    const [firstCents, secondCents] = splitTwo(installCents(new Date(), !!partner));
+    const chargeCents = isTest ? priceCents("INSTALL_PAYMENT_1_CENTS", true) : firstCents;
+    if (!isTest) secondAmount = secondCents;
     /* The page states what the second payment will be. Left alone it would
        promise $5,000 on a checkout charging a dollar, which makes the rehearsal
        useless for showing anybody. */
@@ -146,6 +153,11 @@ const handler: Handler = async (event) => {
     } else {
       form.set("customer_creation", "always");
     }
+    /* The second payment, fixed now so a change of month cannot move it.
+       verify-payment invoices exactly this. */
+    form.set("metadata[install_2_cents]", String(secondAmount));
+    form.set("metadata[price_month]", brisbaneMonth());
+    if (partner) form.set("metadata[partner]", partner.slug);
     if (contactId) {
       form.set("client_reference_id", String(contactId));
       form.set("metadata[ghl_contact_id]", String(contactId));
