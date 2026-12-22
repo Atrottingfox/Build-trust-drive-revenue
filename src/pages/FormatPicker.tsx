@@ -1,12 +1,15 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, Loader2, Lock } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { ArrowLeft, ArrowRight, Check, Crown, Eye, Lightbulb, Loader2, Mail, Megaphone, Target, TrendingUp, Users, AlertTriangle } from 'lucide-react';
 import SEO from '../components/SEO';
-import { Kicker, FacesMarquee, FacesRow, SeanBio } from '../components/lead/LeadBits';
+import Footer from '../components/Footer';
+import { Container } from '../components/ui/Container';
+import { GradientText } from '../components/ui/GradientText';
 import { trackCta } from '../lib/track';
 import { markLeadMagnet, readAttribution } from '../lib/attribution';
 import {
   FORMATS, JOBS, POSTS, RULES, SCORES, SOURCES, bottleneck, lineUp,
-  type Pick, type ScoreId, type SourceId,
+  type JobId, type Pick, type ScoreId, type SourceId,
 } from '../lib/formatPicker';
 
 /*
@@ -20,6 +23,11 @@ import {
 
   Every rule and line comes from Sean's pages (src/lib/formatPicker.ts says which). Words that
   are mine are marked MINE below, for Sean to keep or change.
+
+  Look: the free tool style the live tools share (/quiz, /diagnostic-tool, /congruence,
+  /belief-bridge): pill badge, centred headline with the second line in blue, stat boxes, blue
+  glowing start button, #111113 cards, gradient progress bar, the Apply / Explore more tools close.
+  Sean, 22 Dec: "this is not using the style we have defined."
 
   Tracking, same as /content-archetype: lead-magnet.ts kind optin, slug format-picker (GHL tags
   lead-magnet + lead-magnet-format-picker + src-<utm_source>, note, Slack), then kind interest,
@@ -55,30 +63,52 @@ const SCREENS: Screen[] = [
   { kind: 'media', kicker: 'Your media day', q: 'Do you have a set day to film, a media day?' },
 ];
 
-const H2 = ({ children }: { children: React.ReactNode }) => (
-  <h2 className="font-display text-3xl md:text-5xl font-extrabold tracking-[-0.03em] leading-[1.08] mt-3 [text-wrap:balance]">{children}</h2>
-);
-const Label = ({ children }: { children: React.ReactNode }) => (
-  <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-zinc-500">{children}</p>
-);
-function List({ items }: { items: string[] }) {
+/* ---------- the free tool parts (same classes as /quiz and /diagnostic-tool) ---------- */
+
+const CARD = 'bg-[#111113] border border-white/[0.06] rounded-2xl';
+const BLUE_BTN = 'inline-flex items-center justify-center gap-2 bg-gradient-to-r from-blue-600 to-blue-500 text-white font-semibold rounded-full hover:brightness-110 shadow-[0_0_30px_-5px_rgba(59,130,246,0.4)] transition-all';
+const SMALL = 'text-[11px] font-bold text-zinc-400 uppercase tracking-widest';
+const INPUT = 'w-full bg-white/[0.05] border border-white/[0.06] rounded-xl px-4 py-3 text-white placeholder:text-zinc-600 focus:border-blue-500/50 focus:ring-1 focus:ring-blue-500/20 focus:outline-none transition-all';
+
+type Look = { icon: React.ElementType; text: string; bg: string; border: string; glow: string };
+const JOB_LOOK: Record<JobId, Look> = {
+  attention: { icon: Eye, text: 'text-blue-400', bg: 'bg-blue-400/10', border: 'border-blue-400/20', glow: 'rgba(96,165,250,0.35)' },
+  alignment: { icon: Users, text: 'text-indigo-400', bg: 'bg-indigo-400/10', border: 'border-indigo-400/20', glow: 'rgba(129,140,248,0.35)' },
+  authorship: { icon: Lightbulb, text: 'text-amber-400', bg: 'bg-amber-400/10', border: 'border-amber-400/20', glow: 'rgba(251,191,36,0.3)' },
+  achievability: { icon: TrendingUp, text: 'text-emerald-400', bg: 'bg-emerald-400/10', border: 'border-emerald-400/20', glow: 'rgba(52,211,153,0.3)' },
+};
+const SCORE_ICON: Record<ScoreId, React.ElementType> = { clarity: Target, visibility: Megaphone, authority: Crown, quality: Users };
+const Tile = ({ look, size = 'w-10 h-10' }: { look: Look; size?: string }) => {
+  const I = look.icon;
+  return <div className={`${size} rounded-xl ${look.bg} ${look.border} border flex items-center justify-center flex-shrink-0`}><I className={`w-5 h-5 ${look.text}`} /></div>;
+};
+
+const Rule = () => <div className="w-10 h-[3px] bg-gradient-to-r from-blue-500 to-blue-400 rounded-full mx-auto mb-6" />;
+
+function Ticks({ items }: { items: string[] }) {
   return (
-    <ul className="space-y-3">
+    <ul className="space-y-2.5">
       {items.map((t) => (
-        <li key={t} className="flex gap-3 text-[16px] leading-relaxed text-zinc-300">
-          <Check className="mt-1 h-4 w-4 flex-shrink-0 text-zinc-500" /><span>{t}</span>
+        <li key={t} className="flex gap-2.5 text-sm text-zinc-300 leading-relaxed">
+          <Check className="w-4 h-4 text-blue-400 flex-shrink-0 mt-0.5" /><span>{t}</span>
         </li>
       ))}
     </ul>
   );
 }
 
-const LETTER = ['A', 'B', 'C', 'D', 'E', 'F'];
-const Letter = ({ on, n }: { on: boolean; n: number }) => (
-  <span className={`flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-[13px] font-bold ${on ? 'bg-zinc-900 text-white' : 'bg-zinc-800 text-zinc-400'}`}>{LETTER[n]}</span>
+const choice = (on: boolean) =>
+  `w-full text-left p-5 rounded-2xl border transition-all group ${on ? 'border-blue-500/30 bg-blue-500/[0.06]' : 'border-white/[0.06] bg-[#111113] hover:border-white/[0.12] hover:bg-white/[0.02]'}`;
+const Radio = ({ on }: { on: boolean }) => (
+  <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-all ${on ? 'border-blue-500 bg-blue-500' : 'border-zinc-600 group-hover:border-zinc-400'}`}>
+    {on && <Check className="w-3 h-3 text-white" />}
+  </div>
 );
-const option = (on: boolean) =>
-  `flex w-full items-center gap-4 rounded-xl border px-5 py-4 text-left text-[16px] md:text-[17px] transition ${on ? 'border-white bg-white text-zinc-900' : 'border-zinc-800 bg-zinc-900/60 text-zinc-200 hover:border-zinc-500'}`;
+const Box = ({ on }: { on: boolean }) => (
+  <div className={`w-5 h-5 rounded-md border-2 flex items-center justify-center flex-shrink-0 transition-all ${on ? 'border-blue-500 bg-blue-500' : 'border-zinc-600 group-hover:border-zinc-400'}`}>
+    {on && <Check className="w-3 h-3 text-white" strokeWidth={3} />}
+  </div>
+);
 
 /* ---------- the quiz ---------- */
 
@@ -88,6 +118,7 @@ function Quiz({ onFinish, onExit }: { onFinish: (a: Answers) => void; onExit: ()
   const timer = useRef<number>();
   const s = SCREENS[i];
   const total = SCREENS.length;
+  const pct = ((i + 1) / total) * 100;
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
   useEffect(() => { window.scrollTo({ top: 0 }); }, [i]);
@@ -100,75 +131,89 @@ function Quiz({ onFinish, onExit }: { onFinish: (a: Answers) => void; onExit: ()
   const toggle = (id: SourceId) => setA((p) => ({ ...p, have: p.have.includes(id) ? p.have.filter((x) => x !== id) : [...p.have, id] }));
 
   return (
-    <section className="min-h-[100svh] pt-28 pb-20 md:pt-36">
-      <div className="max-w-2xl mx-auto px-5">
-        <div className="flex items-center justify-between text-[14px] text-zinc-500">
-          <button type="button" onClick={() => (i === 0 ? onExit() : setI(i - 1))} className="inline-flex items-center gap-1.5 hover:text-white transition">
-            <ArrowLeft className="h-4 w-4" /> Back
-          </button>
-          <span className="tabular-nums">{i + 1} of {total}</span>
+    <>
+      <div className="pb-6">
+        <div className="flex items-center justify-between mb-2">
+          <span className="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">Question {i + 1} of {total}</span>
+          <span className="text-[11px] font-semibold text-zinc-600">{Math.round(pct)}%</span>
         </div>
-        <div className="mt-4 h-1 overflow-hidden rounded-full bg-zinc-800">
-          <div className="h-full rounded-full bg-white transition-all duration-300" style={{ width: `${((i + 1) / total) * 100}%` }} />
+        <div className="h-1 bg-white/[0.04] rounded-full overflow-hidden">
+          <motion.div className="h-full bg-gradient-to-r from-blue-600 to-indigo-500 rounded-full" initial={false} animate={{ width: `${pct}%` }} transition={{ duration: 0.4 }} />
         </div>
+      </div>
 
-        <div key={i} className="mt-14">
-          <Kicker>{s.kicker}</Kicker>
-          <h1 className="mt-3 font-display text-3xl md:text-4xl font-extrabold tracking-[-0.03em] leading-[1.12] [text-wrap:balance]">{s.q}</h1>
+      <AnimatePresence mode="wait">
+        <motion.div key={i} initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 }} transition={{ duration: 0.25 }} className="pt-4">
+          <div className="mb-8">
+            {s.kind === 'score' ? (
+              <div className="flex items-center gap-3 mb-4">
+                <Tile look={{ ...JOB_LOOK.attention, icon: SCORE_ICON[s.id] }} />
+                <span className="text-sm font-bold tracking-widest uppercase text-blue-400">{s.kicker}</span>
+              </div>
+            ) : <p className="text-sm font-bold tracking-widest uppercase text-blue-400 mb-3">{s.kicker}</p>}
+            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-white">{s.q}</h2>
+            {s.kind === 'week' && <p className="text-sm text-zinc-500 mt-2">Tick every one. Each is a format ready to run.</p>}
+          </div>
 
           {s.kind === 'posts' && (
-            <div className="mt-10 space-y-3">
-              {POSTS.map((p, n) => (
-                <button key={p.id} type="button" onClick={() => advance({ ...a, posts: p.id })} className={option(a.posts === p.id)}><Letter on={a.posts === p.id} n={n} />{p.label}</button>
+            <div className="space-y-3">
+              {POSTS.map((p) => (
+                <button key={p.id} type="button" onClick={() => advance({ ...a, posts: p.id })} className={choice(a.posts === p.id)}>
+                  <div className="flex items-center gap-4"><Radio on={a.posts === p.id} /><p className="text-[15px] font-semibold text-white">{p.label}</p></div>
+                </button>
               ))}
             </div>
           )}
 
           {s.kind === 'score' && (
             <>
-              <div className="mt-10 grid grid-cols-5 gap-2">
+              <div className="grid grid-cols-5 gap-2 sm:gap-3">
                 {[1, 2, 3, 4, 5].map((n) => {
                   const on = a.scores[s.id] === n;
                   return (
                     <button key={n} type="button" onClick={() => advance({ ...a, scores: { ...a.scores, [s.id]: n } })}
-                      className={`h-16 rounded-xl border text-[20px] font-bold tabular-nums transition ${on ? 'border-white bg-white text-zinc-900' : 'border-zinc-800 bg-zinc-900/60 text-zinc-200 hover:border-zinc-500'}`}>{n}</button>
+                      className={`h-16 sm:h-20 rounded-2xl border text-2xl font-bold tabular-nums transition-all ${on ? 'border-blue-500/40 bg-blue-500/[0.12] text-white shadow-[0_0_30px_-8px_rgba(59,130,246,0.5)]' : 'border-white/[0.06] bg-[#111113] text-zinc-300 hover:border-white/[0.12] hover:text-white'}`}>{n}</button>
                   );
                 })}
               </div>
-              <div className="mt-3 flex justify-between text-[13px] text-zinc-500"><span>1 is no</span><span>5 is yes</span></div>
+              <div className="mt-3 flex justify-between text-xs text-zinc-500"><span>1 is no</span><span>5 is yes</span></div>
             </>
           )}
 
           {s.kind === 'week' && (
             <>
-              <p className="mt-4 text-[16px] text-zinc-400">Tick every one. Each is a format ready to run.</p>
-              <div className="mt-8 space-y-3">
+              <div className="space-y-3">
                 {SOURCES.map((src) => {
                   const on = a.have.includes(src.id);
                   return (
-                    <button key={src.id} type="button" onClick={() => toggle(src.id)} aria-pressed={on}
-                      className={`flex w-full items-center gap-4 rounded-xl border px-5 py-4 text-left text-[16px] md:text-[17px] ${on ? 'border-white bg-zinc-900 text-white' : 'border-zinc-800 bg-zinc-900/60 text-zinc-300 hover:border-zinc-500'}`}>
-                      <span className={`flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-md border ${on ? 'border-white bg-white text-zinc-900' : 'border-zinc-600'}`}>{on && <Check className="h-4 w-4" strokeWidth={3} />}</span>
-                      <span>{src.label}</span>
+                    <button key={src.id} type="button" onClick={() => toggle(src.id)} aria-pressed={on} className={choice(on)}>
+                      <div className="flex items-center gap-4"><Box on={on} /><p className="text-[15px] font-semibold text-white">{src.label}</p></div>
                     </button>
                   );
                 })}
               </div>
-              <button type="button" onClick={() => setI(i + 1)} className="mt-8 flex w-full items-center justify-center gap-2 rounded-xl bg-white px-6 py-4 text-[16px] font-semibold text-zinc-900 transition hover:bg-zinc-200">
-                {a.have.length ? 'Next' : 'None of these yet'} <ArrowRight className="h-4 w-4" />
+              <button type="button" onClick={() => setI(i + 1)} className={`${BLUE_BTN} w-full mt-8 px-6 py-4 text-base`}>
+                {a.have.length ? 'Next' : 'None of these yet'} <ArrowRight className="w-4 h-4" />
               </button>
             </>
           )}
 
           {s.kind === 'media' && (
-            <div className="mt-10 space-y-3">
-              <button type="button" onClick={() => advance({ ...a, media: true })} className={option(a.media === true)}><Letter on={a.media === true} n={0} />Yes</button>
-              <button type="button" onClick={() => advance({ ...a, media: false })} className={option(a.media === false)}><Letter on={a.media === false} n={1} />Not yet</button>
+            <div className="space-y-3">
+              {([[true, 'Yes'], [false, 'Not yet']] as const).map(([v, label]) => (
+                <button key={label} type="button" onClick={() => advance({ ...a, media: v })} className={choice(a.media === v)}>
+                  <div className="flex items-center gap-4"><Radio on={a.media === v} /><p className="text-[15px] font-semibold text-white">{label}</p></div>
+                </button>
+              ))}
             </div>
           )}
-        </div>
-      </div>
-    </section>
+
+          <button type="button" onClick={() => (i === 0 ? onExit() : setI(i - 1))} className="mt-6 text-sm text-zinc-500 hover:text-zinc-300 transition-colors flex items-center gap-1.5">
+            <ArrowLeft className="w-3.5 h-3.5" /> Back
+          </button>
+        </motion.div>
+      </AnimatePresence>
+    </>
   );
 }
 
@@ -201,17 +246,17 @@ function UnlockForm({ onDone, mountedAt, topic }: { onDone: (name: string, email
     onDone(name.trim(), clean);
   };
 
-  const input = 'w-full rounded-xl border border-zinc-700/80 bg-zinc-900/70 px-4 py-3.5 text-[16px] text-white placeholder:text-zinc-500 focus:border-zinc-300 focus:outline-none transition';
   return (
     <form onSubmit={submit} className="space-y-3" noValidate>
       <div className="grid gap-3 sm:grid-cols-2">
-        <input type="text" name="name" autoComplete="given-name" placeholder="First name" value={name} onChange={(e) => setName(e.target.value)} className={input} />
-        <input type="email" name="email" autoComplete="email" inputMode="email" placeholder="Email" value={email} required onChange={(e) => { setEmail(e.target.value); if (error) setError(''); }} className={input} />
+        <input type="text" name="name" autoComplete="given-name" placeholder="First name" value={name} onChange={(e) => setName(e.target.value)} className={INPUT} />
+        <input type="email" name="email" autoComplete="email" inputMode="email" placeholder="you@company.com" value={email} required onChange={(e) => { setEmail(e.target.value); if (error) setError(''); }} className={INPUT} />
       </div>
-      {error && <p className="text-[14px] text-red-400">{error}</p>}
-      <button type="submit" disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-xl bg-white px-6 py-4 text-[16px] font-semibold text-zinc-900 transition hover:bg-zinc-200 disabled:opacity-60">
-        {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <>Get my full breakdown <ArrowRight className="h-4 w-4" /></>}
+      {error && <p className="text-sm text-red-400">{error}</p>}
+      <button type="submit" disabled={busy} className={`${BLUE_BTN} w-full px-6 py-3.5 disabled:opacity-60`}>
+        {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <>Get my full breakdown <ArrowRight className="w-4 h-4" /></>}
       </button>
+      <p className="text-xs text-zinc-600 text-center">No spam. Just your breakdown.</p>
     </form>
   );
 }
@@ -220,39 +265,55 @@ function UnlockForm({ onDone, mountedAt, topic }: { onDone: (name: string, email
 
 function Row({ p, open }: { p: Pick; open: boolean }) {
   const f = p.format;
+  const look = JOB_LOOK[p.job.id];
   return (
-    <div className="border-t border-zinc-800/70 py-8">
-      <Label>{p.job.name} - {p.job.type}. "{p.job.says}"</Label>
-      {f ? (
-        <>
-          <p className="mt-3 font-display text-3xl md:text-4xl font-extrabold tracking-[-0.03em]">{f.name}</p>
-          <p className="mt-1.5 text-[15px] text-zinc-500">{f.mode}</p>
-          {open && (
-            <div className="mt-5 space-y-3 text-[16px] leading-relaxed">
-              <p className="text-zinc-200">{f.what}</p>
-              <p className="text-zinc-400"><span className="font-semibold text-zinc-200">Filmed from:</span> {f.filmedFrom}</p>
-              {f.example && (
-                <a href={f.example.url} target="_blank" rel="noreferrer" onClick={() => trackCta(`lm-${SLUG}-example`)} className="group mt-2 flex items-start justify-between gap-4 rounded-xl border border-zinc-800 px-5 py-4 hover:border-zinc-600 transition">
-                  <span><span className="block text-[15px] font-semibold text-white">{f.example.title}</span><span className="mt-1 block text-[13px] text-zinc-500">{f.example.who}</span></span>
-                  <ArrowRight className="mt-1 h-4 w-4 flex-shrink-0 text-zinc-500 group-hover:text-white" />
-                </a>
+    <div className={`${CARD} p-5 sm:p-6 ${f ? '' : 'border-dashed !border-amber-500/20'}`} style={f ? { boxShadow: `0 0 50px -28px ${look.glow}` } : undefined}>
+      <div className="flex items-start gap-4">
+        <Tile look={look} size="w-11 h-11" />
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-3">
+            <p className={`text-[11px] font-bold uppercase tracking-widest ${look.text}`}>{p.job.name} - {p.job.type}</p>
+            {f ? (
+              <span className={`ml-auto text-[10px] font-bold tracking-wider uppercase px-3 py-1 rounded-full ${look.bg} ${look.text} border ${look.border}`}>{f.mode}</span>
+            ) : (
+              <span className="ml-auto text-[10px] font-bold tracking-wider uppercase px-3 py-1 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20">Gap</span>
+            )}
+          </div>
+          <p className="text-xs text-zinc-500 mt-1">"{p.job.says}"</p>
+          {f ? (
+            <>
+              <h3 className="text-xl sm:text-2xl font-bold text-white mt-3">{f.name}</h3>
+              {open && (
+                <div className="mt-4 space-y-3">
+                  <p className="text-sm text-zinc-300 leading-relaxed">{f.what}</p>
+                  <p className="text-sm text-zinc-400 leading-relaxed"><span className="font-semibold text-zinc-200">Filmed from:</span> {f.filmedFrom}</p>
+                  {f.example && (
+                    <a href={f.example.url} target="_blank" rel="noreferrer" onClick={() => trackCta(`lm-${SLUG}-example`)} className="group flex items-start justify-between gap-4 bg-white/[0.03] border border-white/[0.06] rounded-xl px-4 py-3 hover:border-blue-500/30 transition-all">
+                      <span><span className="block text-sm font-semibold text-white">{f.example.title}</span><span className="mt-0.5 block text-xs text-zinc-500">{f.example.who}</span></span>
+                      <ArrowRight className="mt-1 w-4 h-4 flex-shrink-0 text-zinc-500 group-hover:text-blue-400" />
+                    </a>
+                  )}
+                  {p.alsoReady.length > 0 && <p className="text-xs text-zinc-500">Also ready to run: {p.alsoReady.map((x) => x.name).join(', ')}.</p>}
+                </div>
               )}
-              {p.alsoReady.length > 0 && <p className="text-[14px] text-zinc-500">Also ready to run: {p.alsoReady.map((x) => x.name).join(', ')}.</p>}
-            </div>
+            </>
+          ) : (
+            <>
+              {/* MINE: the empty job line. The rule under it is his. */}
+              <h3 className="text-xl sm:text-2xl font-bold text-zinc-300 mt-3">Nothing in your week feeds this yet</h3>
+              <div className="mt-3 flex items-start gap-2 bg-amber-500/[0.05] border border-amber-500/10 rounded-xl px-3.5 py-2.5">
+                <AlertTriangle className="w-4 h-4 text-amber-400 flex-shrink-0 mt-0.5" />
+                <p className="text-sm text-zinc-400">{RULES.nothing}</p>
+              </div>
+              {open && (
+                <div className="mt-3 space-y-1.5 text-sm text-zinc-400 leading-relaxed">
+                  {p.feeds.map((x) => <p key={x.name}><span className="font-semibold text-zinc-200">{x.name}</span> ({x.mode.toLowerCase()}) is filmed from {x.filmedFrom}</p>)}
+                </div>
+              )}
+            </>
           )}
-        </>
-      ) : (
-        <>
-          {/* MINE: the empty job line. The rule under it is his. */}
-          <p className="mt-3 font-display text-3xl md:text-4xl font-extrabold tracking-[-0.03em] text-zinc-500">Nothing in your week feeds this yet</p>
-          <p className="mt-2 text-[15px] text-zinc-500">{RULES.nothing}</p>
-          {open && (
-            <div className="mt-5 space-y-2 text-[15px] leading-relaxed text-zinc-400">
-              {p.feeds.map((x) => <p key={x.name}><span className="font-semibold text-zinc-200">{x.name}</span> ({x.mode.toLowerCase()}) is filmed from {x.filmedFrom}</p>)}
-            </div>
-          )}
-        </>
-      )}
+        </div>
+      </div>
     </div>
   );
 }
@@ -265,93 +326,75 @@ function Result({ a, unlocked, onUnlock, mountedAt, onRetake }: { a: Answers; un
   const picks = useMemo(() => lineUp(count, new Set(a.have), !!a.media), [count, a.have, a.media]);
   useEffect(() => { window.scrollTo({ top: 0 }); }, []);
 
-  const section = 'border-t border-zinc-800/60 py-16 md:py-20';
   return (
-    <>
-      {/* FREE: the bottleneck, beside the four scores */}
-      <section className="pt-28 pb-16 md:pt-36 md:pb-20">
-        <div className="max-w-6xl mx-auto px-5 lg:px-8 grid gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16 items-start">
-          <div>
-            <Kicker>Your bottleneck</Kicker>
-            <h1 className="mt-4 font-display text-5xl md:text-7xl font-extrabold tracking-[-0.04em] leading-[0.98]">{b.name}.</h1>
-            <p className="mt-6 max-w-xl text-[17px] leading-relaxed text-zinc-400">{bn.tie ? RULES.tie : b.q}</p>
-          </div>
-          <div className="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-6 md:p-8">
-            <Kicker>Your four scores</Kicker>
-            <div className="mt-6 space-y-4">
-              {SCORES.map((s) => (
-                <div key={s.id}>
-                  <div className="flex items-baseline justify-between text-[15px]">
-                    <span className={s.id === bn.id ? 'font-semibold text-white' : 'text-zinc-400'}>{s.name}</span>
-                    <span className="tabular-nums text-zinc-500">{scores[s.id]} of 5</span>
-                  </div>
-                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-zinc-800">
-                    <div className={`h-full rounded-full ${s.id === bn.id ? 'bg-white' : 'bg-zinc-500'}`} style={{ width: `${(scores[s.id] / 5) * 100}%` }} />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
+    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
+      <div className="text-center mb-8">
+        <h1 className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight leading-[0.95] mb-4">
+          <span className="text-white">Your bottleneck is</span><br />
+          <GradientText>{b.name}.</GradientText>
+        </h1>
+        <p className="text-base text-zinc-400 max-w-lg mx-auto leading-relaxed">{bn.tie ? RULES.tie : b.q}</p>
+      </div>
 
-      {/* FREE: the line up, names only */}
-      <section className={section}>
-        <div className="max-w-6xl mx-auto px-5 lg:px-8">
-          <div className="max-w-3xl">
-            <Kicker>Your format line up</Kicker>
-            <H2>{count > 4 ? `${count} formats. Start with these 4.` : `${count} formats.`}</H2>
-            <p className="mt-5 text-[17px] leading-relaxed text-zinc-400">{count === 3 ? RULES.howMany[0] : RULES.howMany[1]}</p>
-          </div>
-          <div className="mt-10">{picks.map((p) => <Row key={p.job.id} p={p} open={unlocked} />)}</div>
-        </div>
-      </section>
+      {/* The four scores, as the tool's stat boxes */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-12">
+        {SCORES.map((s, n) => {
+          const I = SCORE_ICON[s.id];
+          const low = s.id === bn.id;
+          return (
+            <motion.div key={s.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, delay: 0.1 + n * 0.06 }}
+              className={`rounded-2xl border p-5 text-center ${low ? 'bg-blue-500/[0.08] border-blue-500/40' : 'bg-[#111113] border-white/[0.06]'}`}
+              style={low ? { boxShadow: '0 0 40px -12px rgba(59,130,246,0.55)' } : undefined}>
+              <I className={`w-5 h-5 mx-auto mb-3 ${low ? 'text-blue-400' : 'text-zinc-600'}`} />
+              <p className={`text-3xl sm:text-4xl font-black tabular-nums ${low ? 'text-white' : 'text-zinc-300'}`}>{scores[s.id]}<span className="text-base font-bold text-zinc-600">/5</span></p>
+              <p className={`text-xs mt-1 ${low ? 'text-blue-300 font-semibold' : 'text-zinc-500'}`}>{s.name}</p>
+            </motion.div>
+          );
+        })}
+      </div>
+
+      {/* The line up */}
+      <div className="text-center mb-6">
+        <Rule />
+        <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-white">{count > 4 ? `${count} formats. Start with these 4.` : `${count} formats.`}</h2>
+        <p className="text-sm text-zinc-500 max-w-lg mx-auto mt-2 leading-relaxed">{count === 3 ? RULES.howMany[0] : RULES.howMany[1]}</p>
+      </div>
+      <div className="space-y-3">
+        {picks.map((p, n) => (
+          <motion.div key={p.job.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, delay: 0.3 + n * 0.08 }}>
+            <Row p={p} open={unlocked} />
+          </motion.div>
+        ))}
+      </div>
 
       {!unlocked ? (
-        /* LOCKED: what the email opens */
-        <section className={section}>
-          <div className="max-w-6xl mx-auto px-5 lg:px-8 grid gap-12 lg:grid-cols-2 lg:gap-16 items-center">
-            <div className="relative select-none" aria-hidden>
-              <div className="space-y-4 blur-[6px] opacity-60">
-                {[...picks.filter((p) => p.format).map((p) => p.format!.name), `The next 30 days for ${b.name}`, 'Before you lock in a format', 'Review and change'].map((t) => (
-                  <div key={t} className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-5">
-                    <p className="font-semibold text-white">{t}</p>
-                    <div className="mt-3 h-2 w-3/4 rounded bg-zinc-800" />
-                    <div className="mt-2 h-2 w-1/2 rounded bg-zinc-800" />
-                  </div>
-                ))}
-              </div>
-              <span className="absolute inset-0 flex items-center justify-center">
-                <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-[13px] font-semibold text-zinc-900"><Lock className="h-4 w-4" /> Full breakdown</span>
-              </span>
+        <div className="bg-[#111113] border border-blue-500/20 rounded-2xl p-6 sm:p-8 mt-8 relative overflow-hidden" style={{ boxShadow: '0 0 60px -20px rgba(59,130,246,0.35)' }}>
+          <div className="absolute inset-0 bg-gradient-to-br from-blue-500/[0.04] to-transparent pointer-events-none" />
+          <div className="relative">
+            <div className="w-12 h-12 rounded-2xl bg-blue-500/[0.08] border border-blue-500/[0.15] flex items-center justify-center mx-auto mb-4">
+              <Mail className="w-5 h-5 text-blue-400" />
             </div>
-            <div>
-              <Kicker>The full breakdown</Kicker>
-              <H2>What each format is, what it's filmed from, and an example done well.</H2>
-              <p className="mt-5 text-[17px] text-zinc-400">Plus what the next 30 days are about for {b.name}.</p>
-              <div className="mt-8"><UnlockForm onDone={onUnlock} mountedAt={mountedAt} topic={bn.id} /></div>
-            </div>
+            <h3 className="text-2xl font-bold text-white text-center mb-2">Get the full breakdown</h3>
+            <p className="text-sm text-zinc-400 text-center max-w-md mx-auto leading-relaxed mb-6">What each format is, what it's filmed from, and an example done well. Plus what the next 30 days are about for {b.name}.</p>
+            <UnlockForm onDone={onUnlock} mountedAt={mountedAt} topic={bn.id} />
           </div>
-        </section>
+        </div>
       ) : (
-        <>
-          <section className={section}>
-            <div className="max-w-6xl mx-auto px-5 lg:px-8 max-w-3xl">
-              <Kicker>The next 30 days are about</Kicker>
-              <H2>{b.next}.</H2>
-            </div>
-          </section>
-          <section className={section}>
-            <div className="max-w-6xl mx-auto px-5 lg:px-8 grid gap-12 md:grid-cols-2">
-              <div><Kicker>Before you lock in a format</Kicker><div className="mt-6"><List items={RULES.checks} /></div></div>
-              <div><Kicker>Capture or create</Kicker><p className="mt-6 text-[16px] leading-relaxed text-zinc-300">{RULES.capture}</p></div>
-              <div><Kicker>Review and change</Kicker><div className="mt-6"><List items={[...RULES.review, RULES.addMore]} /></div></div>
-              <div className="flex items-end"><button type="button" onClick={onRetake} className="text-[14px] text-zinc-500 underline underline-offset-4 hover:text-white">Take it again</button></div>
-            </div>
-          </section>
-        </>
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }} className="mt-8 space-y-3">
+          <div className="bg-blue-500/[0.06] border border-blue-500/20 rounded-2xl p-6" style={{ boxShadow: '0 0 50px -20px rgba(59,130,246,0.35)' }}>
+            <p className="text-[11px] font-bold tracking-widest uppercase text-blue-300/80 mb-2">The next 30 days are about</p>
+            <p className="text-lg text-white font-semibold leading-snug">{b.next}.</p>
+          </div>
+          <div className={`${CARD} p-6`}><h4 className={`${SMALL} mb-3`}>Before you lock in a format</h4><Ticks items={RULES.checks} /></div>
+          <div className={`${CARD} p-6`}><h4 className={`${SMALL} mb-2`}>Capture or create</h4><p className="text-sm text-zinc-400 leading-relaxed">{RULES.capture}</p></div>
+          <div className={`${CARD} p-6`}><h4 className={`${SMALL} mb-3`}>Review and change</h4><Ticks items={[...RULES.review, RULES.addMore]} /></div>
+        </motion.div>
       )}
-    </>
+
+      <div className="text-center mt-8">
+        <button type="button" onClick={onRetake} className="text-sm text-zinc-600 hover:text-zinc-400 transition-colors">Retake the format picker</button>
+      </div>
+    </motion.div>
   );
 }
 
@@ -377,90 +420,123 @@ export default function FormatPicker() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0B0D12] text-white">
-      {/* MINE: the title, description, kicker, headline and the line under it. His RULES.why line sits under The four jobs. Layout is the /content-archetype free tool layout. */}
+    <div className="min-h-screen bg-base text-white">
+      {/* MINE: the title, description, pill, stat labels, "Your bottleneck is", the gate line and
+          the close heading. Headline is mine too. The line under the headline is his (RULES.why). */}
       <SEO
         title="Format Picker | The Authority Engine"
         description="Seven questions. Your bottleneck, how many formats to run, and which ones your week already feeds."
         path="/format-picker"
       />
+      <div className="fixed top-0 left-0 right-0 z-[60] gradient-border-top" />
 
-      {stage === 'quiz' && <Quiz onFinish={finish} onExit={() => setStage('intro')} />}
-      {stage === 'result' && answers && <Result a={answers} unlocked={unlocked} onUnlock={() => setUnlocked(true)} mountedAt={mountedAt} onRetake={() => { setAnswers(null); setStage('quiz'); }} />}
+      {/* Header: the pill */}
+      <section className="pt-32 pb-4 px-4 relative overflow-hidden">
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[600px] bg-[radial-gradient(ellipse_at_50%_0%,rgba(59,130,246,0.08)_0%,rgba(99,102,241,0.03)_40%,transparent_70%)] pointer-events-none" />
+        <Container className="relative">
+          <div className="max-w-2xl mx-auto text-center">
+            <motion.div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-blue-500/20 bg-blue-500/[0.06] mb-6" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
+              <div className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse" />
+              <span className="text-sm text-blue-300/90 font-medium">Format Picker</span>
+            </motion.div>
+          </div>
+        </Container>
+      </section>
 
-      {stage === 'intro' && (
-        <>
-          {/* HERO: question 1 beside the headline. Clicking it starts. */}
-          <section className="relative overflow-hidden pt-28 pb-16 md:pt-36 md:pb-24">
-            <div className="max-w-6xl mx-auto px-5 lg:px-8 grid gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 items-center">
-              <div>
-                <Kicker>Free tool, {SCREENS.length} questions, about 2 minutes</Kicker>
-                <h1 className="mt-4 font-display text-4xl md:text-6xl font-extrabold tracking-[-0.035em] leading-[1.02] [text-wrap:balance]">Which formats should you be running?</h1>
-                <p className="mt-6 max-w-xl text-lg md:text-xl leading-relaxed text-zinc-400">Find your bottleneck, how many formats to run, and which ones your week already feeds.</p>
-                <button type="button" onClick={start} className="mt-9 inline-flex items-center gap-2 rounded-xl bg-white px-7 py-4 text-[16px] font-semibold text-zinc-900 transition hover:bg-zinc-200">
-                  Pick my formats <ArrowRight className="h-4 w-4" />
-                </button>
-                <div className="mt-8"><FacesRow /></div>
-              </div>
-              <button type="button" onClick={start} className="group text-left rounded-2xl border border-zinc-800 bg-zinc-900/50 p-6 md:p-8 transition hover:border-zinc-600">
-                <Kicker>Question 1 of {SCREENS.length}</Kicker>
-                <p className="mt-3 font-display text-2xl md:text-3xl font-extrabold tracking-[-0.02em] leading-tight">{SCREENS[0].q}</p>
-                <div className="mt-6 space-y-3">
-                  {POSTS.slice(0, 4).map((o, n) => (
-                    <span key={o.id} className="flex items-center gap-4 rounded-xl border border-zinc-800 bg-zinc-900/70 px-5 py-4 text-[16px] text-zinc-200 transition group-hover:border-zinc-600">
-                      <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-zinc-800 text-[13px] font-bold text-zinc-400">{LETTER[n]}</span>
-                      {o.label}
-                    </span>
+      <section className="px-4 pb-16">
+        <Container>
+          <div className="max-w-2xl mx-auto">
+            {stage === 'intro' && (
+              <div className="text-center">
+                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
+                  <h1 className="text-5xl sm:text-6xl md:text-7xl font-black tracking-tight leading-[0.95] mb-6">
+                    <span className="text-white">Which formats</span><br />
+                    <GradientText>should you be running?</GradientText>
+                  </h1>
+                  <p className="text-base text-zinc-400 max-w-lg mx-auto leading-relaxed mb-10">{RULES.why}</p>
+                </motion.div>
+
+                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.15 }} className="grid grid-cols-3 gap-3 sm:gap-4 mb-10">
+                  {[
+                    { value: String(SCREENS.length), label: 'Questions' },
+                    { value: String(JOBS.length), label: 'Content jobs' },
+                    { value: '~2m', label: 'To complete' },
+                  ].map((st) => (
+                    <div key={st.label} className={`${CARD} p-4 sm:p-6`}>
+                      <p className="text-2xl sm:text-3xl font-bold text-white mb-1">{st.value}</p>
+                      <p className="text-xs sm:text-sm text-zinc-500">{st.label}</p>
+                    </div>
                   ))}
-                </div>
-              </button>
-            </div>
-          </section>
+                </motion.div>
 
-          {/* THE FOUR JOBS */}
-          <section className="border-t border-zinc-800/60 py-20 md:py-28">
-            <div className="max-w-6xl mx-auto px-5 lg:px-8">
-              <div className="max-w-3xl">
-                <Kicker>The four jobs</Kicker>
-                <H2>Pick the job first, then the format inside it.</H2>
-                <p className="mt-5 text-lg md:text-xl text-zinc-400">{RULES.why}</p>
+                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.3 }}>
+                  <button type="button" onClick={start} className={`${BLUE_BTN} px-8 py-4 text-lg`}>
+                    Pick my formats <ArrowRight className="w-5 h-5" />
+                  </button>
+                  <p className="text-xs text-zinc-600 mt-6">No email required to start.</p>
+                </motion.div>
               </div>
-              <div className="mt-12 grid gap-px overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-800 sm:grid-cols-2 lg:grid-cols-4">
+            )}
+
+            {stage === 'quiz' && <Quiz onFinish={finish} onExit={() => setStage('intro')} />}
+            {stage === 'result' && answers && <Result a={answers} unlocked={unlocked} onUnlock={() => setUnlocked(true)} mountedAt={mountedAt} onRetake={() => { setAnswers(null); setStage('quiz'); }} />}
+          </div>
+        </Container>
+      </section>
+
+      {/* The four jobs, under the start */}
+      {stage === 'intro' && (
+        <section className="py-20 border-t border-zinc-800/60 px-4">
+          <Container>
+            <div className="max-w-2xl mx-auto">
+              <div className="text-center mb-10">
+                <Rule />
+                <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">The four jobs</h2>
+              </div>
+              <div className="space-y-3">
                 {JOBS.map((j) => (
-                  <div key={j.id} className="bg-[#0B0D12] p-5 md:p-6">
-                    <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-zinc-500">{j.name} - {j.type}</p>
-                    <p className="mt-2 text-[19px] font-bold">"{j.says}"</p>
-                    <p className="mt-3 text-[14px] leading-snug text-zinc-500">{FORMATS.filter((f) => f.job === j.id).map((f) => f.name).join(', ')}</p>
+                  <div key={j.id} className={`${CARD} p-5 flex items-start gap-4`}>
+                    <Tile look={JOB_LOOK[j.id]} size="w-11 h-11" />
+                    <div>
+                      <p className={`text-[11px] font-bold uppercase tracking-widest ${JOB_LOOK[j.id].text}`}>{j.name} - {j.type}</p>
+                      <p className="text-lg font-bold text-white mt-1">"{j.says}"</p>
+                      <div className="flex flex-wrap gap-1.5 mt-3">
+                        {FORMATS.filter((f) => f.job === j.id).map((f) => (
+                          <span key={f.name} className="text-xs font-medium text-zinc-400 bg-white/[0.04] border border-white/[0.06] px-2.5 py-1 rounded-lg">{f.name}</span>
+                        ))}
+                      </div>
+                    </div>
                   </div>
                 ))}
               </div>
             </div>
-          </section>
-
-          <FacesMarquee />
-          <SeanBio />
-
-          {/* CLOSE */}
-          <section className="border-t border-zinc-800/60 py-20 md:py-28 text-center">
-            <div className="max-w-3xl mx-auto px-5">
-              <H2>Every piece does one job.</H2>
-              <button type="button" onClick={start} className="mt-10 inline-flex items-center gap-2 rounded-xl bg-white px-7 py-4 text-[16px] font-semibold text-zinc-900 transition hover:bg-zinc-200">
-                Pick my formats <ArrowRight className="h-4 w-4" />
-              </button>
-            </div>
-          </section>
-        </>
-      )}
-
-      {stage === 'result' && answers && unlocked && (
-        <section className="border-t border-zinc-800/60 py-20 md:py-28 text-center">
-          <div className="max-w-3xl mx-auto px-5">
-            <a href={`/builder?src=${SLUG}`} onClick={() => trackCta(`lm-${SLUG}-apply`)} className="inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 text-[15px] font-semibold text-zinc-900 transition hover:bg-zinc-200">
-              Apply now <ArrowRight className="h-4 w-4" />
-            </a>
-          </div>
+          </Container>
         </section>
       )}
+
+      {/* Close, same block as /quiz and /congruence */}
+      <section className="py-20 border-t border-zinc-800/60 px-4">
+        <Container>
+          <div className="max-w-2xl mx-auto text-center">
+            <Rule />
+            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight mb-4">Want help running yours?</h2>
+            <p className="text-zinc-400 mb-8 leading-relaxed">
+              The Authority Engine is a consulting partnership that turns your expertise into a content system. Brand, positioning, strategy, and the frameworks to ship consistently.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <a href={`/builder?src=${SLUG}`} onClick={() => trackCta(`lm-${SLUG}-apply`)}
+                className="inline-flex items-center justify-center gap-2 bg-white text-black font-semibold px-8 py-3.5 rounded-full hover:bg-zinc-100 shadow-[0_0_30px_-5px_rgba(255,255,255,0.12)] transition-all">
+                Apply to work together <ArrowRight className="w-4 h-4" />
+              </a>
+              <a href="/resources" className="inline-flex items-center justify-center gap-2 border border-zinc-800 text-zinc-400 font-medium px-8 py-3.5 rounded-full hover:border-zinc-600 hover:text-white transition-all">
+                Explore more tools
+              </a>
+            </div>
+          </div>
+        </Container>
+      </section>
+
+      <Footer />
     </div>
   );
 }
