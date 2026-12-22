@@ -7,6 +7,7 @@ const HomeDraft = React.lazy(() => import('./pages/HomeDraft'));
 const DFY = React.lazy(() => import('./pages/DFY'));
 const Accelerator = React.lazy(() => import('./pages/Accelerator'));
 const ContentArchetypeAssessment = React.lazy(() => import('./pages/ContentArchetypeAssessment'));
+const FormatPicker = React.lazy(() => import('./pages/FormatPicker'));
 const EditorApplication = React.lazy(() => import('./pages/EditorApplication'));
 const TheCrew = React.lazy(() => import('./pages/TheCrew'));
 const AuthorityAccelerator = React.lazy(() => import('./pages/AuthorityAccelerator'));
@@ -143,6 +144,7 @@ export default function App() {
           <Route path="/dfy" element={<DFY />} />
           <Route path="/accelerator" element={<Accelerator />} />
           <Route path="/content-archetype" element={<ContentArchetypeAssessment />} />
+          <Route path="/format-picker" element={<FormatPicker />} />
           <Route path="/editorapplication" element={<EditorApplication />} />
           <Route path="/thecrew" element={<TheCrew />} />
           <Route path="/the-crew" element={<Navigate to="/thecrew" replace />} />

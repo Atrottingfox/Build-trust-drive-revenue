@@ -35,6 +35,7 @@ const MAGNETS: Record<string, string> = {
   "stealing-ideas": "Stealing Ideas Effectively",
   positioning: "Positioning, Values and Differentiation",
   "content-archetype": "Content Archetype",
+  "format-picker": "Format Picker",
 };
 
 const headers = { "Content-Type": "application/json" };
