@@ -73,6 +73,10 @@ function List({ items }: { items: string[] }) {
   );
 }
 
+const LETTER = ['A', 'B', 'C', 'D', 'E', 'F'];
+const Letter = ({ on, n }: { on: boolean; n: number }) => (
+  <span className={`flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-[13px] font-bold ${on ? 'bg-zinc-900 text-white' : 'bg-zinc-800 text-zinc-400'}`}>{LETTER[n]}</span>
+);
 const option = (on: boolean) =>
   `flex w-full items-center gap-4 rounded-xl border px-5 py-4 text-left text-[16px] md:text-[17px] transition ${on ? 'border-white bg-white text-zinc-900' : 'border-zinc-800 bg-zinc-900/60 text-zinc-200 hover:border-zinc-500'}`;
 
@@ -114,8 +118,8 @@ function Quiz({ onFinish, onExit }: { onFinish: (a: Answers) => void; onExit: ()
 
           {s.kind === 'posts' && (
             <div className="mt-10 space-y-3">
-              {POSTS.map((p) => (
-                <button key={p.id} type="button" onClick={() => advance({ ...a, posts: p.id })} className={option(a.posts === p.id)}>{p.label}</button>
+              {POSTS.map((p, n) => (
+                <button key={p.id} type="button" onClick={() => advance({ ...a, posts: p.id })} className={option(a.posts === p.id)}><Letter on={a.posts === p.id} n={n} />{p.label}</button>
               ))}
             </div>
           )}
@@ -158,8 +162,8 @@ function Quiz({ onFinish, onExit }: { onFinish: (a: Answers) => void; onExit: ()
 
           {s.kind === 'media' && (
             <div className="mt-10 space-y-3">
-              <button type="button" onClick={() => advance({ ...a, media: true })} className={option(a.media === true)}>Yes</button>
-              <button type="button" onClick={() => advance({ ...a, media: false })} className={option(a.media === false)}>Not yet</button>
+              <button type="button" onClick={() => advance({ ...a, media: true })} className={option(a.media === true)}><Letter on={a.media === true} n={0} />Yes</button>
+              <button type="button" onClick={() => advance({ ...a, media: false })} className={option(a.media === false)}><Letter on={a.media === false} n={1} />Not yet</button>
             </div>
           )}
         </div>
@@ -200,11 +204,13 @@ function UnlockForm({ onDone, mountedAt, topic }: { onDone: (name: string, email
   const input = 'w-full rounded-xl border border-zinc-700/80 bg-zinc-900/70 px-4 py-3.5 text-[16px] text-white placeholder:text-zinc-500 focus:border-zinc-300 focus:outline-none transition';
   return (
     <form onSubmit={submit} className="space-y-3" noValidate>
-      <input type="text" name="name" autoComplete="given-name" placeholder="First name" value={name} onChange={(e) => setName(e.target.value)} className={input} />
-      <input type="email" name="email" autoComplete="email" inputMode="email" placeholder="Email" value={email} required onChange={(e) => { setEmail(e.target.value); if (error) setError(''); }} className={input} />
+      <div className="grid gap-3 sm:grid-cols-2">
+        <input type="text" name="name" autoComplete="given-name" placeholder="First name" value={name} onChange={(e) => setName(e.target.value)} className={input} />
+        <input type="email" name="email" autoComplete="email" inputMode="email" placeholder="Email" value={email} required onChange={(e) => { setEmail(e.target.value); if (error) setError(''); }} className={input} />
+      </div>
       {error && <p className="text-[14px] text-red-400">{error}</p>}
       <button type="submit" disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-xl bg-white px-6 py-4 text-[16px] font-semibold text-zinc-900 transition hover:bg-zinc-200 disabled:opacity-60">
-        {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <>Show me how to run them <ArrowRight className="h-4 w-4" /></>}
+        {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <>Get my full breakdown <ArrowRight className="h-4 w-4" /></>}
       </button>
     </form>
   );
@@ -262,66 +268,85 @@ function Result({ a, unlocked, onUnlock, mountedAt, onRetake }: { a: Answers; un
   const section = 'border-t border-zinc-800/60 py-16 md:py-20';
   return (
     <>
-      <section className="pt-28 pb-12 md:pt-36">
-        <div className="max-w-3xl mx-auto px-5">
-          <Kicker>Your bottleneck</Kicker>
-          <h1 className="mt-4 font-display text-5xl md:text-7xl font-extrabold tracking-[-0.04em] leading-[0.98]">{b.name}.</h1>
-          <p className="mt-5 text-[17px] leading-relaxed text-zinc-400">{bn.tie ? RULES.tie : b.q}</p>
-          <div className="mt-10 space-y-4">
-            {SCORES.map((s) => (
-              <div key={s.id}>
-                <div className="flex items-baseline justify-between text-[15px]">
-                  <span className={s.id === bn.id ? 'font-semibold text-white' : 'text-zinc-400'}>{s.name}</span>
-                  <span className="tabular-nums text-zinc-500">{scores[s.id]} of 5</span>
+      {/* FREE: the bottleneck, beside the four scores */}
+      <section className="pt-28 pb-16 md:pt-36 md:pb-20">
+        <div className="max-w-6xl mx-auto px-5 lg:px-8 grid gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16 items-start">
+          <div>
+            <Kicker>Your bottleneck</Kicker>
+            <h1 className="mt-4 font-display text-5xl md:text-7xl font-extrabold tracking-[-0.04em] leading-[0.98]">{b.name}.</h1>
+            <p className="mt-6 max-w-xl text-[17px] leading-relaxed text-zinc-400">{bn.tie ? RULES.tie : b.q}</p>
+          </div>
+          <div className="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-6 md:p-8">
+            <Kicker>Your four scores</Kicker>
+            <div className="mt-6 space-y-4">
+              {SCORES.map((s) => (
+                <div key={s.id}>
+                  <div className="flex items-baseline justify-between text-[15px]">
+                    <span className={s.id === bn.id ? 'font-semibold text-white' : 'text-zinc-400'}>{s.name}</span>
+                    <span className="tabular-nums text-zinc-500">{scores[s.id]} of 5</span>
+                  </div>
+                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-zinc-800">
+                    <div className={`h-full rounded-full ${s.id === bn.id ? 'bg-white' : 'bg-zinc-500'}`} style={{ width: `${(scores[s.id] / 5) * 100}%` }} />
+                  </div>
                 </div>
-                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-zinc-800">
-                  <div className={`h-full rounded-full ${s.id === bn.id ? 'bg-white' : 'bg-zinc-600'}`} style={{ width: `${(scores[s.id] / 5) * 100}%` }} />
-                </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         </div>
       </section>
 
+      {/* FREE: the line up, names only */}
       <section className={section}>
-        <div className="max-w-3xl mx-auto px-5">
-          <Kicker>Your format line up</Kicker>
-          <H2>{count > 4 ? `${count} formats. Start with these 4.` : `${count} formats.`}</H2>
-          <p className="mt-5 text-[16px] leading-relaxed text-zinc-400">{count === 3 ? RULES.howMany[0] : RULES.howMany[1]}</p>
+        <div className="max-w-6xl mx-auto px-5 lg:px-8">
+          <div className="max-w-3xl">
+            <Kicker>Your format line up</Kicker>
+            <H2>{count > 4 ? `${count} formats. Start with these 4.` : `${count} formats.`}</H2>
+            <p className="mt-5 text-[17px] leading-relaxed text-zinc-400">{count === 3 ? RULES.howMany[0] : RULES.howMany[1]}</p>
+          </div>
           <div className="mt-10">{picks.map((p) => <Row key={p.job.id} p={p} open={unlocked} />)}</div>
         </div>
       </section>
 
       {!unlocked ? (
+        /* LOCKED: what the email opens */
         <section className={section}>
-          <div className="max-w-3xl mx-auto px-5">
-            <div className="flex items-center gap-2 text-[13px] font-semibold text-zinc-300"><Lock className="h-4 w-4" /> Behind your email</div>
-            <H2>What each one is, what it's filmed from, and an example of it done well.</H2>
-            <p className="mt-5 text-[16px] text-zinc-400">Plus what the next 30 days are about for {b.name}.</p>
-            <div className="mt-8"><UnlockForm onDone={onUnlock} mountedAt={mountedAt} topic={bn.id} /></div>
+          <div className="max-w-6xl mx-auto px-5 lg:px-8 grid gap-12 lg:grid-cols-2 lg:gap-16 items-center">
+            <div className="relative select-none" aria-hidden>
+              <div className="space-y-4 blur-[6px] opacity-60">
+                {[...picks.filter((p) => p.format).map((p) => p.format!.name), `The next 30 days for ${b.name}`, 'Before you lock in a format', 'Review and change'].map((t) => (
+                  <div key={t} className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-5">
+                    <p className="font-semibold text-white">{t}</p>
+                    <div className="mt-3 h-2 w-3/4 rounded bg-zinc-800" />
+                    <div className="mt-2 h-2 w-1/2 rounded bg-zinc-800" />
+                  </div>
+                ))}
+              </div>
+              <span className="absolute inset-0 flex items-center justify-center">
+                <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-[13px] font-semibold text-zinc-900"><Lock className="h-4 w-4" /> Full breakdown</span>
+              </span>
+            </div>
+            <div>
+              <Kicker>The full breakdown</Kicker>
+              <H2>What each format is, what it's filmed from, and an example done well.</H2>
+              <p className="mt-5 text-[17px] text-zinc-400">Plus what the next 30 days are about for {b.name}.</p>
+              <div className="mt-8"><UnlockForm onDone={onUnlock} mountedAt={mountedAt} topic={bn.id} /></div>
+            </div>
           </div>
         </section>
       ) : (
         <>
           <section className={section}>
-            <div className="max-w-3xl mx-auto px-5">
+            <div className="max-w-6xl mx-auto px-5 lg:px-8 max-w-3xl">
               <Kicker>The next 30 days are about</Kicker>
               <H2>{b.next}.</H2>
             </div>
           </section>
           <section className={section}>
-            <div className="max-w-3xl mx-auto px-5 space-y-12">
-              <div><Label>Before you lock in a format</Label><div className="mt-5"><List items={RULES.checks} /></div></div>
-              <div><Label>Capture or create</Label><p className="mt-4 text-[16px] leading-relaxed text-zinc-300">{RULES.capture}</p></div>
-              <div><Label>Review and change</Label><div className="mt-5"><List items={[...RULES.review, RULES.addMore]} /></div></div>
-              <button type="button" onClick={onRetake} className="text-[14px] text-zinc-500 underline underline-offset-4 hover:text-white">Take it again</button>
-            </div>
-          </section>
-          <section className="border-t border-zinc-800/60 py-20 md:py-28 text-center">
-            <div className="max-w-3xl mx-auto px-5">
-              <a href={`/builder?src=${SLUG}`} onClick={() => trackCta(`lm-${SLUG}-apply`)} className="inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 text-[15px] font-semibold text-zinc-900 transition hover:bg-zinc-200">
-                Apply now <ArrowRight className="h-4 w-4" />
-              </a>
+            <div className="max-w-6xl mx-auto px-5 lg:px-8 grid gap-12 md:grid-cols-2">
+              <div><Kicker>Before you lock in a format</Kicker><div className="mt-6"><List items={RULES.checks} /></div></div>
+              <div><Kicker>Capture or create</Kicker><p className="mt-6 text-[16px] leading-relaxed text-zinc-300">{RULES.capture}</p></div>
+              <div><Kicker>Review and change</Kicker><div className="mt-6"><List items={[...RULES.review, RULES.addMore]} /></div></div>
+              <div className="flex items-end"><button type="button" onClick={onRetake} className="text-[14px] text-zinc-500 underline underline-offset-4 hover:text-white">Take it again</button></div>
             </div>
           </section>
         </>
@@ -353,7 +378,7 @@ export default function FormatPicker() {
 
   return (
     <div className="min-h-screen bg-[#0B0D12] text-white">
-      {/* MINE: the title, description, kicker and headline. The line under the headline is his. */}
+      {/* MINE: the title, description, kicker, headline and the line under it. His RULES.why line sits under The four jobs. Layout is the /content-archetype free tool layout. */}
       <SEO
         title="Format Picker | The Authority Engine"
         description="Seven questions. Your bottleneck, how many formats to run, and which ones your week already feeds."
@@ -365,28 +390,47 @@ export default function FormatPicker() {
 
       {stage === 'intro' && (
         <>
-          <section className="pt-28 pb-16 md:pt-36 md:pb-24">
-            <div className="max-w-3xl mx-auto px-5">
-              <Kicker>Free tool, {SCREENS.length} questions, about 2 minutes</Kicker>
-              <h1 className="mt-4 font-display text-4xl md:text-6xl font-extrabold tracking-[-0.035em] leading-[1.02] [text-wrap:balance]">Which formats should you be running?</h1>
-              <p className="mt-6 text-lg md:text-xl leading-relaxed text-zinc-400">{RULES.why}</p>
-              <button type="button" onClick={start} className="mt-9 inline-flex items-center gap-2 rounded-xl bg-white px-7 py-4 text-[16px] font-semibold text-zinc-900 transition hover:bg-zinc-200">
-                Pick my formats <ArrowRight className="h-4 w-4" />
+          {/* HERO: question 1 beside the headline. Clicking it starts. */}
+          <section className="relative overflow-hidden pt-28 pb-16 md:pt-36 md:pb-24">
+            <div className="max-w-6xl mx-auto px-5 lg:px-8 grid gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 items-center">
+              <div>
+                <Kicker>Free tool, {SCREENS.length} questions, about 2 minutes</Kicker>
+                <h1 className="mt-4 font-display text-4xl md:text-6xl font-extrabold tracking-[-0.035em] leading-[1.02] [text-wrap:balance]">Which formats should you be running?</h1>
+                <p className="mt-6 max-w-xl text-lg md:text-xl leading-relaxed text-zinc-400">Find your bottleneck, how many formats to run, and which ones your week already feeds.</p>
+                <button type="button" onClick={start} className="mt-9 inline-flex items-center gap-2 rounded-xl bg-white px-7 py-4 text-[16px] font-semibold text-zinc-900 transition hover:bg-zinc-200">
+                  Pick my formats <ArrowRight className="h-4 w-4" />
+                </button>
+                <div className="mt-8"><FacesRow /></div>
+              </div>
+              <button type="button" onClick={start} className="group text-left rounded-2xl border border-zinc-800 bg-zinc-900/50 p-6 md:p-8 transition hover:border-zinc-600">
+                <Kicker>Question 1 of {SCREENS.length}</Kicker>
+                <p className="mt-3 font-display text-2xl md:text-3xl font-extrabold tracking-[-0.02em] leading-tight">{SCREENS[0].q}</p>
+                <div className="mt-6 space-y-3">
+                  {POSTS.slice(0, 4).map((o, n) => (
+                    <span key={o.id} className="flex items-center gap-4 rounded-xl border border-zinc-800 bg-zinc-900/70 px-5 py-4 text-[16px] text-zinc-200 transition group-hover:border-zinc-600">
+                      <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-zinc-800 text-[13px] font-bold text-zinc-400">{LETTER[n]}</span>
+                      {o.label}
+                    </span>
+                  ))}
+                </div>
               </button>
-              <div className="mt-8"><FacesRow /></div>
             </div>
           </section>
 
+          {/* THE FOUR JOBS */}
           <section className="border-t border-zinc-800/60 py-20 md:py-28">
-            <div className="max-w-3xl mx-auto px-5">
-              <Kicker>The four jobs</Kicker>
-              <H2>Pick the job first, then the format inside it.</H2>
-              <div className="mt-12">
+            <div className="max-w-6xl mx-auto px-5 lg:px-8">
+              <div className="max-w-3xl">
+                <Kicker>The four jobs</Kicker>
+                <H2>Pick the job first, then the format inside it.</H2>
+                <p className="mt-5 text-lg md:text-xl text-zinc-400">{RULES.why}</p>
+              </div>
+              <div className="mt-12 grid gap-px overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-800 sm:grid-cols-2 lg:grid-cols-4">
                 {JOBS.map((j) => (
-                  <div key={j.id} className="border-t border-zinc-800/70 py-6">
+                  <div key={j.id} className="bg-[#0B0D12] p-5 md:p-6">
                     <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-zinc-500">{j.name} - {j.type}</p>
-                    <p className="mt-2 font-display text-2xl md:text-3xl font-extrabold tracking-[-0.02em]">"{j.says}"</p>
-                    <p className="mt-2 text-[15px] text-zinc-500">{FORMATS.filter((f) => f.job === j.id).map((f) => f.name).join(', ')}</p>
+                    <p className="mt-2 text-[19px] font-bold">"{j.says}"</p>
+                    <p className="mt-3 text-[14px] leading-snug text-zinc-500">{FORMATS.filter((f) => f.job === j.id).map((f) => f.name).join(', ')}</p>
                   </div>
                 ))}
               </div>
@@ -396,14 +440,26 @@ export default function FormatPicker() {
           <FacesMarquee />
           <SeanBio />
 
+          {/* CLOSE */}
           <section className="border-t border-zinc-800/60 py-20 md:py-28 text-center">
             <div className="max-w-3xl mx-auto px-5">
-              <button type="button" onClick={start} className="inline-flex items-center gap-2 rounded-xl bg-white px-7 py-4 text-[16px] font-semibold text-zinc-900 transition hover:bg-zinc-200">
+              <H2>Every piece does one job.</H2>
+              <button type="button" onClick={start} className="mt-10 inline-flex items-center gap-2 rounded-xl bg-white px-7 py-4 text-[16px] font-semibold text-zinc-900 transition hover:bg-zinc-200">
                 Pick my formats <ArrowRight className="h-4 w-4" />
               </button>
             </div>
           </section>
         </>
+      )}
+
+      {stage === 'result' && answers && unlocked && (
+        <section className="border-t border-zinc-800/60 py-20 md:py-28 text-center">
+          <div className="max-w-3xl mx-auto px-5">
+            <a href={`/builder?src=${SLUG}`} onClick={() => trackCta(`lm-${SLUG}-apply`)} className="inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 text-[15px] font-semibold text-zinc-900 transition hover:bg-zinc-200">
+              Apply now <ArrowRight className="h-4 w-4" />
+            </a>
+          </div>
+        </section>
       )}
     </div>
   );
