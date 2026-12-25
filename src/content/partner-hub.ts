@@ -108,14 +108,6 @@ export const LINE_BANK = [
   "You've built something people genuinely trust, and that's rare.",
 ];
 
-/* Sean, 25 Dec: "Reputation first", "Speed wins", "it's impact at all costs".
-   The Impact line is a placeholder until Sean writes his own. */
-export const VALUES = [
-  { name: 'Reputation first', line: 'Fit call before anything is sold.' },
-  { name: 'Speed wins', line: 'Six months compressed into six hours.' },
-  { name: 'Impact at all costs', line: 'We only take founders we can genuinely help.' },
-];
-
 /* Sean's memo, 25 Dec. */
 export const MEMO = "I want you to fully understand exactly what our process is, so you can feel confident walking into it, knowing we'll uphold your reputation, and of course ours as well.";
 
@@ -154,13 +146,6 @@ export const INTRO_METHODS = ['Email intro', 'Message or DM', 'In person', 'Not 
 /* The 60 second "What happens next" video (Hub brief, 25 Dec). Sean records it.
    Empty means the Start here page shows nothing in its place. */
 export const WHAT_NEXT_VIDEO = '';
-
-/* One strong case study (Hub brief: "Proof makes the partner's recommendation safer").
-   Numbers from Sean's proof stack. */
-export const PROOF = {
-  name: 'Taki Moore',
-  lines: ['Doubled his following', 'Business up 80%', '$5M+ from content in 12 months'],
-};
 
 /* Founder FAQ: the questions a founder asks the partner, so nobody improvises.
    DRAFT answers from Sean's offer copy. The ones marked CHECK need his word before launch. */

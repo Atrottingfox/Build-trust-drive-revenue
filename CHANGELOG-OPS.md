@@ -240,3 +240,8 @@ lives at "Margot - Call breakdown" under Extra pages.
 - What: first screen is one lit edge of the A with the Strategy Day room behind it (frame from sd-access2.mp4, both founders in shot, public/associates/). The rest follows the close of authorityengine.com.au: white to grey headlines, bright lead word, white pill buttons, blue logo only. Added: Who we've helped faces, a close under Start here, a next step button at the foot of every tab except Submit. The Strategy Day reel is back in its own colour.
 - Rollback: git revert this commit on partners-page (nothing deployed).
 - Why: Sean picked it 26 Dec ("this is fine. let's build it out").
+
+## 2026-12-26 · Associates: phone layout and the status play
+- What: on a phone the six tabs are one menu, the top picture is tall with the headline on it and the role line is desktop only. The clip under the note is a new cut (public/associates/reel.mp4) without the blackboard room, so no picture shows twice. "What we stand for" and the Taki proof are out. In their place: the home page $100M+ line with the client faces straight after the top section, and the client logos on The offer.
+- Rollback: git revert this commit on main.
+- Why: Sean's review, 26 Dec.
