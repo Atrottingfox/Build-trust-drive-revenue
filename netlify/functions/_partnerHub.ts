@@ -14,6 +14,7 @@ import { GHL_API, GHL_VERSION } from "./_ghl";
     m/<email hash>             who submitted that email first
     c/<GHL contact id>         which submission a booking or payment belongs to
     o/<partner>/<id>           the GHL opportunity id
+    t/<partner>/<version>      when they agreed to the associate terms
 
   One key per stage, never one record edited in place: blob reads can be a
   minute old, so two quick updates to one record could lose one of them.
@@ -83,6 +84,15 @@ export function openStore(event: unknown) {
   return getStore("partner-hub");
 }
 type Store = ReturnType<typeof openStore>;
+
+/* The terms on the page are TERMS in src/content/partner-hub.ts. A new version asks everyone again. */
+export const TERMS_VERSION = "2026-12-26";
+export async function termsAgreed(store: Store, slug: string): Promise<string> {
+  const t = (await store.get(`t/${slug}/${TERMS_VERSION}`, { type: "json" })) as { at: string } | null;
+  return t?.at || "";
+}
+export const agreeTerms = (store: Store, slug: string) =>
+  store.setJSON(`t/${slug}/${TERMS_VERSION}`, { at: new Date().toISOString() });
 
 const emailKey = (email: string) => `m/${createHash("sha256").update(email.trim().toLowerCase()).digest("hex")}`;
 
@@ -291,7 +301,8 @@ export async function hubPaid(event: unknown, contactId: string): Promise<string
       `${founder.company} has paid for their Strategy Day`,
       [
         `Hi ${first(partner.name)},`,
-        `${founder.name} from ${founder.company} has paid for their Strategy Day. Your $5,000 commission is approved for payment.`,
+        `${founder.name} from ${founder.company} has paid for their Strategy Day. Your $5,000 commission is ready to be paid.`,
+        "Reply with your invoice for $5,000, plus GST if you are registered, with your bank details on it. We pay it within 7 days.",
         `You can see it on your page:\n${hubLink(partner.slug)}`,
         "Sean",
       ].join("\n\n"),

@@ -245,3 +245,8 @@ lives at "Margot - Call breakdown" under Extra pages.
 - What: on a phone the six tabs are one menu, the top picture is tall with the headline on it and the role line is desktop only. The clip under the note stays the full Strategy Day montage (sd-reel9.mp4), Sean: "happy for you to have that same montage vid". "What we stand for" and the Taki proof are out. In their place: the home page $100M+ line with the client faces straight after the top section, and the client logos on The offer.
 - Rollback: git revert this commit on main.
 - Why: Sean's review, 26 Dec.
+
+## 2026-12-26 · Associates: how they get paid, terms, contact, results to share (partners-page branch, not live)
+- What: "How you get paid" under Your introductions (they invoice $5,000, plus GST if registered, paid within 7 days of the invoice) and the same in the paid email and terms. First submission needs a tick on the associate terms, kept with its date (blob t/<slug>/<version>), shown on the admin page and in Slack. Sean's mobile and email at the foot of every tab. "Results you can share" on Scripts: Jay Wright, Mitch Revs, Taki Moore, only what the site already publishes. Opening another tab no longer wipes a half filled form.
+- Rollback: git revert this commit.
+- Why: Sean, 26 Dec, asked what an associate still needs and to build the suggestions.

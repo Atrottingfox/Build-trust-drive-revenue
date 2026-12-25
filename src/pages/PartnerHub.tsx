@@ -6,7 +6,7 @@ import LoopVideo from '../components/LoopVideo';
 import { Mark, VIDEO_TONE } from '../components/Opener';
 import { ArrowRight, Check as Tick, ChevronDown } from 'lucide-react';
 import { Logo } from '../components/ui/Logo';
-import { CHECKS, FAQ, FOLLOWUP, HANDOFF, HEADLINE, INTRO_METHODS, MEMO, MESSAGE, NOTE, OFFER, PROCESS, PROTECT, REPUTATION, ROLE, SUMMARY, WHAT_NEXT_VIDEO } from '../content/partner-hub';
+import { CHECKS, CONTACT, FAQ, FOLLOWUP, GET_PAID, HANDOFF, HEADLINE, INTRO_METHODS, MEMO, MESSAGE, NOTE, OFFER, PROCESS, PROTECT, REPUTATION, ROLE, SHARE, SUMMARY, TERMS, WHAT_NEXT_VIDEO } from '../content/partner-hub';
 import { trackCta } from '../lib/track';
 
 /*
@@ -47,6 +47,8 @@ type FounderRow = { id: string; name: string; company: string; at: string; statu
 type Hub = {
   name: string;
   line?: string;
+  /* When they agreed to the terms. Empty until their first founder. */
+  terms?: string;
   totals: { submitted: number; fitCalls: number; approved: number; paid: number; owedCents: number; commissionPaidCents: number };
   founders: FounderRow[];
 };
@@ -198,8 +200,8 @@ const OPTIONAL_FIELDS = [
   { k: 'publishing', label: 'How often they publish (optional)' },
 ] as const;
 
-function SubmitFounder({ slug, hubKey, demo, onSent, yes, clearYes, toChecklist }: { slug: string; hubKey: string; demo: boolean; onSent: (row: FounderRow) => void; yes: string[]; clearYes: () => void; toChecklist: () => void }) {
-  const [form, setForm] = useState(EMPTY);
+function SubmitFounder({ form, setForm, agreed, slug, hubKey, demo, onSent, yes, clearYes, toChecklist }: { form: typeof EMPTY; setForm: React.Dispatch<React.SetStateAction<typeof EMPTY>>; agreed: boolean; slug: string; hubKey: string; demo: boolean; onSent: (row: FounderRow) => void; yes: string[]; clearYes: () => void; toChecklist: () => void }) {
+  const [terms, setTerms] = useState(false);
   const [permission, setPermission] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -213,7 +215,7 @@ function SubmitFounder({ slug, hubKey, demo, onSent, yes, clearYes, toChecklist 
     const flags = CHECKS.filter((c) => !yes.includes(c));
     try {
       if (!demo) {
-        const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug, key: hubKey, founder: { ...form, flags, permission } }) });
+        const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug, key: hubKey, terms: agreed || terms, founder: { ...form, flags, permission } }) });
         const d = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(d.error || 'That did not go through. Try again.');
       }
@@ -280,6 +282,26 @@ function SubmitFounder({ slug, hubKey, demo, onSent, yes, clearYes, toChecklist 
           <Box required checked={permission} onChange={(e) => setPermission(e.target.checked)} />
           They have given permission for Authority Engine to contact them.
         </label>
+        {!agreed && (
+          <div>
+            <label className="flex cursor-pointer items-start gap-4 py-2 text-[17px] font-normal leading-[1.5]">
+              <Box required checked={terms} onChange={(e) => setTerms(e.target.checked)} />
+              I agree to the associate terms below. You only do this once.
+            </label>
+            <details className="group mt-3 border-y border-zinc-800/60">
+              <summary className={`flex min-h-[56px] cursor-pointer list-none items-center justify-between gap-6 text-[17px] font-semibold [&::-webkit-details-marker]:hidden ${ring}`}>
+                Read the terms
+                <span aria-hidden="true" className="text-[26px] font-normal leading-none transition-transform duration-300 group-open:rotate-45">+</span>
+              </summary>
+              {TERMS.map((t) => (
+                <div key={t.title} className="pb-7">
+                  <p className="text-[17px] font-semibold">{t.title}</p>
+                  <ul className="mt-3 list-disc space-y-2 pl-5 text-[16px] leading-[1.6] text-zinc-400">{t.lines.map((l) => <li key={l} className="pl-1">{l}</li>)}</ul>
+                </div>
+              ))}
+            </details>
+          </div>
+        )}
       </div>
       {error && <p role="alert" className="mt-6 text-[17px] text-[#FF9C8F]">{error}</p>}
       <button type="submit" disabled={busy} className={`${solid} mt-8 w-full sm:w-auto`}>{busy ? 'Submitting' : 'Submit a founder'}</button>
@@ -357,6 +379,8 @@ export default function PartnerHub() {
     return (TABS.find(([t]) => t === h)?.[0] as Tab) || 'start';
   });
   const [yes, setYes] = useState<string[]>([]);
+  /* Kept here so checking another tab halfway through does not wipe the form. */
+  const [form, setForm] = useState(EMPTY);
 
   const load = useCallback(() => {
     if (demo || !slug || !key) return;
@@ -413,7 +437,7 @@ export default function PartnerHub() {
 
   /* Shown straight away. The server's own list can be a minute behind. */
   const added = (row: FounderRow) =>
-    setHub((h) => h && { ...h, founders: [row, ...h.founders], totals: { ...h.totals, submitted: h.totals.submitted + 1 } });
+    setHub((h) => h && { ...h, terms: h.terms || new Date().toISOString(), founders: [row, ...h.founders], totals: { ...h.totals, submitted: h.totals.submitted + 1 } });
 
   const go = (t: Tab) => {
     setTab(t);
@@ -639,7 +663,7 @@ export default function PartnerHub() {
             </Block>
             <Block id="submit">
               <H2>Submit a founder</H2>
-              <SubmitFounder slug={slug} hubKey={key} demo={demo} onSent={added} yes={yes} clearYes={() => setYes([])} toChecklist={() => go('qualify')} />
+              <SubmitFounder form={form} setForm={setForm} agreed={!!hub.terms} slug={slug} hubKey={key} demo={demo} onSent={added} yes={yes} clearYes={() => setYes([])} toChecklist={() => go('qualify')} />
             </Block>
           </>
         )}
@@ -653,6 +677,17 @@ export default function PartnerHub() {
                 <Copy text={text} label="Copy" name={name} />
               </Block>
             ))}
+            <Block id="results">
+              <H2>Results you can share</H2>
+              <P className="mt-6">Only if they ask for proof. Send these as they are.</P>
+              {SHARE.map((x) => (
+                <div key={x.name} className="mt-12 border-t border-zinc-800/60 pt-10">
+                  <H3>{x.name}</H3>
+                  <p className="mt-4 text-[20px] leading-[1.55] text-zinc-200 md:text-[22px]">{x.text}</p>
+                  <Copy text={x.text} label="Copy" name={`result-${x.name.split(' ')[0].toLowerCase()}`} />
+                </div>
+              ))}
+            </Block>
             <Block id="call-note">
               <P>We explain the process, answer the questions and handle the payment.</P>
               <Next onClick={() => go('submit')}>Submit a founder</Next>
@@ -661,12 +696,33 @@ export default function PartnerHub() {
         )}
 
         {tab === 'introductions' && (
-          <Block id="introductions" first>
-            <H2>Your introductions</H2>
-            <Status hub={hub} />
-            <Next onClick={() => go('submit')}>Submit a founder</Next>
-          </Block>
+          <>
+            <Block id="introductions" first>
+              <H2>Your introductions</H2>
+              <Status hub={hub} />
+              <Next onClick={() => go('submit')}>Submit a founder</Next>
+            </Block>
+            <Block id="get-paid">
+              <H2>How you get paid</H2>
+              <ol className="mt-12" style={{ borderBottom: `1px solid ${LINE}` }}>
+                {GET_PAID.map((s, i) => (
+                  <li key={s.step} className="flex gap-6 py-6" style={{ borderTop: `1px solid ${LINE}` }}>
+                    <span className="w-6 shrink-0 text-[17px] tabular-nums" style={{ color: SOFT }}>{i + 1}</span>
+                    <p className="text-[18px] font-normal leading-[1.55] md:text-[20px]"><span className="font-semibold">{s.step}</span><span className="text-zinc-400"> {s.line}</span></p>
+                  </li>
+                ))}
+              </ol>
+            </Block>
+          </>
         )}
+
+        <section className="border-t border-zinc-800/60 px-6 py-14 text-center" aria-label="Contact Sean">
+          <p className="font-display text-[24px] font-bold tracking-[-0.02em] [text-wrap:balance]">Not sure about something? Ask me.</p>
+          <p className="mt-4 flex flex-col items-center justify-center gap-x-8 text-[17px] text-zinc-300 sm:flex-row">
+            <a href={`sms:${CONTACT.phone.replace(/ /g, '')}`} className={`inline-flex min-h-[44px] items-center underline underline-offset-4 ${ring}`}>Text {CONTACT.phone}</a>
+            <a href={`mailto:${CONTACT.email}`} className={`inline-flex min-h-[44px] items-center underline underline-offset-4 ${ring}`}>{CONTACT.email}</a>
+          </p>
+        </section>
 
         <footer className="flex items-center justify-center gap-2.5 border-t border-zinc-800/60 px-6 py-12 text-[15px] font-medium text-zinc-400"><Logo className="h-5 w-5" />The Authority Engine</footer>
       </main>

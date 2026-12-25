@@ -2,7 +2,7 @@ import type { Handler } from "@netlify/functions";
 import { sendEmail } from "./_gmail";
 import { addTags, contactUrl, findOrCreateByEmail, getContact } from "./_ghl";
 import { PARTNERS, PARTNER_DAY_TAG, partnerTag } from "./_partners";
-import { addFounder, createOpportunity, fitCallLink, founderIntro, hubPartner, listFounders, openStore, partnerReceipt, statusOf, totals } from "./_partnerHub";
+import { addFounder, agreeTerms, createOpportunity, fitCallLink, founderIntro, hubPartner, listFounders, openStore, partnerReceipt, statusOf, termsAgreed, totals } from "./_partnerHub";
 
 /*
   The Partner Hub page's data (src/pages/PartnerHub.tsx).
@@ -41,10 +41,12 @@ const handler: Handler = async (event) => {
       const q = event.queryStringParameters || {};
       const partner = hubPartner(q.slug, q.key);
       if (!partner) return json({ error: "This link is not active." }, 403);
-      const rows = await listFounders(openStore(event), partner.slug);
+      const store = openStore(event);
+      const [rows, terms] = await Promise.all([listFounders(store, partner.slug), termsAgreed(store, partner.slug)]);
       return json({
         name: partner.name,
         line: partner.line || "",
+        terms,
         totals: totals(rows),
         founders: rows.map((r) => ({
           id: r.id,
@@ -72,6 +74,9 @@ const handler: Handler = async (event) => {
     const flags = (Array.isArray(b.founder?.flags) ? b.founder.flags : []).slice(0, 9).map((x: unknown) => String(x).slice(0, 80));
 
     const store = openStore(event);
+    const newTerms = !(await termsAgreed(store, partner.slug));
+    if (newTerms && b.terms !== true) return json({ error: "Please agree to the associate terms first." }, 400);
+    if (newTerms) await agreeTerms(store, partner.slug);
     const { founder, earlier } = await addFounder(store, { ...f, ...extra, flags, partner: partner.slug });
     if (!founder) return json({ error: "You have already submitted this founder." }, 409);
 
@@ -136,6 +141,7 @@ const handler: Handler = async (event) => {
         extra.introMethod ? `*Introducing them by:* ${slackSafe(extra.introMethod)}` : "",
         `*Why they may be a fit:* ${slackSafe(f.why)}`,
         flags.length ? `*Not ticked on the checklist:* ${slackSafe(flags.join(", "))}` : "",
+        newTerms ? `${partner.name} agreed to the associate terms with this submission.` : "",
         hold ? `:warning: *Intro email held:* ${hold}. Decide whether this one counts for ${partner.name}.` : introSent ? "Intro email sent with the fit call link." : "",
         ...notes.map((n) => `:rotating_light: ${n}`),
         `<${admin}|Open partner submissions>${contactId ? ` | <${contactUrl(contactId)}|Open in GoHighLevel>` : ""}`,

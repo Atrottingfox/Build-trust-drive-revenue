@@ -60,7 +60,7 @@ export const OFFER: { title: string; lines: string[]; numbered?: boolean; after?
       'We introduce ourselves and send them a link to book the fit call.',
       'You join the fit call. Either side may decline if the Strategy Day is not appropriate.',
       'If approved, the founder signs with Authority Engine and pays Authority Engine directly.',
-      'Once the payment clears, your $5,000 commission is approved for payment.',
+      'Once the payment clears, we email you, you send your invoice, and we pay your $5,000 within 7 days.',
       'We schedule and deliver the Strategy Day.',
     ],
   },
@@ -68,6 +68,7 @@ export const OFFER: { title: string; lines: string[]; numbered?: boolean; after?
     title: 'When you get paid',
     lines: [
       'You are paid when an approved founder purchases and pays for the Strategy Day.',
+      'When it clears we email you. Reply with your invoice for $5,000, plus GST if you are registered, and we pay it within 7 days.',
       'Payment is not for submitting a lead or booking a fit call.',
       'The referral is attributed to the person who makes the first direct introduction.',
       'Founders already in an active conversation with The Authority Engine do not qualify unless agreed in writing beforehand.',
@@ -116,7 +117,7 @@ export const PROCESS = [
   { step: 'We reach out.', line: 'One short email from Sean with a link to book the fit call.' },
   { step: 'The fit call.', line: 'You, Sean and them. We work out together whether the day is right.' },
   { step: "If it's right,", line: 'they sign and pay us directly.' },
-  { step: "You're paid.", line: '$5,000 as soon as their payment clears.' },
+  { step: "You're paid.", line: 'We email you when their payment clears. Send your invoice and we pay your $5,000 within 7 days.' },
   { step: 'We deliver the Strategy Day.', line: '' },
 ];
 
@@ -135,10 +136,34 @@ export const PROTECT = [
 export const SUMMARY = [
   { k: 'The founder problem', v: 'They already have expertise, results, and a killer product. What they typically lack is a clear method for turning that expertise into content that actually creates the right demand.' },
   { k: 'The investment', v: '$10,000, paid by the founder directly to Authority Engine.' },
-  { k: 'Your commission', v: '$5,000, as soon as their payment clears.' },
+  { k: 'Your commission', v: '$5,000, plus GST if you are registered. Paid within 7 days of your invoice, once their payment clears.' },
   { k: 'Excluded', v: 'Fixing broken offers, weak fulfilment, building sales processes, and done for you content production.' },
   { k: 'No revenue guarantee', v: 'The day diagnoses the core constraint and produces a clear plan and measurable next steps. It does not guarantee revenue.' },
   { k: 'Travel', v: 'Travel, accommodation, venue, production costs, and third party costs are excluded unless agreed separately.' },
+];
+
+/* How the money reaches them. Sean, 26 Dec, asked for a recommendation and to build it:
+   they invoice, GST on top if registered, paid within 7 days of the invoice.
+   The paid email (netlify/functions/_partnerHub.ts) says the same. */
+export const GET_PAID = [
+  { step: 'The founder pays.', line: 'We email you as soon as their payment clears.' },
+  { step: 'You send your invoice.', line: 'Reply to that email with an invoice for $5,000, plus GST if you are registered. Put your bank details on it.' },
+  { step: 'We pay you.', line: 'Within 7 days of your invoice.' },
+];
+
+/* What an associate agrees to with their first founder: the last two OFFER lists.
+   Change what they say in a way that matters and TERMS_VERSION in _partnerHub.ts
+   goes up too, so everyone is asked again. */
+export const TERMS = OFFER.filter((o) => ['When you get paid', 'What not to say'].includes(o.title));
+
+/* Already public on /partnered. */
+export const CONTACT = { email: 'sean@authorityengine.com.au', phone: '0418 544 311' };
+
+/* Results they may forward. Only what the site already publishes (CaseStudyModal.tsx, BrandDayOffer.tsx). */
+export const SHARE = [
+  { name: 'Jay Wright', text: 'Jay Wright went from 46k to 90k followers in 10 months with Authority Engine. The content was attributed to many millions in additional revenue and a PE acquisition.' },
+  { name: 'Mitch Revs', text: 'Mitch Revs hated being on camera. Authority Engine built a system around who he already was, and he had 1.2M+ organic impressions, three months straight.' },
+  { name: 'Taki Moore', text: 'Taki Moore added $5M+ in revenue from content in 12 months with Authority Engine.' },
 ];
 
 export const INTRO_METHODS = ['Email intro', 'Message or DM', 'In person', 'Not sure yet'];

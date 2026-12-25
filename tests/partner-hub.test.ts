@@ -28,8 +28,8 @@ const mails = () => calls.filter((c) => c.url.includes("gmail.googleapis")).map(
   return { to: /To: (.*)\r/.exec(mime)![1], body: Buffer.from(mime.split("\r\n\r\n")[1], "base64").toString() };
 });
 const slack = () => calls.filter((c) => c.url === "https://slack.test").map((c) => JSON.parse(c.body).text as string);
-const post = async (f: unknown = founder, slug = "jane-citizen", key = hubKey(slug)) => {
-  const r: any = await hub({ httpMethod: "POST", body: JSON.stringify({ slug, key, founder: f }) } as any, {} as any);
+const post = async (f: unknown = founder, slug = "jane-citizen", key = hubKey(slug), terms: unknown = true) => {
+  const r: any = await hub({ httpMethod: "POST", body: JSON.stringify({ slug, key, terms, founder: f }) } as any, {} as any);
   return { status: r.statusCode, ...JSON.parse(r.body) };
 };
 const view = async (slug = "jane-citizen", key = hubKey(slug)) => {
@@ -180,6 +180,27 @@ describe("Associates additions (Sean, 25 Dec)", () => {
     calls = [];
     expect((await post({ ...founder, email: "b@lee.co" })).ok).toBe(true);
     expect(slack()[0]).not.toContain("Content support");
+  });
+  it("takes their agreement to the terms once, before anything is saved or sent", async () => {
+    expect((await post(founder, "jane-citizen", hubKey("jane-citizen"), false)).status).toBe(400);
+    expect(calls).toEqual([]);
+    expect((await view()).terms).toBe("");
+    expect((await post()).ok).toBe(true);
+    expect(slack()[0]).toContain("Jane Citizen agreed to the associate terms");
+    const at = (await view()).terms;
+    expect(at).toMatch(/^20/);
+    calls = [];
+    expect((await post({ ...founder, email: "c@lee.co" }, "jane-citizen", hubKey("jane-citizen"), false)).ok).toBe(true);
+    expect(slack()[0]).not.toContain("agreed to the associate terms");
+    expect((await view()).terms).toBe(at);
+    expect((await view("bob-b")).terms).toBe("");
+    expect((await press("fit-done")).body).toContain("Agreed to the terms " + at.slice(0, 10));
+  });
+  it("tells them how to invoice when the founder pays", async () => {
+    await post(); calls = [];
+    await hubPaid({}, "c1");
+    expect(mails()[0].body).toContain("Reply with your invoice for $5,000, plus GST if you are registered");
+    expect(mails()[0].body).toContain("within 7 days");
   });
   it("emails the associate at each button Sean presses", async () => {
     await post();

@@ -2,7 +2,7 @@ import type { Handler } from "@netlify/functions";
 import { timingSafeEqual } from "node:crypto";
 import { addTags, contactUrl, findOrCreateByEmail, getTags, removeTags } from "./_ghl";
 import { PARTNERS, PARTNER_DAY_TAG, partnerTag } from "./_partners";
-import { STAGES, hubLink, listFounders, moveOpportunity, openStore, setStage, stageEmail, statusOf, type Row, type Stage } from "./_partnerHub";
+import { STAGES, hubLink, listFounders, moveOpportunity, openStore, setStage, stageEmail, statusOf, termsAgreed, type Row, type Stage } from "./_partnerHub";
 import { sendEmail } from "./_gmail";
 
 /*
@@ -93,7 +93,8 @@ const handler: Handler = async (event) => {
       ${c && r.stages.approved && !r.stages.paid && !r.stages.declined ? `<p>Their $10,000 payment link, to send with the agreement:<br><b>https://authorityengine.com.au/lock-in?c=${esc(c)}</b></p>` : ""}${buttons}</section>`;
   }).join("");
 
-  const links = PARTNERS.map((p) => `<p><b>${esc(p.name)}</b><br>${esc(hubLink(p.slug))}</p>`).join("");
+  const agreed = await Promise.all(PARTNERS.map((p) => termsAgreed(store, p.slug)));
+  const links = PARTNERS.map((p, i) => `<p><b>${esc(p.name)}</b><br>${esc(hubLink(p.slug))}<br>${agreed[i] ? `Agreed to the terms ${agreed[i].slice(0, 10)}` : "Has not agreed to the terms yet"}</p>`).join("");
   return html(`<h1>Partner submissions</h1>${msg ? `<p class="msg" role="status">${esc(msg)}</p>` : ""}${list || "<section><p>No founders submitted yet.</p></section>"}<section><h2>Partner links</h2>${links || "<p>No partners added yet.</p>"}</section>`);
 };
 
