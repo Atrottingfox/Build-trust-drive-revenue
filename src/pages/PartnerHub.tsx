@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { useParams } from 'react-router-dom';
 import SEO from '../components/SEO';
@@ -301,6 +301,14 @@ export default function PartnerHub() {
   }, [demo, slug, key]);
   useEffect(load, [load]);
 
+  /* Six tabs do not fit a phone: keep the open one in view. */
+  const nav = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = nav.current;
+    const on = el?.querySelector<HTMLElement>('[aria-selected="true"]');
+    if (el && on) el.scrollLeft = on.offsetLeft - (el.clientWidth - on.offsetWidth) / 2;
+  }, [tab, state]);
+
   if (state !== 'ready' || !hub) {
     return (
       <Shell>
@@ -333,7 +341,7 @@ export default function PartnerHub() {
 
   return (
     <Shell>
-      <nav aria-label="Associates" className="sticky top-0 z-20 overflow-x-auto" style={{ background: INK, borderBottom: `1px solid ${LINE}` }}>
+      <nav ref={nav} aria-label="Associates" className="sticky top-0 z-20 overflow-x-auto" style={{ background: INK, borderBottom: `1px solid ${LINE}` }}>
         <div role="tablist" className="mx-auto flex max-w-[1100px] gap-1 px-4 md:justify-center">
           {TABS.map(([t, label]) => (
             <button key={t} role="tab" aria-selected={tab === t} type="button" onClick={() => go(t)}

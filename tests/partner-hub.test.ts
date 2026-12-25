@@ -100,6 +100,22 @@ describe("submitting", () => {
     expect(slack()[0]).toContain("Intro email held");
     expect(tags).toEqual(["applied"]);
   });
+  it("still sends the intro when the founder applied from that associate's own link first", async () => {
+    tags = ["applied", "applied-after-hooks", "partner-day", "partner-jane-citizen"];
+    await post();
+    expect(mails().map((m) => m.to)).toEqual(["sam@lee.co", "jane@x.com"]);
+    expect(slack()[0]).not.toContain("Intro email held");
+    expect(slack()[0]).toContain("already applied from Jane Citizen's page");
+  });
+  it("still holds when they applied from another associate's link, or you already decided on them", async () => {
+    tags = ["applied", "partner-day", "partner-bob-b"];
+    await post();
+    expect(slack()[0]).toContain("already tagged to Bob B");
+    mem.clear(); mem.set("config|gmail-refresh", "r"); calls = [];
+    tags = ["applied", "partner-day", "partner-jane-citizen", "declined"];
+    await post();
+    expect(slack()[0]).toContain("Intro email held");
+  });
   it("gives the referral to the first partner", async () => {
     await post();
     calls = [];

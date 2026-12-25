@@ -230,3 +230,8 @@ lives at "Margot - Call breakdown" under Extra pages.
 - What: /associates/<slug>/<key> (old /partners links still open it). Tabs: Start here (headline, Sean's note with a per associate line, values, optional 60s video slot), The offer (one page summary incl. travel, proof, founder FAQ, process memo, How we protect your name, terms), Qualification (9 checks, shared with the form), Submit a founder (message without price, founder page link, form with optional content support / publishing / intro method), Scripts (introduction, handoff, follow up), Your introductions. Status emails to the associate on Approve, Not a fit, Delivered and Commission paid. /partnerday auto unlocks from an associate's link and says who introduced them.
 - Rollback: git revert this commit on partners-page (nothing deployed).
 - Why: Sean's Hub brief and decisions, 25 Dec.
+
+## 2026-12-26 · Associates: intro no longer held when the founder applied from the associate's page (partners-page branch, not live)
+- What: a founder who applies from /partnerday?partner=<slug> before that associate submits them now still gets Sean's intro email, and Slack says they already applied. Anyone tagged to another associate, invited or declined is still held. On a phone the open tab stays in view. The paid email says "your hub", not "Partner Hub".
+- Rollback: git revert this commit on partners-page (nothing deployed).
+- Why: the process tells associates to send the founder page first and fill in the form second.

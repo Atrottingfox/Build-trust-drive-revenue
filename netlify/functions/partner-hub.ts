@@ -1,7 +1,7 @@
 import type { Handler } from "@netlify/functions";
 import { sendEmail } from "./_gmail";
 import { addTags, contactUrl, findOrCreateByEmail, getContact } from "./_ghl";
-import { PARTNERS, partnerTag } from "./_partners";
+import { PARTNERS, PARTNER_DAY_TAG, partnerTag } from "./_partners";
 import { addFounder, createOpportunity, fitCallLink, founderIntro, hubPartner, listFounders, openStore, partnerReceipt, statusOf, totals } from "./_partnerHub";
 
 /*
@@ -89,7 +89,12 @@ const handler: Handler = async (event) => {
         const contact = contactId ? await getContact(token, contactId) : null;
         if (contactId && !contact) hold = hold || "their GoHighLevel record could not be read, so I could not check whether you already know them";
         const tags: string[] = contact?.tags || [];
-        const active = tags.filter((t) => ACTIVE.test(t));
+        /* The associate sends the founder page before filling in the form, so a
+           founder may already have applied from it. That application is this same
+           introduction, not an earlier conversation with us. */
+        const fromTheirPage = tags.includes(PARTNER_DAY_TAG) && tags.includes(partnerTag(partner.slug));
+        const active = tags.filter((t) => ACTIVE.test(t) && !(fromTheirPage && /^applied(-after-|$)/.test(t)));
+        if (fromTheirPage) notes.push(`They already applied from ${partner.name}'s page, so there is an application from them too. They will be charged $10,000.`);
         const other = PARTNERS.find((p) => p.slug !== partner.slug && tags.includes(partnerTag(p.slug)));
         if (!hold && other) hold = `they are already tagged to ${other.name}`;
         if (!hold && active.length) hold = `they are already in GoHighLevel (${active.join(", ")})`;

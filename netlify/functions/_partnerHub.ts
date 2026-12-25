@@ -292,7 +292,7 @@ export async function hubPaid(event: unknown, contactId: string): Promise<string
       [
         `Hi ${first(partner.name)},`,
         `${founder.name} from ${founder.company} has paid for their Strategy Day. Your $5,000 commission is approved for payment.`,
-        `You can see it in your Partner Hub:\n${hubLink(partner.slug)}`,
+        `You can see it in your hub:\n${hubLink(partner.slug)}`,
         "Sean",
       ].join("\n\n"),
     );
