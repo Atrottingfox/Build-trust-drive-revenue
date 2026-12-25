@@ -76,6 +76,7 @@ const ProfitAnalyst = React.lazy(() => import('./pages/ProfitAnalyst'));
 const TheNextStage = React.lazy(() => import('./pages/TheNextStage'));
 const Offer = React.lazy(() => import('./pages/Offer'));
 const BrandDayOffer = React.lazy(() => import('./pages/BrandDayOffer'));
+const PartnerHub = React.lazy(() => import('./pages/PartnerHub'));
 const PartnerDay = React.lazy(() => import('./pages/PartnerDay'));
 const StrategyDay = React.lazy(() => import('./pages/StrategyDay'));
 const FoundingV5 = React.lazy(() => import('./pages/FoundingV5'));
@@ -103,7 +104,7 @@ const Brand = React.lazy(() => import('./pages/Brand'));
 
 
 import { Navigation } from './components/ui/Navigation';
-import { LoadingMark, SiteOpener, VideoOpener, videoTone } from './components/Opener';
+import { LoadingMark, PartnersOpener, SiteOpener, VideoOpener, videoTone } from './components/Opener';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -133,6 +134,7 @@ export default function App() {
       {/* The video pages' opener, here rather than in the page so it is also
           the loading screen. */}
       <VideoOpener />
+      <PartnersOpener />
       <Navigation />
       <Suspense fallback={<RouteFallback />}>
         <Routes>
@@ -224,6 +226,9 @@ export default function App() {
           <Route path="/thenextstage" element={<TheNextStage />} />
           <Route path="/offer" element={<Offer />} />
           <Route path="/brandday" element={<BrandDayOffer />} />
+          {/* The Partner Hub, one private link per partner (Sean, 25 Dec). Unlisted, noindex. */}
+          <Route path="/partners" element={<PartnerHub />} />
+          <Route path="/partners/:slug/:key" element={<PartnerHub />} />
           <Route path="/partnerday" element={<PartnerDay />} />
           {/* Sean, 11 Dec: /founding duplicate, focused on the day. */}
           <Route path="/strategyday" element={<StrategyDay />} />

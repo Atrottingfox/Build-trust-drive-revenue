@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Logo } from './Logo';
+import { isPartnersPath } from '../Opener';
 import { AnimatePresence, motion } from 'framer-motion';
 
 // Client plan pages are private references, not sales pages. No Apply CTA.
@@ -45,6 +46,9 @@ export function Navigation() {
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
+
+  /* The Partner Hub carries its own lockup (Sean, 25 Dec). */
+  if (isPartnersPath(path)) return null;
 
   return (
     <>

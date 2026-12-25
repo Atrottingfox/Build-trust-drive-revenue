@@ -228,7 +228,7 @@ export function LoadingMark({ bg, fg, cover }: { bg: string; fg: string; cover: 
 export function SiteOpener() {
   const { pathname } = useLocation();
   const reduce = useReducedMotion();
-  const [show, setShow] = useState(() => !reduce && !isVideoPath(pathname) && !seen());
+  const [show, setShow] = useState(() => !reduce && !isVideoPath(pathname) && !isPartnersPath(pathname) && !seen());
 
   useEffect(() => {
     if (show) markSeen();
@@ -237,6 +237,42 @@ export function SiteOpener() {
   return (
     <AnimatePresence>
       {show && <Opener key="site-opener" bg="#09090b" fg="#ECE8E0" rest={0.55} blur onDone={() => setShow(false)} />}
+    </AnimatePresence>
+  );
+}
+
+/* /partners runs the opener for everyone once, even if they have already seen
+   it elsewhere on the site: it is that page's branding (Sean, 25 Dec).
+   ?intro plays it again, for showing someone the page. */
+const PARTNERS_KEY = 'ae_opener_partners';
+export const isPartnersPath = (pathname: string) => /^\/partners(\/|$)/i.test(pathname);
+
+export function PartnersOpener() {
+  const { pathname, search } = useLocation();
+  const reduce = useReducedMotion();
+  const [show, setShow] = useState(() => {
+    if (reduce || !isPartnersPath(pathname)) return false;
+    if (new URLSearchParams(search).has('intro')) return true;
+    try {
+      return localStorage.getItem(PARTNERS_KEY) !== '1';
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    if (!show) return;
+    markSeen();
+    try {
+      localStorage.setItem(PARTNERS_KEY, '1');
+    } catch {
+      /* ignore */
+    }
+  }, [show]);
+
+  return (
+    <AnimatePresence>
+      {show && <Opener key="partners-opener" bg={VIDEO_TONE.dark.bg} fg={VIDEO_TONE.dark.fg} rest={0.55} blur onDone={() => setShow(false)} />}
     </AnimatePresence>
   );
 }

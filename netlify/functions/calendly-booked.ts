@@ -1,6 +1,7 @@
 import { logPortalEvent, provisionPortal } from "./_portal";
 import type { Handler } from "@netlify/functions";
 import { reconcile, contactUrl } from "./_ghl";
+import { hubFitBooked } from "./_partnerHub";
 
 /*
   Receives Calendly's `invitee.created` webhook and pushes the booking into GHL.
@@ -251,6 +252,20 @@ const handler: Handler = async (event) => {
     */
     const isInstallWeekly = /90[-\s]?day[-\s]?install[-,\s]*weekly/.test(haystack);
     const isInstallFortnightly = /90[-\s]?day[-\s]?install[-,\s]*fortnightly/.test(haystack);
+
+    /* A fit call a partner's founder booked (Sean, 25 Dec). Any other fit call
+       falls through to the unrecognised branch, exactly as before. */
+    if (!isPrepCall && !isBrandDay && /fit[-\s]?call/.test(haystack)) {
+      const line = await hubFitBooked(event, contactId, startTime, payload.scheduled_event?.location?.join_url || null);
+      if (line) {
+        const hook = process.env.SLACK_WEBHOOK_BOOKINGS || process.env.SLACK_WEBHOOK_URL;
+        if (hook) {
+          await fetch(hook, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: `${line}\n<${contactUrl(contactId)}|Open them in GHL>` }) })
+            .catch((e) => console.error("partner fit call Slack failed:", e));
+        }
+        return { statusCode: 200, headers, body: JSON.stringify({ ok: true, contactId, partnerFitCall: true }) };
+      }
+    }
 
     if (!isPrepCall && !isBrandDay && !isInstallWeekly && !isInstallFortnightly) {
       // Guessing here is dangerous: wrongly applying brand-day-paid marks

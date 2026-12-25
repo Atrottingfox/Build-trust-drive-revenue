@@ -15,6 +15,7 @@ Disallow: /undeniability-advisory
 Disallow: /30-day-sprint
 Disallow: /advisory
 Disallow: /partnerday
+Disallow: /partners
 Disallow: /dfy
 Disallow: /accelerator
 Disallow: /authorityaccelerator
