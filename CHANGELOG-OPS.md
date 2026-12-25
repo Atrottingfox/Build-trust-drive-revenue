@@ -235,3 +235,8 @@ lives at "Margot - Call breakdown" under Extra pages.
 - What: a founder who applies from /partnerday?partner=<slug> before that associate submits them now still gets Sean's intro email, and Slack says they already applied. Anyone tagged to another associate, invited or declined is still held. On a phone the open tab stays in view. The paid email says "your hub", not "Partner Hub".
 - Rollback: git revert this commit on partners-page (nothing deployed).
 - Why: the process tells associates to send the founder page first and fill in the form second.
+
+## 2026-12-26 · Associates: new look on all six tabs (partners-page branch, not live)
+- What: first screen is one lit edge of the A with the Strategy Day room behind it (frame from sd-access2.mp4, both founders in shot, public/associates/). The rest follows the close of authorityengine.com.au: white to grey headlines, bright lead word, white pill buttons, blue logo only. Added: Who we've helped faces, a close under Start here, a next step button at the foot of every tab except Submit. The Strategy Day reel is back in its own colour.
+- Rollback: git revert this commit on partners-page (nothing deployed).
+- Why: Sean picked it 26 Dec ("this is fine. let's build it out").

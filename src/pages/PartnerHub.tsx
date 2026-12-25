@@ -4,6 +4,8 @@ import { useParams } from 'react-router-dom';
 import SEO from '../components/SEO';
 import LoopVideo from '../components/LoopVideo';
 import { Mark, VIDEO_TONE } from '../components/Opener';
+import { ArrowRight, Check as Tick } from 'lucide-react';
+import { Logo } from '../components/ui/Logo';
 import { CHECKS, FAQ, FOLLOWUP, HANDOFF, HEADLINE, INTRO_METHODS, MEMO, MESSAGE, NOTE, OFFER, PROCESS, PROTECT, REPUTATION, ROLE, PROOF, SUMMARY, VALUES, WHAT_NEXT_VIDEO } from '../content/partner-hub';
 import { trackCta } from '../lib/track';
 
@@ -17,19 +19,24 @@ import { trackCta } from '../lib/track';
 
   Sean, 25 Dec 2026: "Give them one link, one message, one form, and one call",
   "i'd want it to be premium, and have the intro branding in the page". Opens on
-  the logo opener (PartnersOpener) and stays in its two colours. Sections are
-  stacked, no cards. The checklist never blocks the form: "If they are unsure,
+  the logo opener (PartnersOpener). Sections are stacked, no cards. The checklist never blocks the form: "If they are unsure,
   they submit anyway and let you qualify."
+
+  Look (Sean, 26 Dec): the first screen is one lit edge of the A with the
+  Strategy Day room behind it, both founders in the frame. Everything under it
+  follows the close of authorityengine.com.au ("it can look like this"): white
+  headline fading to grey, bright lead word, quiet rest, white pill button. Blue
+  is only ever the logo. Never tint his photos.
 
   Words: src/content/partner-hub.ts. Data: netlify/functions/partner-hub.ts.
   /partners/example/demo shows sample founders and sends nothing.
 */
 
-const { bg: INK, fg: BONE } = VIDEO_TONE.dark;
-const SOFT = 'rgba(236,232,224,0.68)';
-const LINE = 'rgba(236,232,224,0.18)';
+const { fg: BONE } = VIDEO_TONE.dark;
+const SOFT = '#a1a1aa';
+const LINE = 'rgba(63,63,70,0.6)';
 const API = '/.netlify/functions/partner-hub';
-const ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ECE8E0]';
+const ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white';
 
 type FounderRow = { id: string; name: string; company: string; at: string; status: string; commission: 'owed' | 'paid' | null };
 type Hub = {
@@ -53,10 +60,10 @@ const DEMO: Hub = {
 const money = (cents: number) => `$${(cents / 100).toLocaleString('en-AU')}`;
 const day = (iso: string) => new Date(iso).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' });
 
-function Block({ children, id }: { children: React.ReactNode; id?: string }) {
+function Block({ children, id, first }: { children: React.ReactNode; id?: string; first?: boolean }) {
   const reduce = useReducedMotion();
   return (
-    <section id={id} className="scroll-mt-6 px-6 py-16 md:py-28">
+    <section id={id} className={`scroll-mt-28 px-6 py-20 md:py-32 ${first ? '' : 'border-t border-zinc-800/60'}`}>
       <motion.div
         className="mx-auto max-w-[760px]"
         initial={reduce ? false : { opacity: 0 }}
@@ -76,15 +83,44 @@ const Lockup = ({ size = 38 }: { size?: number }) => (
     <span className="pl-[0.42em] text-[11px] font-medium uppercase tracking-[0.42em] md:text-[12px]">The Authority Engine</span>
   </div>
 );
+const FADE = 'bg-gradient-to-b from-white via-white to-zinc-500 bg-clip-text text-transparent';
 const H2 = ({ children }: { children: React.ReactNode }) => (
-  <h2 className="text-[32px] font-light leading-[1.12] tracking-[-0.02em] [text-wrap:balance] md:text-[48px]">{children}</h2>
+  <h2 className={`pb-2 font-display text-[38px] font-extrabold leading-[1.02] tracking-[-0.04em] [text-wrap:balance] md:text-[60px] ${FADE}`}>{children}</h2>
+);
+const H3 = ({ children, className = '' }: { children: React.ReactNode; className?: string }) => (
+  <h3 className={`font-display text-[24px] font-bold tracking-[-0.02em] text-white md:text-[30px] ${className}`}>{children}</h3>
 );
 const P = ({ children, className = '' }: { children: React.ReactNode; className?: string }) => (
-  <p className={`text-[17px] font-light leading-[1.65] md:text-[19px] ${className}`} style={{ color: SOFT }}>{children}</p>
+  <p className={`text-[17px] leading-[1.6] text-zinc-400 md:text-[19px] ${className}`}>{children}</p>
 );
-const solid = `inline-flex min-h-[56px] items-center justify-center px-9 text-[16px] font-medium transition-opacity duration-300 hover:opacity-85 disabled:opacity-50 ${ring}`;
-const box = `h-6 w-6 shrink-0 accent-[#ECE8E0] [color-scheme:dark] ${ring}`;
-const solidStyle = { background: BONE, color: INK };
+const solid = `btn-shine inline-flex min-h-[56px] items-center justify-center gap-2 rounded-full bg-white px-9 text-[16px] font-semibold text-black shadow-[0_0_40px_-5px_rgba(255,255,255,0.18)] transition-colors hover:bg-zinc-100 disabled:opacity-50 ${ring}`;
+
+/* A real checkbox under a drawn one, so it looks the same on every phone. */
+const box = `peer h-7 w-7 shrink-0 cursor-pointer appearance-none rounded-lg border border-zinc-600 bg-transparent transition-colors checked:border-white checked:bg-white ${ring}`;
+const Box = (props: React.InputHTMLAttributes<HTMLInputElement>) => (
+  <span className="relative flex shrink-0">
+    <input type="checkbox" {...props} className={box} />
+    <Tick aria-hidden="true" strokeWidth={3} className="pointer-events-none absolute inset-0 m-auto h-4 w-4 text-black opacity-0 peer-checked:opacity-100" />
+  </span>
+);
+
+/* The way on at the foot of a tab. */
+const Next = ({ onClick, children }: { onClick: () => void; children: React.ReactNode }) => (
+  <button type="button" onClick={onClick} className={`${solid} mt-14 w-full sm:w-auto`}>{children}<ArrowRight aria-hidden="true" className="h-4 w-4" /></button>
+);
+
+/* Sean's own list of who we have helped, same faces and order as the home page. */
+const FACES = [['01', 'Alpha Tradie'], ['06', 'Million Dollar Coach'], ['02', 'Seven Figure Creators'], ['09', 'Laura Higgins'], ['03', 'Remote Sales Institute'], ['11', 'UpScale'], ['05', 'Geronimo'], ['12', 'Undeniable'], ['10', 'CFS Health'], ['07', 'Ecommerce Equation']];
+const FaceRow = ({ hidden = false }: { hidden?: boolean }) => (
+  <ul className="flex shrink-0 items-start" aria-hidden={hidden || undefined}>
+    {FACES.map(([f, brand]) => (
+      <li key={f} className="mx-4 w-[120px] text-center md:mx-6 md:w-[150px]">
+        <img src={`/founding/faces/${f}.jpg`} alt="" width={144} height={144} loading="lazy" className="mx-auto h-[88px] w-[88px] rounded-full object-cover md:h-[120px] md:w-[120px]" />
+        <p className="mt-4 text-[14px] font-semibold leading-tight text-zinc-400 md:text-[15px]">{brand}</p>
+      </li>
+    ))}
+  </ul>
+);
 
 function Copy({ text, label, name }: { text: string; label: string; name: string }) {
   const [state, setState] = useState<'idle' | 'done' | 'failed'>('idle');
@@ -99,7 +135,7 @@ function Copy({ text, label, name }: { text: string; label: string; name: string
     window.setTimeout(() => setState('idle'), 2500);
   };
   return (
-    <button type="button" onClick={copy} className={`${solid} mt-10 w-full sm:w-auto`} style={solidStyle}>
+    <button type="button" onClick={copy} className={`${solid} mt-10 w-full sm:w-auto`}>
       <span aria-live="polite">{state === 'done' ? 'Copied' : state === 'failed' ? 'Select the text and copy it' : label}</span>
     </button>
   );
@@ -107,7 +143,7 @@ function Copy({ text, label, name }: { text: string; label: string; name: string
 
 const Script = ({ text }: { text: string }) => (
   <div className="mt-8 space-y-5 md:mt-10">
-    {text.split('\n\n').map((p) => <p key={p} className="text-[20px] font-light leading-[1.55] md:text-[25px]">{p}</p>)}
+    {text.split('\n\n').map((p) => <p key={p} className="text-[20px] leading-[1.55] text-zinc-200 md:text-[24px]">{p}</p>)}
   </div>
 );
 
@@ -161,14 +197,14 @@ function SubmitFounder({ slug, hubKey, demo, onSent, yes, clearYes, toChecklist 
   if (sent) {
     return (
       <div role="status" className="mt-10">
-        <p className="text-[26px] font-light leading-[1.3] md:text-[34px]">Submitted. Awaiting fit review.</p>
+        <p className="font-display text-[28px] font-bold leading-[1.2] tracking-[-0.02em] md:text-[36px]">Submitted. Awaiting fit review.</p>
         <P className="mt-4">You will get an email confirming we have {sent}.</P>
         <button type="button" onClick={() => setSent('')} className={`mt-8 min-h-[44px] text-[16px] underline underline-offset-8 ${ring}`}>Submit another founder</button>
       </div>
     );
   }
 
-  const input = 'mt-1 w-full border-0 border-b bg-transparent px-0 py-3 text-[18px] font-light text-[#ECE8E0] outline-none transition-colors focus:border-[#ECE8E0] md:text-[20px]';
+  const input = 'mt-1 w-full rounded-none border-0 border-b border-zinc-600 bg-transparent px-0 py-3 text-[18px] text-white outline-none transition-colors focus:border-white md:text-[20px]';
   return (
     <form onSubmit={submit} className="mt-10">
       <P>
@@ -181,37 +217,37 @@ function SubmitFounder({ slug, hubKey, demo, onSent, yes, clearYes, toChecklist 
         {FIELDS.map((f) => (
           <label key={f.k} className="block text-[15px]" style={{ color: SOFT }}>
             {f.label}
-            <input type={f.type} required autoComplete="off" maxLength={200} value={form[f.k]} onChange={(e) => setForm((s) => ({ ...s, [f.k]: e.target.value }))} className={input} style={{ borderColor: 'rgba(236,232,224,0.4)' }} />
+            <input type={f.type} required autoComplete="off" maxLength={200} value={form[f.k]} onChange={(e) => setForm((s) => ({ ...s, [f.k]: e.target.value }))} className={input} />
           </label>
         ))}
         <label className="block text-[15px]" style={{ color: SOFT }}>
           Why they may be a fit
-          <textarea required rows={3} maxLength={2000} value={form.why} onChange={(e) => setForm((s) => ({ ...s, why: e.target.value }))} className={`${input} resize-y`} style={{ borderColor: 'rgba(236,232,224,0.4)' }} />
+          <textarea required rows={3} maxLength={2000} value={form.why} onChange={(e) => setForm((s) => ({ ...s, why: e.target.value }))} className={`${input} resize-y`} />
         </label>
         {OPTIONAL_FIELDS.map((f) => (
           <label key={f.k} className="block text-[15px]" style={{ color: SOFT }}>
             {f.label}
-            <input type="text" autoComplete="off" maxLength={f.k === 'content' ? 300 : 80} value={form[f.k]} onChange={(e) => setForm((s) => ({ ...s, [f.k]: e.target.value }))} className={input} style={{ borderColor: 'rgba(236,232,224,0.4)' }} />
+            <input type="text" autoComplete="off" maxLength={f.k === 'content' ? 300 : 80} value={form[f.k]} onChange={(e) => setForm((s) => ({ ...s, [f.k]: e.target.value }))} className={input} />
           </label>
         ))}
         <fieldset>
           <legend className="text-[15px]" style={{ color: SOFT }}>How you will introduce them (optional)</legend>
           <div className="mt-3 flex flex-wrap gap-3">
             {INTRO_METHODS.map((m) => (
-              <label key={m} className="flex min-h-[44px] cursor-pointer items-center gap-3 pr-4 text-[17px] font-light">
-                <input type="radio" name="introMethod" value={m} checked={form.introMethod === m} onChange={() => setForm((s) => ({ ...s, introMethod: m }))} className={box} />
+              <label key={m} className="flex min-h-[44px] cursor-pointer items-center gap-3 pr-4 text-[17px] font-normal">
+                <input type="radio" name="introMethod" value={m} checked={form.introMethod === m} onChange={() => setForm((s) => ({ ...s, introMethod: m }))} className={`h-6 w-6 shrink-0 accent-white [color-scheme:dark] ${ring}`} />
                 {m}
               </label>
             ))}
           </div>
         </fieldset>
-        <label className="flex cursor-pointer items-start gap-4 py-2 text-[17px] font-light leading-[1.5]">
-          <input type="checkbox" required checked={permission} onChange={(e) => setPermission(e.target.checked)} className={`mt-0.5 ${box}`} />
+        <label className="flex cursor-pointer items-start gap-4 py-2 text-[17px] font-normal leading-[1.5]">
+          <Box required checked={permission} onChange={(e) => setPermission(e.target.checked)} />
           They have given permission for Authority Engine to contact them.
         </label>
       </div>
       {error && <p role="alert" className="mt-6 text-[17px] text-[#FF9C8F]">{error}</p>}
-      <button type="submit" disabled={busy} className={`${solid} mt-8 w-full sm:w-auto`} style={solidStyle}>{busy ? 'Submitting' : 'Submit a founder'}</button>
+      <button type="submit" disabled={busy} className={`${solid} mt-8 w-full sm:w-auto`}>{busy ? 'Submitting' : 'Submit a founder'}</button>
     </form>
   );
 }
@@ -237,7 +273,7 @@ function Status({ hub }: { hub: Hub }) {
           {hub.founders.map((f) => (
             <li key={f.id} className="flex flex-col gap-1 py-5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-8" style={{ borderTop: `1px solid ${LINE}` }}>
               <div className="min-w-0">
-                <p className="break-words text-[19px] font-normal md:text-[21px]">{f.name}</p>
+                <p className="break-words text-[19px] font-semibold md:text-[21px]">{f.name}</p>
                 <p className="break-words text-[15px]" style={{ color: SOFT }}>{f.company}, submitted {day(f.at)}</p>
               </div>
               <p className="shrink-0 text-[17px]">{f.status}{f.commission && <span style={{ color: SOFT }}>, $5,000 {f.commission}</span>}</p>
@@ -247,7 +283,7 @@ function Status({ hub }: { hub: Hub }) {
       )}
       <dl className="mt-12">
         {rows.map(([k, v]) => (
-          <div key={k} className="flex items-baseline justify-between gap-6 py-2.5 text-[17px] font-light md:text-[19px]">
+          <div key={k} className="flex items-baseline justify-between gap-6 py-2.5 text-[17px] font-normal md:text-[19px]">
             <dt style={{ color: SOFT }}>{k}</dt>
             <dd className="tabular-nums">{v}</dd>
           </div>
@@ -270,7 +306,7 @@ const TABS = [
 type Tab = (typeof TABS)[number][0];
 
 const Shell = ({ children }: { children: React.ReactNode }) => (
-  <div className="min-h-screen" style={{ background: INK, color: BONE }}>
+  <div className="min-h-screen" style={{ background: '#09090b', color: '#fff' }}>
     <SEO title="Associates" description="Bring us a qualified founder. We deliver the Strategy Day. You earn $5,000." path="/associates" noIndex />
     {children}
   </div>
@@ -318,7 +354,7 @@ export default function PartnerHub() {
           {state === 'failed' && (
             <div>
               <P>Your page did not load.</P>
-              <button type="button" onClick={load} className={`${solid} mt-8`} style={solidStyle}>Try again</button>
+              <button type="button" onClick={load} className={`${solid} mt-8`}>Try again</button>
             </div>
           )}
         </main>
@@ -341,43 +377,54 @@ export default function PartnerHub() {
 
   return (
     <Shell>
-      <nav ref={nav} aria-label="Associates" className="sticky top-0 z-20 overflow-x-auto" style={{ background: INK, borderBottom: `1px solid ${LINE}` }}>
-        <div role="tablist" className="mx-auto flex max-w-[1100px] gap-1 px-4 md:justify-center">
-          {TABS.map(([t, label]) => (
-            <button key={t} role="tab" aria-selected={tab === t} type="button" onClick={() => go(t)}
-              className={`min-h-[52px] shrink-0 whitespace-nowrap px-4 text-[14px] tracking-[0.02em] transition-opacity md:text-[15px] ${ring}`}
-              style={{ opacity: tab === t ? 1 : 0.55, borderBottom: tab === t ? `2px solid ${BONE}` : '2px solid transparent' }}>
-              {label}
-            </button>
-          ))}
+      <header className="sticky top-0 z-20 border-b border-zinc-800/60 bg-[#09090b]/95 backdrop-blur">
+        <div className="mx-auto flex max-w-[1312px] flex-col lg:h-[72px] lg:flex-row lg:items-center lg:justify-between lg:px-8">
+          <button type="button" onClick={() => go('start')} className={`flex min-h-[52px] items-center gap-2.5 px-6 text-[15px] font-semibold lg:px-0 ${ring}`}>
+            <Logo className="h-5 w-5" />
+            The Authority Engine
+          </button>
+          <nav ref={nav} aria-label="Associates" className="overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div role="tablist" className="relative flex px-3 lg:px-0">
+              {TABS.map(([t, label]) => (
+                <button key={t} role="tab" aria-selected={tab === t} type="button" onClick={() => go(t)}
+                  className={`min-h-[48px] shrink-0 whitespace-nowrap border-b-2 px-3 text-[15px] font-medium transition-colors hover:text-white lg:h-[72px] lg:px-4 ${tab === t ? 'border-white text-white' : 'border-transparent text-zinc-400'} ${ring}`}>
+                  {label}
+                </button>
+              ))}
+            </div>
+          </nav>
         </div>
-      </nav>
+      </header>
 
       <main>
         {tab === 'start' && (
           <>
-            <section className="flex min-h-[86svh] flex-col items-center px-6 pb-14 pt-12 text-center md:pt-16">
-              <Lockup />
-              <div className="my-auto flex flex-col items-center py-12">
-                <h1 className="max-w-[1000px] text-[7vw] font-light leading-[1.18] tracking-[-0.03em] sm:text-[48px] sm:leading-[1.1] md:text-[68px]">
-                  {HEADLINE.map((l, i) => <React.Fragment key={l}>{i > 0 && <br />}{l}</React.Fragment>)}
+            {/* The picture is black where there is no room, so "lighten" lets the page colour through. */}
+            <section className="relative overflow-hidden lg:h-[min(calc(100svh-72px),64vw)] lg:min-h-[600px]">
+              <img src="/associates/room-phone.jpg" alt="Sean at the blackboard on a Strategy Day, with two founders in the room" width={1200} height={916} className="block w-full mix-blend-lighten lg:hidden" />
+              <img src="/associates/room.jpg" alt="Sean at the blackboard on a Strategy Day, with two founders in the room" width={2400} height={1500} className="absolute right-0 top-0 hidden h-full w-auto max-w-none mix-blend-lighten lg:block" />
+              <div className="relative mx-auto flex h-full max-w-[1312px] flex-col justify-center px-6 pb-20 pt-2 lg:px-8 lg:pb-[13vh] lg:pt-0">
+                <h1 className="font-display text-[7.1vw] font-extrabold leading-[1.08] tracking-[-0.04em] sm:text-[40px] lg:text-[clamp(30px,2.75vw,42px)]">
+                  {HEADLINE.map((l) => <span key={l} className={`-mb-[0.12em] block pb-[0.12em] ${FADE}`}>{l}</span>)}
                 </h1>
-                <p className="mt-8 max-w-[600px] text-[18px] font-light leading-[1.6] md:text-[20px]" style={{ color: SOFT }}>{ROLE}</p>
-                <button type="button" onClick={() => go('qualify')} className={`${solid} mt-11`} style={solidStyle}>I have a founder in mind</button>
+                <P className="mt-5 max-w-[380px]">{ROLE}</P>
+                <button type="button" onClick={() => go('qualify')} className={`${solid} mt-9 w-full sm:w-auto sm:self-start`}>I have a founder in mind<ArrowRight aria-hidden="true" className="h-4 w-4" /></button>
               </div>
             </section>
 
-            <LoopVideo src="/founding/sd-reel9.mp4" alt="Sean running Strategy Days with founders and their teams" className="block aspect-[4/3] w-full object-cover contrast-[1.08] grayscale md:aspect-[21/9]" />
-
-            <Block id="note">
-              <p className="text-[22px] font-normal md:text-[26px]">{first},</p>
-              <div className="mt-8 space-y-6 text-[20px] font-light leading-[1.55] md:text-[25px]">
+            <Block id="note" first>
+              <p className="font-display text-[24px] font-bold tracking-[-0.02em] md:text-[30px]">{first},</p>
+              <div className="mt-8 space-y-6 text-[20px] leading-[1.55] text-zinc-300 md:text-[24px]">
                 <p>{NOTE.open}{hub.line ? ` ${hub.line}` : ''}</p>
                 <p>{NOTE.body}</p>
                 <p>{NOTE.close}</p>
               </div>
-              <p className="mt-10 text-[22px] font-normal md:text-[26px]">Sean</p>
+              <p className="mt-10 font-display text-[24px] font-bold tracking-[-0.02em] md:text-[30px]">Sean</p>
             </Block>
+
+            <div className="px-6">
+              <LoopVideo src="/founding/sd-reel9.mp4" alt="Sean running Strategy Days with founders and their teams" className="mx-auto block aspect-[4/3] w-full max-w-[1100px] rounded-2xl object-cover md:aspect-[21/9]" />
+            </div>
 
             {WHAT_NEXT_VIDEO && (
               <Block id="what-next">
@@ -386,44 +433,60 @@ export default function PartnerHub() {
               </Block>
             )}
 
-            <Block id="values">
+            <Block id="values" first>
               <H2>What we stand for</H2>
               <dl className="mt-10" style={{ borderBottom: `1px solid ${LINE}` }}>
                 {VALUES.map((v) => (
                   <div key={v.name} className="py-7" style={{ borderTop: `1px solid ${LINE}` }}>
-                    <dt className="text-[22px] font-light md:text-[28px]">{v.name}</dt>
+                    <dt className="font-display text-[24px] font-bold tracking-[-0.02em] md:text-[30px]">{v.name}</dt>
                     <dd className="mt-2"><P>{v.line}</P></dd>
                   </div>
                 ))}
               </dl>
-              <button type="button" onClick={() => go('offer')} className={`${solid} mt-14 w-full sm:w-auto`} style={solidStyle}>See the offer</button>
             </Block>
+
+            <section className="pb-20 md:pb-32" aria-label="Founders we have worked with">
+              <h2 className="px-6 text-center font-display text-2xl font-extrabold leading-[1.15] tracking-[-0.02em] md:text-4xl">Who we've helped</h2>
+              <div className="trusted-marquee mt-8 overflow-hidden py-4">
+                <div className="trusted-track faces-track flex w-max"><FaceRow /><FaceRow hidden /></div>
+              </div>
+            </section>
+
+            {/* The home page close, with his associate words. */}
+            <section className="border-t border-zinc-800/60 px-6 py-28 text-center md:py-40">
+              <p className="text-sm font-medium uppercase tracking-[0.25em] text-zinc-400">The Authority Engine</p>
+              <h2 className={`mx-auto mt-8 max-w-[980px] pb-3 font-display text-[42px] font-extrabold leading-[0.98] tracking-[-0.045em] [text-wrap:balance] md:text-7xl ${FADE}`}>{REPUTATION}</h2>
+              <div className="mt-10 space-y-1.5 text-base font-medium leading-snug tracking-[-0.01em] text-zinc-400 md:mt-12 md:text-lg">
+                {[['You', 'bring us a qualified founder.'], ['We', 'deliver the Strategy Day.'], ['You', 'earn $5,000.']].map(([w, rest]) => <p key={rest}><span className="text-white">{w}</span> {rest}</p>)}
+              </div>
+              <button type="button" onClick={() => go('offer')} className={`${solid} mt-14`}>See the offer<ArrowRight aria-hidden="true" className="h-4 w-4" /></button>
+            </section>
           </>
         )}
 
         {tab === 'offer' && (
           <>
-            <Block id="offer">
+            <Block id="offer" first>
               <H2>The Strategy Day</H2>
               <P className="mt-6">Compress six months into six hours. In one day, we identify and attack the exact constraint stopping viewers turning into buyers.</P>
               <dl className="mt-10" style={{ borderBottom: `1px solid ${LINE}` }}>
                 {SUMMARY.map((r) => (
                   <div key={r.k} className="grid gap-2 py-6 md:grid-cols-[220px_1fr] md:gap-8" style={{ borderTop: `1px solid ${LINE}` }}>
-                    <dt className="text-[17px] font-normal md:text-[19px]">{r.k}</dt>
+                    <dt className="text-[17px] font-semibold md:text-[19px]">{r.k}</dt>
                     <dd><P>{r.v}</P></dd>
                   </div>
                 ))}
               </dl>
-              <h3 className="mt-16 text-[22px] font-light md:text-[28px]">{OFFER[0].title}</h3>
-              <ul className="mt-6 list-disc space-y-3 pl-5 text-[17px] font-light leading-[1.6] md:text-[19px]" style={{ color: SOFT }}>
+              <H3 className="mt-16">{OFFER[0].title}</H3>
+              <ul className="mt-6 list-disc space-y-3 pl-5 text-[17px] font-normal leading-[1.6] md:text-[19px]" style={{ color: SOFT }}>
                 {OFFER[0].lines.map((l) => <li key={l} className="pl-1">{l}</li>)}
               </ul>
             </Block>
 
             <Block id="proof">
-              <p className="text-[13px] uppercase tracking-[0.28em]" style={{ color: SOFT }}>Proof</p>
-              <p className="mt-6 text-[32px] font-light md:text-[44px]">{PROOF.name}</p>
-              <ul className="mt-6 space-y-2 text-[20px] font-light md:text-[25px]">
+              <p className="text-sm font-medium uppercase tracking-[0.25em] text-zinc-400">Proof</p>
+              <div className="mt-6"><H2>{PROOF.name}</H2></div>
+              <ul className="mt-6 space-y-2 text-[20px] font-medium md:text-[25px]">
                 {PROOF.lines.map((l) => <li key={l}>{l}</li>)}
               </ul>
             </Block>
@@ -434,9 +497,9 @@ export default function PartnerHub() {
               <div className="mt-10" style={{ borderBottom: `1px solid ${LINE}` }}>
                 {FAQ.map((x) => (
                   <details key={x.q} className="group" style={{ borderTop: `1px solid ${LINE}` }}>
-                    <summary className={`flex min-h-[64px] cursor-pointer list-none items-center justify-between gap-6 text-[19px] font-light md:text-[22px] [&::-webkit-details-marker]:hidden ${ring}`}>
+                    <summary className={`flex min-h-[64px] cursor-pointer list-none items-center justify-between gap-6 text-[19px] font-normal md:text-[22px] [&::-webkit-details-marker]:hidden ${ring}`}>
                       {x.q}
-                      <span aria-hidden="true" className="text-[26px] font-light leading-none transition-transform duration-300 group-open:rotate-45">+</span>
+                      <span aria-hidden="true" className="text-[26px] font-normal leading-none transition-transform duration-300 group-open:rotate-45">+</span>
                     </summary>
                     <P className="pb-8">{x.a}</P>
                   </details>
@@ -446,12 +509,12 @@ export default function PartnerHub() {
 
             <Block id="process">
               <H2>How we work</H2>
-              <p className="mt-8 text-[20px] font-light leading-[1.55] md:text-[24px]">Hey {first}, {MEMO}</p>
+              <p className="mt-8 text-[20px] font-normal leading-[1.55] md:text-[24px]">Hey {first}, {MEMO}</p>
               <ol className="mt-12" style={{ borderBottom: `1px solid ${LINE}` }}>
                 {PROCESS.map((s, i) => (
                   <li key={s.step} className="flex gap-6 py-6" style={{ borderTop: `1px solid ${LINE}` }}>
                     <span className="w-6 shrink-0 text-[17px] tabular-nums" style={{ color: SOFT }}>{i + 1}</span>
-                    <p className="text-[18px] font-light leading-[1.55] md:text-[20px]"><span className="font-normal">{s.step}</span>{s.line && ` ${s.line}`}</p>
+                    <p className="text-[18px] font-normal leading-[1.55] md:text-[20px]"><span className="font-semibold">{s.step}</span>{s.line && <span className="text-zinc-400"> {s.line}</span>}</p>
                   </li>
                 ))}
               </ol>
@@ -459,11 +522,11 @@ export default function PartnerHub() {
 
             <Block id="protect">
               <H2>How we protect your name</H2>
-              <p className="mt-8 text-[20px] font-normal md:text-[24px]">{REPUTATION} Everything here is built around that.</p>
+              <p className="mt-8 text-[20px] font-semibold md:text-[24px]">{REPUTATION} Everything here is built around that.</p>
               <ul className="mt-10" style={{ borderBottom: `1px solid ${LINE}` }}>
                 {PROTECT.map((x) => (
                   <li key={x.head} className="py-6" style={{ borderTop: `1px solid ${LINE}` }}>
-                    <p className="text-[18px] font-normal md:text-[20px]">{x.head}</p>
+                    <p className="text-[18px] font-semibold md:text-[20px]">{x.head}</p>
                     <P className="mt-1">{x.line}</P>
                   </li>
                 ))}
@@ -477,11 +540,11 @@ export default function PartnerHub() {
                   const List = o.numbered ? 'ol' : 'ul';
                   return (
                     <details key={o.title} className="group" style={{ borderTop: `1px solid ${LINE}` }}>
-                      <summary className={`flex min-h-[64px] cursor-pointer list-none items-center justify-between gap-6 text-[19px] font-light md:text-[22px] [&::-webkit-details-marker]:hidden ${ring}`}>
+                      <summary className={`flex min-h-[64px] cursor-pointer list-none items-center justify-between gap-6 text-[19px] font-normal md:text-[22px] [&::-webkit-details-marker]:hidden ${ring}`}>
                         {o.title}
-                        <span aria-hidden="true" className="text-[26px] font-light leading-none transition-transform duration-300 group-open:rotate-45">+</span>
+                        <span aria-hidden="true" className="text-[26px] font-normal leading-none transition-transform duration-300 group-open:rotate-45">+</span>
                       </summary>
-                      <List className={`space-y-3 pb-8 pl-5 text-[17px] font-light leading-[1.6] md:text-[18px] ${o.numbered ? 'list-decimal' : 'list-disc'}`} style={{ color: SOFT }}>
+                      <List className={`space-y-3 pb-8 pl-5 text-[17px] font-normal leading-[1.6] md:text-[18px] ${o.numbered ? 'list-decimal' : 'list-disc'}`} style={{ color: SOFT }}>
                         {o.lines.map((l) => <li key={l} className="pl-1">{l}</li>)}
                       </List>
                       {o.after && <P className="-mt-2 pb-8">{o.after}</P>}
@@ -489,37 +552,38 @@ export default function PartnerHub() {
                   );
                 })}
               </div>
+              <Next onClick={() => go('qualify')}>I have a founder in mind</Next>
             </Block>
           </>
         )}
 
         {tab === 'qualify' && (
-          <Block id="qualify">
+          <Block id="qualify" first>
             <H2>Who we take</H2>
             <P className="mt-6">Tick every yes. If you are unsure, submit anyway and let us qualify.</P>
             <div className="mt-8">
               {CHECKS.map((c) => (
-                <label key={c} className="flex min-h-[50px] cursor-pointer items-center gap-4 text-[18px] font-light md:text-[20px]">
-                  <input type="checkbox" checked={yes.includes(c)} onChange={(e) => setYes((y) => (e.target.checked ? [...y, c] : y.filter((x) => x !== c)))} className={box} />
+                <label key={c} className="flex min-h-[64px] cursor-pointer items-center gap-5 border-t border-zinc-800/60 text-[18px] font-medium transition-colors last:border-b md:text-[20px]">
+                  <Box checked={yes.includes(c)} onChange={(e) => setYes((y) => (e.target.checked ? [...y, c] : y.filter((x) => x !== c)))} />
                   {c}
                 </label>
               ))}
             </div>
-            <button type="button" onClick={() => go('submit')} className={`${solid} mt-12 w-full sm:w-auto`} style={solidStyle}>Submit this founder</button>
+            <Next onClick={() => go('submit')}>Submit this founder</Next>
           </Block>
         )}
 
         {tab === 'submit' && (
           <>
-            <Block id="message">
+            <Block id="message" first>
               <H2>Send this to them</H2>
               <Script text={MESSAGE} />
               <Copy text={MESSAGE} label="Copy the message" name="message" />
-              <h3 className="mt-16 text-[22px] font-light md:text-[28px]">Their founder page</h3>
+              <H3 className="mt-16">Their founder page</H3>
               <P className="mt-4">Send this link with the message. It opens the Strategy Day page with your name on it.</P>
-              <p className="mt-6 break-all text-[16px] font-light md:text-[18px]">{founderPage}</p>
+              <p className="mt-6 break-all text-[16px] font-normal md:text-[18px]">{founderPage}</p>
               <Copy text={founderPage} label="Copy the link" name="founder-page" />
-              <p className="mt-14 text-[17px] font-normal md:text-[19px]">{REPUTATION}</p>
+              <p className="mt-14 text-[17px] font-semibold md:text-[19px]">{REPUTATION}</p>
               <P className="mt-2">Only make an introduction if you genuinely believe the conversation could be useful.</P>
             </Block>
             <Block id="submit">
@@ -532,7 +596,7 @@ export default function PartnerHub() {
         {tab === 'scripts' && (
           <>
             {([['Introduction', MESSAGE, 'message'], ['Handoff, on the fit call', HANDOFF, 'handoff'], ['Follow up, after the call', FOLLOWUP, 'followup']] as const).map(([title, text, name]) => (
-              <Block key={name} id={name}>
+              <Block key={name} id={name} first={name === 'message'}>
                 <H2>{title}</H2>
                 <Script text={text} />
                 <Copy text={text} label="Copy" name={name} />
@@ -540,18 +604,20 @@ export default function PartnerHub() {
             ))}
             <Block id="call-note">
               <P>We explain the process, answer the questions and handle the payment.</P>
+              <Next onClick={() => go('submit')}>Submit a founder</Next>
             </Block>
           </>
         )}
 
         {tab === 'introductions' && (
-          <Block id="introductions">
+          <Block id="introductions" first>
             <H2>Your introductions</H2>
             <Status hub={hub} />
+            <Next onClick={() => go('submit')}>Submit a founder</Next>
           </Block>
         )}
 
-        <footer className="flex justify-center px-6 pb-24 pt-10 md:pb-32"><Lockup size={44} /></footer>
+        <footer className="flex items-center justify-center gap-2.5 border-t border-zinc-800/60 px-6 py-12 text-[15px] font-medium text-zinc-400"><Logo className="h-5 w-5" />The Authority Engine</footer>
       </main>
     </Shell>
   );
