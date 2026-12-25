@@ -294,7 +294,7 @@ export default function PartnerHub() {
         <section className="flex min-h-[92svh] flex-col items-center px-6 pb-14 pt-12 text-center md:pt-16">
           <Lockup />
           <div className="my-auto flex flex-col items-center py-12">
-            <h1 className="max-w-[1000px] text-[7.5vw] font-light leading-[1.18] tracking-[-0.03em] sm:text-[48px] sm:leading-[1.1] md:text-[68px]">
+            <h1 className="max-w-[1000px] text-[7vw] font-light leading-[1.18] tracking-[-0.03em] sm:text-[48px] sm:leading-[1.1] md:text-[68px]">
               Bring us a qualified founder.<br />We deliver the Strategy Day.<br />You earn $5,000.
             </h1>
             <p className="mt-8 max-w-[600px] text-[18px] font-light leading-[1.6] md:text-[20px]" style={{ color: SOFT }}>{ROLE}</p>
