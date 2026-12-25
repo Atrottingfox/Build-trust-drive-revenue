@@ -14,7 +14,7 @@ export const MESSAGE = `I thought of you because you already have the offer, exp
 
 I work with Authority Engine, who run a Strategy Day to build the positioning, buyer beliefs, content architecture, operating system, and 30 day acquisition plan around the business.
 
-It is a $10,000 investment, and I think it may be relevant to your current growth constraint. I've included them here so we can quickly determine whether it is actually a fit.`;
+It is a $10,000 investment, and I think it may be relevant to your current growth constraint. I'll pass your details on, and they'll reach out so we can quickly determine whether it is actually a fit.`;
 
 export const HANDOFF = `I've invited Authority Engine because I think they can solve the content to demand gap we discussed. I'll let them explain the process, and we can decide together whether it makes sense.`;
 
@@ -67,6 +67,7 @@ export const OFFER: { title: string; lines: string[]; numbered?: boolean; after?
       'Payment is not for submitting a lead or booking a fit call.',
       'The referral is attributed to the person who makes the first direct introduction.',
       'Founders already in an active conversation with The Authority Engine do not qualify unless agreed in writing beforehand.',
+      'The founder is told you are paid $5,000 if they go ahead.',
     ],
   },
   {

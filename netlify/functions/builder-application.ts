@@ -143,7 +143,7 @@ export function partnerLine(source: string, rawPartner: unknown): string | null 
   const partner = findPartner(rawPartner);
   const slug = cleanSlug(rawPartner);
   if (source === "partnerday") {
-    if (partner) return `:handshake: *Partner day:* ${partner.name}'s founder. If you invite them, their payment page charges $10,000 and you owe ${partner.name} $5,000 within 7 days of the day.`;
+    if (partner) return `:handshake: *Partner day:* ${partner.name}'s founder. If you invite them, their payment page charges $10,000 and you owe ${partner.name} $5,000 once their payment clears.`;
     return `:handshake: *Partner day, no partner named* ${slug ? `(link said "${slug}", not in the partner list)` : "(no partner in their link)"}. If you invite them, their payment page charges $10,000. Check who sent them before paying anyone, and add the partner to netlify/functions/_partners.ts.`;
   }
   if (partner || slug) return `*Partner link seen earlier:* ${partner ? partner.name : `"${slug}"`}. They applied on this page, not /partnerday, so they pay $5,000 and no partner is owed.`;

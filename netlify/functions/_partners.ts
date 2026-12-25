@@ -5,8 +5,8 @@
   $5k. The founder still applies first and is approved first ("there is no
   obligation but they must be approved and first apply"). Then: "Founder pays
   you $10k". The founder pays the $10,000 on the same /lock-in checkout as
-  everyone else, and Sean pays the partner $5,000 within 7 days of delivering
-  the day. The partner never handles money.
+  everyone else, and Sean pays the partner $5,000 once the payment clears
+  (Sean, 25 Dec; it was within 7 days of the day). The partner never handles money.
 
   Sean, 22 Dec, later: "the partner offer day needs to be separate", "it should
   be password locked too with Scale". So the partner day is its own page,

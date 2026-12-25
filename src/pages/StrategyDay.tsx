@@ -155,6 +155,7 @@ export default function StrategyDay() {
         title="Strategy Day"
         description="In one day, we compress six months of trial and error into six hours, where we identify and attack the exact thing slowing down viewers from turning into buyers. $5,000 AUD."
         path="/strategyday"
+        noIndex
       />
 
       {/* HERO */}

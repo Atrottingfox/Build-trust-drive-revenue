@@ -105,6 +105,8 @@ const Brand = React.lazy(() => import('./pages/Brand'));
 
 import { Navigation } from './components/ui/Navigation';
 import { LoadingMark, PartnersOpener, SiteOpener, VideoOpener, videoTone } from './components/Opener';
+/* Sean, 25 Dec: the public Strategy Day pages are no longer public at $5,000, they sit behind the Scale password like /partnerday. */
+import PasswordGate from './components/PasswordGate';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -174,7 +176,7 @@ export default function App() {
           <Route path="/diagnostic-tool" element={<DiagnosticTool />} />
           <Route path="/quiz" element={<Quiz />} />
           <Route path="/congruence" element={<CongruenceAudit />} />
-          <Route path="/brand-day" element={<BrandDayOffer />} />
+          <Route path="/brand-day" element={<PasswordGate password="Scale" ignoreCase storageKey="strategyday-unlocked"><BrandDayOffer /></PasswordGate>} />
           <Route path="/advisory" element={<AdvisoryRhys />} />
           <Route path="/partner" element={<FounderPartner />} />
           <Route path="/partnered" element={<Partnered />} />
@@ -225,13 +227,13 @@ export default function App() {
           <Route path="/theprofitanalyst" element={<ProfitAnalyst />} />
           <Route path="/thenextstage" element={<TheNextStage />} />
           <Route path="/offer" element={<Offer />} />
-          <Route path="/brandday" element={<BrandDayOffer />} />
+          <Route path="/brandday" element={<PasswordGate password="Scale" ignoreCase storageKey="strategyday-unlocked"><BrandDayOffer /></PasswordGate>} />
           {/* The Partner Hub, one private link per partner (Sean, 25 Dec). Unlisted, noindex. */}
           <Route path="/partners" element={<PartnerHub />} />
           <Route path="/partners/:slug/:key" element={<PartnerHub />} />
           <Route path="/partnerday" element={<PartnerDay />} />
           {/* Sean, 11 Dec: /founding duplicate, focused on the day. */}
-          <Route path="/strategyday" element={<StrategyDay />} />
+          <Route path="/strategyday" element={<PasswordGate password="Scale" ignoreCase storageKey="strategyday-unlocked"><StrategyDay /></PasswordGate>} />
           {/* Sean, 16 Nov: v5 is /founding. The old tests point at it. Old pages are in git (tag pre-founding-v5-live-*). */}
           {/* Sean, 22 Nov: "swap the pages". /founding is the new design, the old /founding is at /open. Rollback: tag pre-founding-swap-20261122T2130. */}
           <Route path="/founding" element={<OpenPage live />} />

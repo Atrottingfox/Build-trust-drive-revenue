@@ -226,7 +226,7 @@ export default function BrandDayOffer({ offer = DIRECT }: { offer?: Offer }) {
         title="Strategy Day"
         description={`Compress six months into six hours. In one day, we identify and attack the exact constraint stopping viewers turning into buyers. ${offer.price}.`}
         path={offer.path}
-        noIndex={!offer.founding}
+        noIndex
       />
 
       {/* HERO */}

@@ -8,7 +8,7 @@ import PasswordGate from '../components/PasswordGate';
 
   A partner sends founders to /partnerday?partner=<slug> with the password.
   Applying from here tags the founder partner-day, and /lock-in then charges
-  $10,000. Sean pays the partner $5,000 within 7 days of the day.
+  $10,000. Sean pays the partner $5,000 once the payment clears (25 Dec).
 */
 export default function PartnerDay() {
   return (

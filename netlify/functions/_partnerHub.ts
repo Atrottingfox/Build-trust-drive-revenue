@@ -199,6 +199,7 @@ export const founderIntro = (f: Founder, partner: Partner, link: string) => ({
     `Hi ${first(f.name)},`,
     `${partner.name} thinks we may be able to help ${f.company}, so I wanted to introduce myself.`,
     "I'm Sean from The Authority Engine. We run a Strategy Day where we identify and attack the exact constraint stopping viewers turning into buyers.",
+    `So you know, ${first(partner.name)} is paid a $5,000 referral fee if you go ahead with the Strategy Day.`,
     `The next step is a short fit call with you, me and ${first(partner.name)}. We'll decide together whether it makes sense, and either side may decline.`,
     `Pick a time here:\n${link}`,
     "Sean",

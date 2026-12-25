@@ -237,7 +237,7 @@ const handler: Handler = async (event) => {
       */
       if (kind === "brand-day") {
         /* Sean, 22 Dec: a partner's founder paid $10,000 and Sean owes the partner
-           $5,000 within 7 days of delivering the day. Said every time, whichever
+           $5,000. Sean, 25 Dec: owed once the payment clears, not after the day. Said every time, whichever
            path confirmed the payment, because nothing else records the debt. */
         const partnerName = String(obj?.metadata?.partner_name || obj?.metadata?.partner || "").slice(0, 80);
         if (obj?.metadata?.partner_day || obj?.metadata?.partner) {
@@ -248,8 +248,8 @@ const handler: Handler = async (event) => {
             [
               `:handshake: *Partner day sale: ${who} paid ${money(obj?.amount_total ?? 0, obj?.currency)}${partnerName ? ` through ${partnerName}` : ""}.*`,
               partnerName
-                ? `You owe ${partnerName} ${payout} within 7 days of delivering their Strategy Day. Tagged partner-payout-due.${link}`
-                : `No partner was named on their application. Find out who sent them: that partner is owed ${payout} within 7 days of the day. Tagged partner-payout-due.${link}`,
+                ? `You owe ${partnerName} ${payout} now the payment has cleared. Tagged partner-payout-due.${link}`
+                : `No partner was named on their application. Find out who sent them: that partner is owed ${payout} now the payment has cleared. Tagged partner-payout-due.${link}`,
               ...(hub ? [hub] : []),
             ].join("\n")
           );
