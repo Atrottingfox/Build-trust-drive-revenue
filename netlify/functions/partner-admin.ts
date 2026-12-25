@@ -2,7 +2,8 @@ import type { Handler } from "@netlify/functions";
 import { timingSafeEqual } from "node:crypto";
 import { addTags, contactUrl, findOrCreateByEmail, getTags, removeTags } from "./_ghl";
 import { PARTNERS, PARTNER_DAY_TAG, partnerTag } from "./_partners";
-import { STAGES, hubLink, listFounders, moveOpportunity, openStore, setStage, statusOf, type Row, type Stage } from "./_partnerHub";
+import { STAGES, hubLink, listFounders, moveOpportunity, openStore, setStage, stageEmail, statusOf, type Row, type Stage } from "./_partnerHub";
+import { sendEmail } from "./_gmail";
 
 /*
   Sean's side of the Partner Hub. Opened from the Slack line, behind
@@ -68,6 +69,13 @@ const handler: Handler = async (event) => {
         /* Shown straight away: a fresh list can be up to a minute behind. */
         row.stages[stage] = new Date().toISOString();
         msg = `${row.name}: ${LABEL[stage]}. Saved.`;
+        const partner = PARTNERS.find((p) => p.slug === row.partner);
+        const m = partner ? stageEmail(stage, row, partner) : null;
+        if (m && partner?.email) {
+          msg += (await sendEmail(event, partner.email, m.subject, m.body)) ? ` ${partner.name} has been emailed.` : ` The email to ${partner.name} FAILED, tell them yourself.`;
+        } else if (m) {
+          msg += ` No email on file for ${partner?.name || row.partner}, so tell them yourself.`;
+        }
       }
       rows = [...rows];
     }

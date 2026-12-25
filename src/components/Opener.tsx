@@ -245,7 +245,7 @@ export function SiteOpener() {
    it elsewhere on the site: it is that page's branding (Sean, 25 Dec).
    ?intro plays it again, for showing someone the page. */
 const PARTNERS_KEY = 'ae_opener_partners';
-export const isPartnersPath = (pathname: string) => /^\/partners(\/|$)/i.test(pathname);
+export const isPartnersPath = (pathname: string) => /^\/(partners|associates)(\/|$)/i.test(pathname);
 
 export function PartnersOpener() {
   const { pathname, search } = useLocation();

@@ -225,3 +225,8 @@ lives at "Margot - Call breakdown" under Extra pages.
 - What: /brandday, /brand-day and /strategyday now sit behind the Scale password (same gate as /partnerday), are noindex, and /brand-day is out of the sitemap, so no public page says $5,000 against the partner $10,000. Founder intro email now says the partner is paid a $5,000 referral fee. Partner payout is owed once payment clears everywhere (Slack alerts included, was 7 days after the day). The partner message no longer says "I've included them here".
 - Rollback: git revert this commit on partners-page (nothing deployed).
 - Why: Sean's answers 25 Dec to the Partner Hub open questions.
+
+## 2026-12-25 21:30 · Partner Hub becomes Associates, six tabs (partners-page branch, not live)
+- What: /associates/<slug>/<key> (old /partners links still open it). Tabs: Start here (headline, Sean's note with a per associate line, values, optional 60s video slot), The offer (one page summary incl. travel, proof, founder FAQ, process memo, How we protect your name, terms), Qualification (9 checks, shared with the form), Submit a founder (message without price, founder page link, form with optional content support / publishing / intro method), Scripts (introduction, handoff, follow up), Your introductions. Status emails to the associate on Approve, Not a fit, Delivered and Commission paid. /partnerday auto unlocks from an associate's link and says who introduced them.
+- Rollback: git revert this commit on partners-page (nothing deployed).
+- Why: Sean's Hub brief and decisions, 25 Dec.

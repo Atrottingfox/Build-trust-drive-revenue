@@ -37,6 +37,10 @@ export type Founder = {
   revenue: string;
   dealSize: string;
   why: string;
+  /* Optional, added 25 Dec from the Hub brief. Older submissions have none. */
+  content?: string;
+  publishing?: string;
+  introMethod?: string;
   /* Checklist lines they did not tick. Never blocks a submission. */
   flags: string[];
 };
@@ -57,7 +61,22 @@ export function hubPartner(slug: unknown, key: unknown): Partner | null {
   return a.length === b.length && timingSafeEqual(a, b) ? partner : null;
 }
 
-export const hubLink = (slug: string) => `https://authorityengine.com.au/partners/${slug}/${hubKey(slug)}`;
+/* /associates since 25 Dec; /partners/<slug>/<key> links still open the same page. */
+export const hubLink = (slug: string) => `https://authorityengine.com.au/associates/${slug}/${hubKey(slug)}`;
+
+/* The status emails Sean's buttons send the partner (25 Dec: "Automated status updates ...
+   This protects trust and removes follow-up work"). Submitted, fit booked and paid
+   send from their own events; these four go when Sean presses the button. */
+export function stageEmail(stage: Stage, f: Founder, partner: Partner): { subject: string; body: string } | null {
+  const hi = `Hi ${first(partner.name)},`;
+  const end = [`You can see where everything is up to here:\n${hubLink(partner.slug)}`, "Sean"];
+  const mail = (subject: string, line: string) => ({ subject, body: [hi, line, ...end].join("\n\n") });
+  if (stage === "approved") return mail(`Fit confirmed with ${f.name}`, `After the fit call, ${f.name} is confirmed for the Strategy Day. I'm sending them the agreement and payment link now.`);
+  if (stage === "declined") return mail(`${f.name}: an update`, `After the fit call, we agreed the Strategy Day is not the right next step for ${f.name} right now. Thank you for the introduction.`);
+  if (stage === "delivered") return mail(`${f.company}'s Strategy Day is done`, `We delivered ${f.name}'s Strategy Day. Thank you for the introduction.`);
+  if (stage === "commission-paid") return mail(`Your $5,000 for ${f.company} is paid`, `Your $5,000 commission for introducing ${f.name} has been paid. Thank you.`);
+  return null;
+}
 
 export function openStore(event: unknown) {
   connectLambda(event as any);

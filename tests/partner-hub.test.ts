@@ -150,3 +150,37 @@ describe("through to commission", () => {
     expect(await hubFitBooked({}, "other", null, null)).toBeNull();
   });
 });
+
+describe("Associates additions (Sean, 25 Dec)", () => {
+  it("shows Sean's personal line for that associate", async () => {
+    PARTNERS[0].line = "Every founder I have met through you has been the real deal.";
+    expect((await view()).line).toBe("Every founder I have met through you has been the real deal.");
+    expect((await view("bob-b")).line).toBe("");
+  });
+  it("keeps the optional fields, and never needs them", async () => {
+    expect((await post({ ...founder, content: "Agency", publishing: "5 a week", introMethod: "Email intro" })).ok).toBe(true);
+    expect(slack()[0]).toContain("*Content support:* Agency");
+    expect(slack()[0]).toContain("*Introducing them by:* Email intro");
+    calls = [];
+    expect((await post({ ...founder, email: "b@lee.co" })).ok).toBe(true);
+    expect(slack()[0]).not.toContain("Content support");
+  });
+  it("emails the associate at each button Sean presses", async () => {
+    await post();
+    calls = [];
+    expect((await press("approved")).body).toContain("Jane Citizen has been emailed");
+    expect(mails()[0].body).toContain("confirmed for the Strategy Day");
+    expect(mails()[0].body).toContain("/associates/jane-citizen/");
+    calls = [];
+    await hubPaid({}, "c1");
+    await press("delivered");
+    await press("commission-paid");
+    expect(mails().map((m) => m.to)).toEqual(["jane@x.com", "jane@x.com", "jane@x.com"]);
+    expect(mails()[2].body).toContain("has been paid");
+  });
+  it("tells the associate when it is not a fit", async () => {
+    await post(); calls = [];
+    await press("declined");
+    expect(mails()[0].body).toContain("not the right next step");
+  });
+});

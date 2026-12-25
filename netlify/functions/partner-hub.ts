@@ -31,6 +31,8 @@ const json = (body: unknown, statusCode = 200) => ({
 });
 
 const FIELDS = { name: 120, company: 160, website: 300, email: 200, revenue: 80, dealSize: 80, why: 2000 } as const;
+/* Optional (Hub brief, 25 Dec): kept out of FIELDS so a blank never blocks a submission. */
+const OPTIONAL = { content: 300, publishing: 80, introMethod: 40 } as const;
 const slackSafe = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 const handler: Handler = async (event) => {
@@ -42,6 +44,7 @@ const handler: Handler = async (event) => {
       const rows = await listFounders(openStore(event), partner.slug);
       return json({
         name: partner.name,
+        line: partner.line || "",
         totals: totals(rows),
         founders: rows.map((r) => ({
           id: r.id,
@@ -64,10 +67,12 @@ const handler: Handler = async (event) => {
     if (Object.values(f).some((v) => !v)) return json({ error: "Every field is required." }, 400);
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)) return json({ error: "That email doesn't look right." }, 400);
     if (b.founder?.permission !== true) return json({ error: "We need their permission before we contact them." }, 400);
-    const flags = (Array.isArray(b.founder?.flags) ? b.founder.flags : []).slice(0, 8).map((x: unknown) => String(x).slice(0, 80));
+    const extra = {} as Record<keyof typeof OPTIONAL, string>;
+    for (const [k, max] of Object.entries(OPTIONAL)) extra[k as keyof typeof OPTIONAL] = String(b.founder?.[k] ?? "").trim().slice(0, max);
+    const flags = (Array.isArray(b.founder?.flags) ? b.founder.flags : []).slice(0, 9).map((x: unknown) => String(x).slice(0, 80));
 
     const store = openStore(event);
-    const { founder, earlier } = await addFounder(store, { ...f, flags, partner: partner.slug });
+    const { founder, earlier } = await addFounder(store, { ...f, ...extra, flags, partner: partner.slug });
     if (!founder) return json({ error: "You have already submitted this founder." }, 409);
 
     /* Saved. Nothing below may turn this into an error for the partner: what
@@ -122,6 +127,8 @@ const handler: Handler = async (event) => {
         `:handshake: *${partner.name} submitted a founder: ${slackSafe(f.name)}, ${slackSafe(f.company)}*`,
         `${slackSafe(f.email)} | ${slackSafe(f.website)}`,
         `*Monthly revenue:* ${slackSafe(f.revenue)}   *Average sale:* ${slackSafe(f.dealSize)}`,
+        extra.content || extra.publishing ? `*Content support:* ${slackSafe(extra.content || "not given")}   *Publishing:* ${slackSafe(extra.publishing || "not given")}` : "",
+        extra.introMethod ? `*Introducing them by:* ${slackSafe(extra.introMethod)}` : "",
         `*Why they may be a fit:* ${slackSafe(f.why)}`,
         flags.length ? `*Not ticked on the checklist:* ${slackSafe(flags.join(", "))}` : "",
         hold ? `:warning: *Intro email held:* ${hold}. Decide whether this one counts for ${partner.name}.` : introSent ? "Intro email sent with the fit call link." : "",

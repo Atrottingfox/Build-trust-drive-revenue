@@ -27,11 +27,13 @@ export const PARTNER_DAY_TAG = "partner-day";
 export const PARTNER_SEAT_CENTS = 1_000_000; /* $10,000 AUD, what the founder pays */
 export const PARTNER_PAYOUT_CENTS = 500_000; /* $5,000 AUD, what Sean pays the partner */
 
-/* email: where the "your founder has paid" email goes. */
-export type Partner = { slug: string; name: string; email?: string };
+/* email: where the "your founder has paid" email goes.
+   line: the one personal line in Sean's note at the top of their Hub, picked
+   from LINE_BANK in src/content/partner-hub.ts or written fresh (25 Dec). */
+export type Partner = { slug: string; name: string; email?: string; line?: string };
 
 export const PARTNERS: Partner[] = [
-  /* { slug: "jane-citizen", name: "Jane Citizen", email: "jane@example.com" }, */
+  /* { slug: "jane-citizen", name: "Jane Citizen", email: "jane@example.com", line: "Every founder I have met through you has been the real deal." }, */
 ];
 
 const SLUG = /^[a-z0-9-]{2,40}$/;

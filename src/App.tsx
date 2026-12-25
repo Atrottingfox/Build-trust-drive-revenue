@@ -229,6 +229,9 @@ export default function App() {
           <Route path="/offer" element={<Offer />} />
           <Route path="/brandday" element={<PasswordGate password="Scale" ignoreCase storageKey="strategyday-unlocked"><BrandDayOffer /></PasswordGate>} />
           {/* The Partner Hub, one private link per partner (Sean, 25 Dec). Unlisted, noindex. */}
+          {/* Renamed Associates (Sean, 25 Dec). /partners links keep working. */}
+          <Route path="/associates" element={<PartnerHub />} />
+          <Route path="/associates/:slug/:key" element={<PartnerHub />} />
           <Route path="/partners" element={<PartnerHub />} />
           <Route path="/partners/:slug/:key" element={<PartnerHub />} />
           <Route path="/partnerday" element={<PartnerDay />} />
