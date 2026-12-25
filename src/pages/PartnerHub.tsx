@@ -317,7 +317,7 @@ export default function PartnerHub() {
           {state === 'closed' && <P>Each associate has a private link. Use the one we sent you.</P>}
           {state === 'failed' && (
             <div>
-              <P>Your hub did not load.</P>
+              <P>Your page did not load.</P>
               <button type="button" onClick={load} className={`${solid} mt-8`} style={solidStyle}>Try again</button>
             </div>
           )}

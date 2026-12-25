@@ -257,7 +257,7 @@ export async function hubFitBooked(event: unknown, contactId: string, startTime:
           `Hi ${first(partner.name)},`,
           `${f.name} from ${f.company} has booked the fit call${when ? ` for ${when}` : ""}.`,
           ...(joinUrl ? [`Join here:\n${joinUrl}`] : []),
-          `What to say at the start is in your hub:\n${hubLink(partner.slug)}`,
+          `What to say at the start is on your page:\n${hubLink(partner.slug)}`,
           "Sean",
         ].join("\n\n"))
       : false;
@@ -292,7 +292,7 @@ export async function hubPaid(event: unknown, contactId: string): Promise<string
       [
         `Hi ${first(partner.name)},`,
         `${founder.name} from ${founder.company} has paid for their Strategy Day. Your $5,000 commission is approved for payment.`,
-        `You can see it in your hub:\n${hubLink(partner.slug)}`,
+        `You can see it on your page:\n${hubLink(partner.slug)}`,
         "Sean",
       ].join("\n\n"),
     );
