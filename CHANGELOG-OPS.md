@@ -242,6 +242,6 @@ lives at "Margot - Call breakdown" under Extra pages.
 - Why: Sean picked it 26 Dec ("this is fine. let's build it out").
 
 ## 2026-12-26 · Associates: phone layout and the status play
-- What: on a phone the six tabs are one menu, the top picture is tall with the headline on it and the role line is desktop only. The clip under the note is a new cut (public/associates/reel.mp4) without the blackboard room, so no picture shows twice. "What we stand for" and the Taki proof are out. In their place: the home page $100M+ line with the client faces straight after the top section, and the client logos on The offer.
+- What: on a phone the six tabs are one menu, the top picture is tall with the headline on it and the role line is desktop only. The clip under the note stays the full Strategy Day montage (sd-reel9.mp4), Sean: "happy for you to have that same montage vid". "What we stand for" and the Taki proof are out. In their place: the home page $100M+ line with the client faces straight after the top section, and the client logos on The offer.
 - Rollback: git revert this commit on main.
 - Why: Sean's review, 26 Dec.

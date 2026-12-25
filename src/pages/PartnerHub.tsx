@@ -28,7 +28,7 @@ import { trackCta } from '../lib/track';
   headline fading to grey, bright lead word, quiet rest, white pill button. Blue
   is only ever the logo. Never tint his photos.
 
-  Sean, 26 Dec, later: no picture twice on the page, a taller picture and fewer
+  Sean, 26 Dec, later: a taller picture and fewer
   words at the top on a phone, no sideways tabs on a phone (one menu instead),
   "What we stand for" out, and who we work with plus the home page $100M+ line
   in as the status play, in place of the Taki proof.
@@ -496,7 +496,7 @@ export default function PartnerHub() {
             </Block>
 
             <div className="px-6 pb-20 md:pb-32">
-              <LoopVideo src="/associates/reel.mp4" alt="Sean running Strategy Days with founders and their teams" className="mx-auto block aspect-[4/3] w-full max-w-[1100px] rounded-2xl object-cover md:aspect-[21/9]" />
+              <LoopVideo src="/founding/sd-reel9.mp4" alt="Sean running Strategy Days with founders and their teams" className="mx-auto block aspect-[4/3] w-full max-w-[1100px] rounded-2xl object-cover md:aspect-[21/9]" />
             </div>
 
             {WHAT_NEXT_VIDEO && (
