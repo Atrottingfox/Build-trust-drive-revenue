@@ -391,7 +391,8 @@ export default function BrandDayOffer({ offer = DIRECT }: { offer?: Offer }) {
         </div>
       </Dark>
 
-      {/* RESULTS */}
+      {/* RESULTS. Off the partner page (Sean, 26 Dec, on /partnerday: "REMOVE this"). */}
+      {offer.founding && (
       <section className="py-16 md:py-28">
         <div className="max-w-5xl mx-auto px-5 lg:px-8">
           <Section className="text-center">
@@ -410,9 +411,10 @@ export default function BrandDayOffer({ offer = DIRECT }: { offer?: Offer }) {
           </div>
         </div>
       </section>
+      )}
 
       {/* SEAN: word for word from /founding */}
-      <section className="pb-16 md:pb-28">
+      <section className={`pb-16 md:pb-28 ${offer.founding ? '' : 'pt-16 md:pt-28'}`}>
         <div className="max-w-5xl mx-auto px-5 lg:px-8">
           <Section className="grid md:grid-cols-[280px_1fr] gap-8 md:gap-14 items-center">
             <img src="/founding/sean.jpg" alt="Sean on set, mid explanation" width={440} height={550} loading="lazy" className="w-full max-w-[260px] md:max-w-none mx-auto aspect-[4/5] object-cover rounded-2xl" />

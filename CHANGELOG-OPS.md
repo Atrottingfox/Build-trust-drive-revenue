@@ -315,3 +315,13 @@ lives at "Margot - Call breakdown" under Extra pages.
 - What: video goes "Let's get into it" straight to "Now" (was 0:16) on /strategyday, /brandday, /brand-day, /partnerday. New file public/strategy-day/walkthrough.mp4, old address redirects. On the /brandday page: "The one I ran last week" is out, Before / On the day / After rewritten, ten questions added.
 - Rollback: git revert this commit on main (restores the old video file).
 - Why: Sean, 26 Dec.
+
+## 2026-12-26 · /partnerday: client results section removed
+- What: the "$10M+ created for clients" section is off /partnerday. /brandday keeps it.
+- Rollback: git revert this commit on main.
+- Why: Sean, 26 Dec.
+
+## 2026-12-26 · Associates: "Profit from your position"
+- What: headline above his opening line.
+- Rollback: git revert this commit on main.
+- Why: Sean, 26 Dec.

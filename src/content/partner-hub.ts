@@ -138,6 +138,7 @@ export const HEADLINE = ['Bring us a qualified founder.', 'Make $5,000.'];
 
 /* Sean, 26 Dec, his exact words. Never show how the $10,000 splits: the founder sees one
    $10,000 purchase, the associate sees what they are paid. */
+export const OPENING_HEAD = 'Profit from your position';
 export const OPENING = 'With no additional work or delivery burden on your end, you can give your clients access to a trusted solution for a current growth constraint, strengthen the relationship, and be properly compensated for making the introduction.';
 export const SELECTIVE = 'We do not work with everyone. We only accept founders where we believe the Strategy Day can create real value. If we decide it is a fit, you introduce us, we handle the strategy and delivery, and you receive $5,000 when the founder becomes a paying client.';
 

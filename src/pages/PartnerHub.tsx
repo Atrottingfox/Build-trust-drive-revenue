@@ -7,7 +7,7 @@ import LoopVideo from '../components/LoopVideo';
 import { Mark, VIDEO_TONE } from '../components/Opener';
 import { ArrowRight, Check as Tick, ChevronDown } from 'lucide-react';
 import { Logo } from '../components/ui/Logo';
-import { CHECKS, CONVERSATION, CONVERSATION_RULES, FAQ, FOLLOWUP, HANDOFF, HEADLINE, INTRO_METHODS, MEMO, NOTE, OFFER, OPENING, PROCESS, PROTECT, REPUTATION, ROLE, SECTIONS, SELECTIVE, SUMMARY, WHAT_NEXT_VIDEO } from '../content/partner-hub';
+import { CHECKS, CONVERSATION, CONVERSATION_RULES, FAQ, FOLLOWUP, HANDOFF, HEADLINE, INTRO_METHODS, MEMO, NOTE, OFFER, OPENING, OPENING_HEAD, PROCESS, PROTECT, REPUTATION, ROLE, SECTIONS, SELECTIVE, SUMMARY, WHAT_NEXT_VIDEO } from '../content/partner-hub';
 import { trackCta } from '../lib/track';
 
 /*
@@ -523,8 +523,9 @@ export default function PartnerHub() {
 
             <section className="border-t border-zinc-800/60 px-6 py-16 md:py-28 lg:px-8" aria-label="What this is">
               <div className="mx-auto max-w-[980px]">
-                <p className="font-display text-[26px] font-semibold leading-[1.25] tracking-[-0.025em] text-white [text-wrap:pretty] md:text-[42px] md:leading-[1.18]">{OPENING}</p>
-                <P className="mt-8 max-w-[760px] md:mt-10">{SELECTIVE}</P>
+                <h2 className={`pb-3 font-display text-[44px] font-extrabold leading-[0.98] tracking-[-0.045em] [text-wrap:balance] md:text-7xl ${FADE}`}>{OPENING_HEAD}</h2>
+                <p className="mt-6 max-w-[860px] text-[20px] font-medium leading-[1.45] text-white [text-wrap:pretty] md:mt-8 md:text-[26px]">{OPENING}</p>
+                <P className="mt-6 max-w-[860px] md:mt-8">{SELECTIVE}</P>
               </div>
             </section>
 
