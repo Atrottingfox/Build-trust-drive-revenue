@@ -53,18 +53,6 @@ export const OFFER: { title: string; lines: string[]; numbered?: boolean; after?
     lines: ['Completely broken offers', 'Weak fulfilment', 'Businesses that need a sales process built', 'Founders who want done for you content production'],
   },
   {
-    title: 'What happens next',
-    numbered: true,
-    lines: [
-      'You submit the founder.',
-      'We introduce ourselves and send them a link to book the fit call.',
-      'You join the fit call. Either side may decline if the Strategy Day is not appropriate.',
-      'If approved, the founder signs with Authority Engine and pays Authority Engine directly.',
-      'Once the payment clears, your $5,000 commission is approved for payment.',
-      'We schedule and deliver the Strategy Day.',
-    ],
-  },
-  {
     title: 'When you get paid',
     lines: [
       'You are paid when an approved founder purchases and pays for the Strategy Day.',
@@ -89,14 +77,29 @@ export const OFFER: { title: string; lines: string[]; numbered?: boolean; after?
 
 /* ---------- Associates, Sean 25 Dec 2026 (the conversation that renamed Partners) ---------- */
 
-export const HEADLINE = ['Bring us a qualified founder.', 'We deliver the Strategy Day.', 'You earn $5,000.'];
+/* Sean, 26 Dec: "just change the headline to bring us a qualified founder, Make $5,000." */
+export const HEADLINE = ['Bring us a qualified founder.', 'Make $5,000.'];
 
-/* The note. {line} is the one line Sean picks for each associate (LINE_BANK, or his own). */
+/* The note. Sean's own words from his voice notes, 25 Dec, condensed the way he asked.
+   The line he picks for each associate (LINE_BANK, or his own) follows `open`. */
 export const NOTE = {
   open: 'I asked you specifically because not only do I trust you, but so do others I respect.',
-  body: 'Our goal is to help as many people with a message that must be heard as possible. Everything you need is on this page.',
-  close: 'Thank you for the opportunity. I look forward to getting you rightfully compensated for the value you deliver.',
+  body: [
+    'Just like you, we take pride in our work. Our goal is to help as many people with a message that must be heard as possible, because business is a vehicle for impact and revenue is the fuel.',
+    'The more you and I can help founders whose business solves a serious problem, the more we all win.',
+    "I'll keep encouraging and endorsing your business, and your relationship with the people you introduce. It's my belief that a rising tide lifts all ships.",
+    'Thank you for the opportunity. I look forward to getting you rightfully compensated for the value you deliver.',
+  ],
 };
+
+/* The hub under the note: one line on what is behind each tab. */
+export const SECTIONS = [
+  { tab: 'offer', title: 'The offer', line: 'What the founder gets, how we work, and the terms.' },
+  { tab: 'qualify', title: 'Qualification', line: 'Check they are a fit.' },
+  { tab: 'submit', title: 'Submit a founder', line: 'The message to send them, and the form.' },
+  { tab: 'scripts', title: 'Scripts', line: 'What to say before, during and after the fit call.' },
+  { tab: 'introductions', title: 'Your introductions', line: 'Where each founder is up to, and what you are owed.' },
+] as const;
 
 /* Sean picks one when he adds an associate, filling the gap. Kept here so he can copy one into _partners.ts. */
 export const LINE_BANK = [

@@ -250,3 +250,8 @@ lives at "Margot - Call breakdown" under Extra pages.
 - What: partners-page went to main on Sean's "let's just get this live". Associates pages, form, status emails and partner-admin are live. PARTNERS is still empty, so only /associates/example/demo opens. /strategyday, /brandday and /brand-day now ask for Scale (his 25 Dec call). The buttons to /brand-day on the 90 day program and Advisory pages now land on that password.
 - Rollback: publish Netlify deploy 6b29cc6f314cb3f4310b5cfc, then git revert --no-edit pre-associates-live-20261226..6cb34e1 and push main.
 - Why: Sean, 26 Dec. Not tested live yet: the real emails, the GoHighLevel opportunity, Calendly guest prefill, the $10,000 payment.
+
+## 2026-12-26 · Associates: hub under the note, montage with words, offer page list, new headline
+- What: headline is "Bring us a qualified founder. Make $5,000." Sharper, larger room picture. Faces black and white until hovered. The note is rebuilt from Sean's 25 Dec voice notes. Every section is a row under the note. The montage sits beside what the founder gets. The offer page has a list of its sections alongside (folds away on a phone). "What happens next" is out of the terms, "How we work" already says it.
+- Rollback: git revert this commit on main.
+- Why: Sean, 26 Dec ("make it either a true hub", "simple and clean").

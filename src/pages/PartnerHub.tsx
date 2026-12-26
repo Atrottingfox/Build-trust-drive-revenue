@@ -6,7 +6,7 @@ import LoopVideo from '../components/LoopVideo';
 import { Mark, VIDEO_TONE } from '../components/Opener';
 import { ArrowRight, Check as Tick, ChevronDown } from 'lucide-react';
 import { Logo } from '../components/ui/Logo';
-import { CHECKS, FAQ, FOLLOWUP, HANDOFF, HEADLINE, INTRO_METHODS, MEMO, MESSAGE, NOTE, OFFER, PROCESS, PROTECT, REPUTATION, ROLE, SUMMARY, WHAT_NEXT_VIDEO } from '../content/partner-hub';
+import { CHECKS, FAQ, FOLLOWUP, HANDOFF, HEADLINE, INTRO_METHODS, MEMO, MESSAGE, NOTE, OFFER, PROCESS, PROTECT, REPUTATION, ROLE, SECTIONS, SUMMARY, WHAT_NEXT_VIDEO } from '../content/partner-hub';
 import { trackCta } from '../lib/track';
 
 /*
@@ -65,10 +65,10 @@ const DEMO: Hub = {
 const money = (cents: number) => `$${(cents / 100).toLocaleString('en-AU')}`;
 const day = (iso: string) => new Date(iso).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' });
 
-function Block({ children, id, first }: { children: React.ReactNode; id?: string; first?: boolean }) {
+function Block({ children, id, first, side }: { children: React.ReactNode; id?: string; first?: boolean; side?: boolean }) {
   const reduce = useReducedMotion();
   return (
-    <section id={id} className={`scroll-mt-28 px-6 py-20 md:py-32 ${first ? '' : 'border-t border-zinc-800/60'}`}>
+    <section id={id} className={`scroll-mt-28 px-6 py-16 md:py-24 ${side ? 'lg:scroll-mt-[72px] lg:px-0 lg:py-20' : ''} ${first ? '' : 'border-t border-zinc-800/60'}`}>
       <motion.div
         className="mx-auto max-w-[760px]"
         initial={reduce ? false : { opacity: 0 }}
@@ -79,6 +79,55 @@ function Block({ children, id, first }: { children: React.ReactNode; id?: string
         {children}
       </motion.div>
     </section>
+  );
+}
+
+/* The offer page, broken down (Sean, 26 Dec: "a breakdown alongside it of each section so it's easy to jump to").
+   Beside the page on a computer, a short list at the top on a phone. */
+const OFFER_SECTIONS = [['offer', 'The Strategy Day'], ['gets', 'What the founder gets'], ['company', "Who we've helped"], ['faq', 'What founders ask'], ['process', 'How we work'], ['protect', 'How we protect your name'], ['terms', 'The terms']] as const;
+function OnThisPage() {
+  const [on, setOn] = useState<string>('offer');
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    let frame = 0;
+    const read = () => {
+      frame = 0;
+      const end = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+      const passed = OFFER_SECTIONS.filter(([id]) => (document.getElementById(id)?.getBoundingClientRect().top ?? Infinity) <= window.innerHeight * 0.35);
+      setOn(end ? 'terms' : passed[passed.length - 1]?.[0] ?? 'offer');
+    };
+    const onScroll = () => { frame ||= requestAnimationFrame(read); };
+    read();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, []);
+  const jump = (id: string) => {
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setOpen(false);
+    requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ behavior: still ? 'auto' : 'smooth' }));
+  };
+  return (
+    <nav aria-label="On this page" className="px-6 pt-6 lg:sticky lg:top-[72px] lg:self-start lg:px-0 lg:pt-20">
+      <button type="button" aria-expanded={open} aria-controls="on-this-page" onClick={() => setOpen((o) => !o)} className={`flex min-h-[52px] w-full items-center justify-between border-b border-zinc-800/60 text-[17px] font-semibold lg:hidden ${ring}`}>
+        On this page
+        <ChevronDown aria-hidden="true" className={`h-5 w-5 transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
+      </button>
+      <ul id="on-this-page" className={`${open ? '' : 'hidden'} py-2 lg:block lg:py-0`}>
+        {OFFER_SECTIONS.map(([id, label]) => (
+          <li key={id}>
+            <button type="button" aria-current={on === id ? 'location' : undefined} onClick={() => jump(id)}
+              className={`flex min-h-[48px] w-full items-center text-left text-[17px] font-medium text-zinc-300 transition-colors hover:text-white lg:min-h-[44px] lg:text-[16px] ${on === id ? 'lg:text-white' : 'lg:text-zinc-400'} ${ring}`}>
+              {label}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }
 
@@ -119,9 +168,9 @@ const FACES = [['01', 'Alpha Tradie'], ['06', 'Million Dollar Coach'], ['02', 'S
 const FaceRow = ({ hidden = false }: { hidden?: boolean }) => (
   <ul className="flex shrink-0 items-start" aria-hidden={hidden || undefined}>
     {FACES.map(([f, brand]) => (
-      <li key={f} className="mx-4 w-[120px] text-center md:mx-6 md:w-[150px]">
-        <img src={`/founding/faces/${f}.jpg`} alt="" width={144} height={144} loading="lazy" className="mx-auto h-[88px] w-[88px] rounded-full object-cover md:h-[120px] md:w-[120px]" />
-        <p className="mt-4 text-[14px] font-semibold leading-tight text-zinc-400 md:text-[15px]">{brand}</p>
+      <li key={f} className="group mx-4 w-[120px] text-center md:mx-6 md:w-[150px]">
+        <img src={`/founding/faces/${f}.jpg`} alt="" width={144} height={144} loading="lazy" className="mx-auto h-[88px] w-[88px] rounded-full object-cover grayscale transition duration-300 group-hover:grayscale-0 md:h-[120px] md:w-[120px]" />
+        <p className="mt-4 text-[14px] font-semibold leading-tight text-zinc-400 transition-colors duration-300 group-hover:text-white md:text-[15px]">{brand}</p>
       </li>
     ))}
   </ul>
@@ -148,10 +197,10 @@ const LOGOS: [string, string, string, boolean?][] = [
   ['Remote Sales Institute', 'rsi.svg', 'h-9 md:h-10'],
 ];
 const LogoGrid = () => (
-  <ul className="mx-auto grid max-w-5xl grid-cols-2 items-center justify-items-center gap-x-8 gap-y-12 px-6 md:grid-cols-5 lg:px-8">
+  <ul className="grid grid-cols-2 items-center gap-x-8 gap-y-8 sm:grid-cols-5">
     {LOGOS.map(([name, file, h, keep]) => (
       <li key={name} className="flex h-14 items-center">
-        <img src={`/home/logos/${file}`} alt={name} loading="lazy" className={`${h} w-auto max-w-[150px] object-contain opacity-80 md:max-w-[170px] ${keep ? 'grayscale' : 'brightness-0 invert'}`} />
+        <img src={`/home/logos/${file}`} alt={name} loading="lazy" className={`${h} w-auto max-w-full object-contain object-left opacity-80 ${keep ? 'grayscale' : 'brightness-0 invert'}`} />
       </li>
     ))}
   </ul>
@@ -342,7 +391,7 @@ type Tab = (typeof TABS)[number][0];
 
 const Shell = ({ children }: { children: React.ReactNode }) => (
   <div className="min-h-screen" style={{ background: '#09090b', color: '#fff' }}>
-    <SEO title="Associates" description="Bring us a qualified founder. We deliver the Strategy Day. You earn $5,000." path="/associates" noIndex />
+    <SEO title="Associates" description="Bring us a qualified founder. Make $5,000." path="/associates" noIndex />
     {children}
   </div>
 );
@@ -466,19 +515,19 @@ export default function PartnerHub() {
           <>
             {/* The picture is black where there is no room, so "lighten" lets the page colour through. */}
             <section className="relative overflow-hidden lg:h-[min(calc(100svh-72px),64vw)] lg:min-h-[600px]">
-              <img src="/associates/room-phone.jpg" alt="Sean at the blackboard on a Strategy Day, with two founders in the room" width={1200} height={916} className="block aspect-[4/5] max-h-[72svh] w-full object-cover object-[12%_50%] mix-blend-lighten lg:hidden" />
+              <img src="/associates/room-phone.jpg?v=2" alt="Sean at the blackboard on a Strategy Day, with two founders in the room" width={1600} height={1222} className="block aspect-[4/5] max-h-[72svh] w-full object-cover object-[12%_50%] mix-blend-lighten lg:hidden" />
               <div aria-hidden="true" className="absolute inset-x-0 top-0 aspect-[4/5] max-h-[72svh] bg-gradient-to-b from-transparent via-transparent via-55% to-[#09090b] lg:hidden" />
-              <img src="/associates/room.jpg" alt="Sean at the blackboard on a Strategy Day, with two founders in the room" width={2400} height={1500} className="absolute right-0 top-0 hidden h-full w-auto max-w-none mix-blend-lighten lg:block" />
+              <img src="/associates/room.jpg?v=2" alt="Sean at the blackboard on a Strategy Day, with two founders in the room" width={3200} height={2000} className="absolute right-0 top-0 hidden h-full w-auto max-w-none mix-blend-lighten lg:block" />
               <div className="relative mx-auto flex h-full max-w-[1312px] -mt-24 flex-col justify-center px-6 pb-16 lg:mt-0 lg:px-8 lg:pb-[13vh] lg:pt-0">
-                <h1 className="font-display text-[7.1vw] font-extrabold leading-[1.08] tracking-[-0.04em] sm:text-[40px] lg:text-[clamp(30px,2.75vw,42px)]">
-                  {HEADLINE.map((l) => <span key={l} className={`-mb-[0.12em] block pb-[0.12em] ${FADE}`}>{l}</span>)}
+                <h1 className="font-display text-[11.4vw] font-extrabold leading-[1] tracking-[-0.045em] sm:text-[60px] lg:text-[clamp(42px,4.3vw,72px)]">
+                  {HEADLINE.map((l) => <span key={l} className="-mb-[0.12em] block max-w-[9.5em] pb-[0.12em] text-white [text-wrap:balance]">{l}</span>)}
                 </h1>
                 <P className="mt-5 hidden max-w-[380px] lg:block">{ROLE}</P>
                 <button type="button" onClick={() => go('qualify')} className={`${solid} mt-7 w-full sm:w-auto sm:self-start lg:mt-9`}>I have a founder in mind<ArrowRight aria-hidden="true" className="h-4 w-4" /></button>
               </div>
             </section>
 
-            <section className="border-t border-zinc-800/60 py-20 md:py-28" aria-label="Who we work with">
+            <section className="border-t border-zinc-800/60 py-16 md:py-24" aria-label="Who we work with">
               <TrustLine />
               <div className="trusted-marquee mt-12 overflow-hidden py-4 md:mt-16">
                 <div className="trusted-track faces-track flex w-max"><FaceRow /><FaceRow hidden /></div>
@@ -486,18 +535,45 @@ export default function PartnerHub() {
             </section>
 
             <Block id="note">
-              <p className="font-display text-[24px] font-bold tracking-[-0.02em] md:text-[30px]">{first},</p>
-              <div className="mt-8 space-y-6 text-[20px] leading-[1.55] text-zinc-300 md:text-[24px]">
-                <p>{NOTE.open}{hub.line ? ` ${hub.line}` : ''}</p>
-                <p>{NOTE.body}</p>
-                <p>{NOTE.close}</p>
+              <p className="font-display text-[26px] font-bold leading-[1.25] tracking-[-0.025em] md:text-[38px]">{first}, {NOTE.open}{hub.line ? ` ${hub.line}` : ''}</p>
+              <div className="mt-10 space-y-6 text-[18px] leading-[1.6] text-zinc-300 md:text-[21px]">
+                {NOTE.body.map((l) => <p key={l}>{l}</p>)}
               </div>
               <p className="mt-10 font-display text-[24px] font-bold tracking-[-0.02em] md:text-[30px]">Sean</p>
             </Block>
 
-            <div className="px-6 pb-20 md:pb-32">
-              <LoopVideo src="/founding/sd-reel9.mp4" alt="Sean running Strategy Days with founders and their teams" className="mx-auto block aspect-[4/3] w-full max-w-[1100px] rounded-2xl object-cover md:aspect-[21/9]" />
-            </div>
+            {/* The hub: every section one tap away. Sean, 26 Dec: "sections easily accessible below the note as well as the tabs". */}
+            <section id="hub" className="border-t border-zinc-800/60 px-6 py-16 md:py-24 lg:px-8" aria-labelledby="hub-title">
+              <div className="mx-auto max-w-[1100px]">
+                <h2 id="hub-title" className={`pb-2 font-display text-[38px] font-extrabold leading-[1.02] tracking-[-0.04em] md:text-[60px] ${FADE}`}>Everything you need</h2>
+                <ul className="mt-10 border-b border-zinc-800/60 md:mt-14">
+                  {SECTIONS.map((x) => (
+                    <li key={x.tab} className="border-t border-zinc-800/60">
+                      <button type="button" onClick={() => go(x.tab)} className={`group grid w-full grid-cols-[1fr_auto] items-center gap-x-6 gap-y-1 py-6 text-left md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)_auto] md:py-8 ${ring}`}>
+                        <span className="font-display text-[24px] font-bold tracking-[-0.025em] transition-transform duration-300 md:text-[34px] md:group-hover:translate-x-2">{x.title}</span>
+                        <span className="row-start-2 text-[16px] leading-[1.5] text-zinc-400 transition-colors group-hover:text-white md:row-start-auto md:text-[19px]">{x.line}</span>
+                        <ArrowRight aria-hidden="true" className="row-span-2 h-6 w-6 text-zinc-500 transition duration-300 group-hover:translate-x-1 group-hover:text-white md:row-span-1" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </section>
+
+            {/* The montage earns its place: what they are recommending, next to the day itself. */}
+            <section className="border-t border-zinc-800/60 px-6 py-16 md:py-24 lg:px-8" aria-labelledby="the-day">
+              <div className="mx-auto grid max-w-[1248px] items-center gap-10 lg:grid-cols-[7fr_5fr] lg:gap-16">
+                <LoopVideo src="/founding/sd-reel9.mp4" alt="Sean running Strategy Days with founders and their teams" className="block aspect-[4/3] w-full rounded-2xl object-cover" />
+                <div>
+                  <h2 id="the-day" className={`pb-2 font-display text-[38px] font-extrabold leading-[1.02] tracking-[-0.04em] [text-wrap:balance] md:text-[48px] ${FADE}`}>What you're introducing them to</h2>
+                  <P className="mt-6">Compress six months into six hours. In one day, we identify and attack the exact constraint stopping viewers turning into buyers.</P>
+                  <p className="mt-8 text-[17px] font-semibold md:text-[19px]">They leave with</p>
+                  <ul className="mt-4 space-y-3">
+                    {OFFER[0].lines.map((l) => <li key={l} className="flex gap-3 text-[16px] leading-[1.5] text-zinc-300 md:text-[17px]"><Tick aria-hidden="true" className="mt-1 h-4 w-4 shrink-0 text-white" />{l}</li>)}
+                  </ul>
+                </div>
+              </div>
+            </section>
 
             {WHAT_NEXT_VIDEO && (
               <Block id="what-next">
@@ -507,20 +583,23 @@ export default function PartnerHub() {
             )}
 
             {/* The home page close, with his associate words. */}
-            <section className="border-t border-zinc-800/60 px-6 py-28 text-center md:py-40">
+            <section className="border-t border-zinc-800/60 px-6 py-24 text-center md:py-32">
               <p className="text-sm font-medium uppercase tracking-[0.25em] text-zinc-400">The Authority Engine</p>
               <h2 className={`mx-auto mt-8 max-w-[980px] pb-3 font-display text-[42px] font-extrabold leading-[0.98] tracking-[-0.045em] [text-wrap:balance] md:text-7xl ${FADE}`}>{REPUTATION}</h2>
               <div className="mt-10 space-y-1.5 text-base font-medium leading-snug tracking-[-0.01em] text-zinc-400 md:mt-12 md:text-lg">
                 {[['You', 'bring us a qualified founder.'], ['We', 'deliver the Strategy Day.'], ['You', 'earn $5,000.']].map(([w, rest]) => <p key={rest}><span className="text-white">{w}</span> {rest}</p>)}
               </div>
-              <button type="button" onClick={() => go('offer')} className={`${solid} mt-14`}>See the offer<ArrowRight aria-hidden="true" className="h-4 w-4" /></button>
+              <button type="button" onClick={() => go('qualify')} className={`${solid} mt-14`}>I have a founder in mind<ArrowRight aria-hidden="true" className="h-4 w-4" /></button>
             </section>
           </>
         )}
 
         {tab === 'offer' && (
           <>
-            <Block id="offer" first>
+            <div className="mx-auto max-w-[1312px] lg:grid lg:grid-cols-[230px_minmax(0,760px)] lg:gap-24 lg:px-8">
+              <OnThisPage />
+              <div>
+            <Block id="offer" first side>
               <H2>The Strategy Day</H2>
               <P className="mt-6">Compress six months into six hours. In one day, we identify and attack the exact constraint stopping viewers turning into buyers.</P>
               <dl className="mt-10" style={{ borderBottom: `1px solid ${LINE}` }}>
@@ -531,18 +610,21 @@ export default function PartnerHub() {
                   </div>
                 ))}
               </dl>
-              <H3 className="mt-16">{OFFER[0].title}</H3>
-              <ul className="mt-6 list-disc space-y-3 pl-5 text-[17px] font-normal leading-[1.6] md:text-[19px]" style={{ color: SOFT }}>
-                {OFFER[0].lines.map((l) => <li key={l} className="pl-1">{l}</li>)}
+            </Block>
+
+            <Block id="gets" side>
+              <H2>{OFFER[0].title}</H2>
+              <ul className="mt-8 space-y-4">
+                {OFFER[0].lines.map((l) => <li key={l} className="flex gap-4 text-[17px] leading-[1.55] text-zinc-300 md:text-[19px]"><Tick aria-hidden="true" className="mt-1.5 h-4 w-4 shrink-0 text-white" />{l}</li>)}
               </ul>
             </Block>
 
-            <section className="border-t border-zinc-800/60 py-20 md:py-32" aria-labelledby="company">
-              <h2 id="company" className={`px-6 pb-2 text-center font-display text-[38px] font-extrabold leading-[1.02] tracking-[-0.04em] md:text-[60px] ${FADE}`}>Who we've helped</h2>
-              <div className="mt-14 md:mt-20"><LogoGrid /></div>
-            </section>
+            <Block id="company" side>
+              <H2>Who we've helped</H2>
+              <div className="mt-12 md:mt-14"><LogoGrid /></div>
+            </Block>
 
-            <Block id="faq">
+            <Block id="faq" side>
               <H2>What founders ask</H2>
               <P className="mt-6">So you never have to improvise an answer.</P>
               <div className="mt-10" style={{ borderBottom: `1px solid ${LINE}` }}>
@@ -558,7 +640,7 @@ export default function PartnerHub() {
               </div>
             </Block>
 
-            <Block id="process">
+            <Block id="process" side>
               <H2>How we work</H2>
               <p className="mt-8 text-[20px] font-normal leading-[1.55] md:text-[24px]">Hey {first}, {MEMO}</p>
               <ol className="mt-12" style={{ borderBottom: `1px solid ${LINE}` }}>
@@ -571,7 +653,7 @@ export default function PartnerHub() {
               </ol>
             </Block>
 
-            <Block id="protect">
+            <Block id="protect" side>
               <H2>How we protect your name</H2>
               <p className="mt-8 text-[20px] font-semibold md:text-[24px]">{REPUTATION} Everything here is built around that.</p>
               <ul className="mt-10" style={{ borderBottom: `1px solid ${LINE}` }}>
@@ -584,7 +666,7 @@ export default function PartnerHub() {
               </ul>
             </Block>
 
-            <Block id="terms">
+            <Block id="terms" side>
               <H2>The terms</H2>
               <div className="mt-10" style={{ borderBottom: `1px solid ${LINE}` }}>
                 {OFFER.slice(1).map((o) => {
@@ -605,6 +687,8 @@ export default function PartnerHub() {
               </div>
               <Next onClick={() => go('qualify')}>I have a founder in mind</Next>
             </Block>
+              </div>
+            </div>
           </>
         )}
 
