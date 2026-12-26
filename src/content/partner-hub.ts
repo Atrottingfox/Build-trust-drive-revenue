@@ -10,14 +10,67 @@
 export const REPUTATION = 'Your reputation matters more than the referral.';
 export const ROLE = 'You do not need to sell, pitch, persuade, or manage the sales process. Your role is simply to make a trusted introduction.';
 
-/* 26 Dec, Sean: "very materialised in the words". Same message, plainer nouns. */
-export const MESSAGE = `Hey, there's someone I want you to meet. Sean from Authority Engine.
+/* The conversation, Sean 26 Dec: "a normal conversation between two people who already have a
+   relationship, not a referral script". His words. Round brackets are the gaps to fill in. */
+export const CONVERSATION: { id: string; title: string; when: string; text: string }[] = [
+  {
+    id: 'message-1',
+    title: 'Message 1',
+    when: 'Ask what they are doing with content. Then wait.',
+    text: `Hey (name), obviously we've been working on (specific thing) to help you (specific result), and you've already made good progress with (specific compliment or result).
 
-You've already got the offer and the results. He helps founders turn the people watching their content into buyers.
+Quick question. Something came up around content and I wanted to see how you're feeling about it at the moment. What are you currently doing with content?`,
+  },
+  {
+    id: 'message-2',
+    title: 'Message 2',
+    when: 'Once they reply. Then wait.',
+    text: `Got it. Is content something you're looking to prioritise properly at the moment, or is it more of a "we'll get to it when we can" thing?`,
+  },
+  {
+    id: 'message-3',
+    title: 'Message 3',
+    when: 'If they say it is a priority, or that it could be better.',
+    text: `That makes sense. I know someone who may be useful here.
 
-He does it in one day. You find the exact thing stopping people from buying, and you leave with a plan for your first 30 days.
+His name is Sean. He works behind the scenes with established founder led businesses on brand positioning, content, and turning content into an actual acquisition system rather than just posting and hoping.
 
-Cool if I pass your details on? He'll reach out, and you two can work out if it's a fit.`;
+One of his big things is that every piece of content should have a job.
+
+Would you be open to me introducing you both? Worst case, he'll probably give you a few useful ideas. If there's a fit, you can work out the next step from there.`,
+  },
+  {
+    id: 'message-3b',
+    title: 'Another way to say message 3',
+    when: 'Only use this if it is true for how you know Sean.',
+    text: `I know Sean through Authority Engine. He works with a small number of established founders and is very selective about who he takes on.
+
+He focuses on positioning, content, and building the system that turns expertise into qualified demand. Not just producing more posts.
+
+I think it could be relevant to what you're working on. Want me to see if he'd be open to a conversation?`,
+  },
+  {
+    id: 'group-intro',
+    title: 'The group introduction',
+    when: 'Once they say yes.',
+    text: `Sean, meet (name).
+
+We were talking about (specific work you've done together) and how content is currently being used to create demand. They're already doing (specific strength), but want to improve (specific gap).
+
+I thought it would be useful for you both to speak and see whether there's actually a fit.`,
+  },
+];
+
+/* Price and payment are ours to raise: founderIntro in _partnerHub.ts tells the founder the
+   associate is paid, so "do not mention the $5,000" never means hiding it. */
+export const CONVERSATION_RULES = [
+  'Do not mention the $10,000 or the $5,000. Our first email tells them you are paid. If they ask you, say yes.',
+  'Do not explain the entire Strategy Day.',
+  "Do not lead with Sean's name or credentials.",
+  'Do not say "I have an opportunity for you."',
+  'Do not use proof or names unless they are accurate and approved.',
+  'Do not promise "killer tips". Say "useful perspective".',
+];
 
 export const HANDOFF = `I've invited Authority Engine because I think they can solve the content to demand gap we discussed. I'll let them explain the process, and we can decide together whether it makes sense.`;
 
@@ -83,6 +136,11 @@ export const OFFER: { title: string; lines: string[]; numbered?: boolean; after?
 /* Sean, 26 Dec: "just change the headline to bring us a qualified founder, Make $5,000." */
 export const HEADLINE = ['Bring us a qualified founder.', 'Make $5,000.'];
 
+/* Sean, 26 Dec, his exact words. Never show how the $10,000 splits: the founder sees one
+   $10,000 purchase, the associate sees what they are paid. */
+export const OPENING = 'With no additional work or delivery burden on your end, you can give your clients access to a trusted solution for a current growth constraint, strengthen the relationship, and be properly compensated for making the introduction.';
+export const SELECTIVE = 'We do not work with everyone. We only accept founders where we believe the Strategy Day can create real value. If we decide it is a fit, you introduce us, we handle the strategy and delivery, and you receive $5,000 when the founder becomes a paying client.';
+
 /* The note, as Sean said it in his voice notes, 25 Dec. Keep his wording (26 Dec: "it should have my language").
    The line he picks for each associate (LINE_BANK, or his own) follows `open`. */
 export const NOTE = {
@@ -99,8 +157,8 @@ export const NOTE = {
 export const SECTIONS = [
   { tab: 'offer', title: 'The offer', line: 'What the founder gets, how we work, and the terms.' },
   { tab: 'qualify', title: 'Qualification', line: 'Check they are a fit.' },
-  { tab: 'submit', title: 'Submit a founder', line: 'The message to send them, and the form.' },
-  { tab: 'scripts', title: 'Scripts', line: 'What to say before, during and after the fit call.' },
+  { tab: 'submit', title: 'Submit a founder', line: 'They said yes. Send us their details.' },
+  { tab: 'scripts', title: 'Scripts', line: 'How to start the conversation, and introduce us.' },
   { tab: 'introductions', title: 'Your introductions', line: 'Where each founder is up to, and what you are owed.' },
 ] as const;
 
@@ -118,7 +176,7 @@ export const LINE_BANK = [
 export const MEMO = "I want you to fully understand exactly what our process is, so you can feel confident walking into it, knowing we'll uphold your reputation, and of course ours as well.";
 
 export const PROCESS = [
-  { step: 'You introduce them.', line: 'Send the message and the founder page, then fill in the form.' },
+  { step: 'You introduce them.', line: 'Have the conversation. Once they say yes, fill in the form.' },
   { step: 'We reach out.', line: 'One short email from Sean with a link to book the fit call.' },
   { step: 'The fit call.', line: 'You, Sean and them. We work out together whether the day is right.' },
   { step: "If it's right,", line: 'they sign and pay us directly.' },
@@ -140,8 +198,9 @@ export const PROTECT = [
 /* The one page offer (the Hub brief's section 2). Travel line: Sean's founder partner terms. */
 export const SUMMARY = [
   { k: 'The founder problem', v: 'They already have expertise, results, and a killer product. What they typically lack is a clear method for turning that expertise into content that actually creates the right demand.' },
-  { k: 'The investment', v: '$10,000, paid by the founder directly to Authority Engine.' },
-  { k: 'Your commission', v: '$5,000, as soon as their payment clears.' },
+  { k: 'Client investment', v: '$10,000' },
+  { k: 'Delivery', v: 'Authority Engine delivers and manages the Strategy Day.' },
+  { k: 'Your compensation', v: 'You receive $5,000 when the founder pays.' },
   { k: 'Excluded', v: 'Fixing broken offers, weak fulfilment, building sales processes, and done for you content production.' },
   { k: 'No revenue guarantee', v: 'The day diagnoses the core constraint and produces a clear plan and measurable next steps. It does not guarantee revenue.' },
   { k: 'Travel', v: 'Travel, accommodation, venue, production costs, and third party costs are excluded unless agreed separately.' },

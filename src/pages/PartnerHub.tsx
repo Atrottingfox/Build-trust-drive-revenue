@@ -7,7 +7,7 @@ import LoopVideo from '../components/LoopVideo';
 import { Mark, VIDEO_TONE } from '../components/Opener';
 import { ArrowRight, Check as Tick, ChevronDown } from 'lucide-react';
 import { Logo } from '../components/ui/Logo';
-import { CHECKS, FAQ, FOLLOWUP, HANDOFF, HEADLINE, INTRO_METHODS, MEMO, MESSAGE, NOTE, OFFER, PROCESS, PROTECT, REPUTATION, ROLE, SECTIONS, SUMMARY, WHAT_NEXT_VIDEO } from '../content/partner-hub';
+import { CHECKS, CONVERSATION, CONVERSATION_RULES, FAQ, FOLLOWUP, HANDOFF, HEADLINE, INTRO_METHODS, MEMO, NOTE, OFFER, OPENING, PROCESS, PROTECT, REPUTATION, ROLE, SECTIONS, SELECTIVE, SUMMARY, WHAT_NEXT_VIDEO } from '../content/partner-hub';
 import { trackCta } from '../lib/track';
 
 /*
@@ -221,7 +221,7 @@ function Copy({ text, label, name }: { text: string; label: string; name: string
 
 const Script = ({ text }: { text: string }) => (
   <div className="mt-8 space-y-5 md:mt-10">
-    {text.split('\n\n').map((p) => <p key={p} className="text-[20px] leading-[1.55] text-zinc-200 md:text-[24px]">{p}</p>)}
+    {text.split('\n\n').map((p) => <p key={p} className="text-[20px] leading-[1.55] text-zinc-300 md:text-[24px]">{p.split(/(\([^)]+\))/).map((x, i) => (i % 2 ? <span key={x} className="font-semibold text-white">{x}</span> : x))}</p>)}
   </div>
 );
 
@@ -521,6 +521,13 @@ export default function PartnerHub() {
               </div>
             </section>
 
+            <section className="border-t border-zinc-800/60 px-6 py-16 md:py-28 lg:px-8" aria-label="What this is">
+              <div className="mx-auto max-w-[980px]">
+                <p className="font-display text-[26px] font-semibold leading-[1.25] tracking-[-0.025em] text-white [text-wrap:pretty] md:text-[42px] md:leading-[1.18]">{OPENING}</p>
+                <P className="mt-8 max-w-[760px] md:mt-10">{SELECTIVE}</P>
+              </div>
+            </section>
+
             <section className="border-t border-zinc-800/60 py-16 md:py-24" aria-label="Who we work with">
               <h2 className="px-6 text-center font-display text-[30px] font-extrabold tracking-[-0.03em] md:text-[42px]">Trusted by</h2>
               <div className="trusted-marquee mt-8 md:mt-10 overflow-hidden py-4">
@@ -704,20 +711,12 @@ export default function PartnerHub() {
 
         {tab === 'submit' && (
           <>
-            <Block id="message" first>
-              <H2>Text them this</H2>
-              <P className="mt-6">Copy it and send it wherever you two normally talk.</P>
-              <Script text={MESSAGE} />
-              <Copy text={MESSAGE} label="Copy the message" name="message" />
-              <H3 className="mt-16">Add this link</H3>
-              <P className="mt-4">It opens the Strategy Day page, with your name at the top.</P>
-              <p className="mt-6 break-all text-[16px] font-normal md:text-[18px]">{founderPage}</p>
-              <Copy text={founderPage} label="Copy the link" name="founder-page" />
-              <p className="mt-14 text-[17px] font-semibold md:text-[19px]">{REPUTATION}</p>
-              <P className="mt-2">Only make an introduction if you genuinely believe the conversation could be useful.</P>
-            </Block>
-            <Block id="submit">
+            <Block id="submit" first>
               <H2>Submit a founder</H2>
+              <P className="mt-6">
+                Send this once they have said yes. If you haven't asked them yet,{' '}
+                <button type="button" onClick={() => go('scripts')} className={`inline underline underline-offset-4 ${ring}`}>start with the conversation</button>.
+              </P>
               <SubmitFounder slug={slug} hubKey={key} demo={demo} onSent={added} yes={yes} clearYes={() => setYes([])} toChecklist={() => go('qualify')} />
             </Block>
           </>
@@ -725,8 +724,32 @@ export default function PartnerHub() {
 
         {tab === 'scripts' && (
           <>
-            {([['Introduction', MESSAGE, 'message'], ['Handoff, on the fit call', HANDOFF, 'handoff'], ['Follow up, after the call', FOLLOWUP, 'followup']] as const).map(([title, text, name]) => (
-              <Block key={name} id={name} first={name === 'message'}>
+            <Block id="conversation" first>
+              <H2>The conversation</H2>
+              <P className="mt-6">You are not selling the Strategy Day. You are opening a relevant conversation with someone you already know. Fill in the gaps, send one message, then wait for the reply.</P>
+              {CONVERSATION.map((m) => (
+                <section key={m.id} id={m.id} className="mt-14 border-t border-zinc-800/60 pt-10 md:mt-16 md:pt-12">
+                  <H3>{m.title}</H3>
+                  <P className="mt-2">{m.when}</P>
+                  <Script text={m.text} />
+                  <Copy text={m.text} label="Copy" name={m.id} />
+                </section>
+              ))}
+            </Block>
+            <Block id="rules">
+              <H2>Keep it human</H2>
+              <ul className="mt-10 border-b border-zinc-800/60">
+                {CONVERSATION_RULES.map((x) => <li key={x} className="border-t border-zinc-800/60 py-5 text-[17px] leading-[1.55] text-zinc-300 md:text-[19px]">{x}</li>)}
+              </ul>
+              <H3 className="mt-16">If they ask to read more first</H3>
+              <P className="mt-4">This opens the Strategy Day page, with your name at the top.</P>
+              <p className="mt-6 break-all text-[16px] font-normal md:text-[18px]">{founderPage}</p>
+              <Copy text={founderPage} label="Copy the link" name="founder-page" />
+              <p className="mt-14 text-[17px] font-semibold md:text-[19px]">{REPUTATION}</p>
+              <P className="mt-2">Only make an introduction if you genuinely believe the conversation could be useful.</P>
+            </Block>
+            {([['Handoff, on the fit call', HANDOFF, 'handoff'], ['Follow up, after the call', FOLLOWUP, 'followup']] as const).map(([title, text, name]) => (
+              <Block key={name} id={name}>
                 <H2>{title}</H2>
                 <Script text={text} />
                 <Copy text={text} label="Copy" name={name} />

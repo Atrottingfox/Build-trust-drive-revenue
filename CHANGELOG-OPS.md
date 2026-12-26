@@ -275,3 +275,13 @@ lives at "Margot - Call breakdown" under Extra pages.
 - What: shorter, reads like a text, asks if their details can be passed on (MESSAGE in src/content/partner-hub.ts).
 - Rollback: git revert this commit on main.
 - Why: Sean, 26 Dec.
+
+## 2026-12-26 · Associates: opening, who we accept, and the client investment
+- What: his opening and "We do not work with everyone" sit under the hero. The offer shows Client investment, Delivery, Your compensation. No split of the $10,000 is shown.
+- Rollback: git revert this commit on main.
+- Why: Sean, 26 Dec.
+
+## 2026-12-26 · Associates: the introduction is now a conversation
+- What: Scripts holds three messages, a second version of message 3, the group introduction and the rules. Submit is only the form. The one paste message is gone.
+- Rollback: git revert this commit on main.
+- Why: Sean, 26 Dec ("a normal conversation between two people who already have a relationship").
