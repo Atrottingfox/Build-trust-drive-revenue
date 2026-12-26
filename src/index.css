@@ -145,3 +145,7 @@
 .faces-track { animation-duration: 42s; }
 .trusted-marquee:hover .trusted-track { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) { .trusted-track { animation: none; } }
+
+/* Sean's note on /associates, in a hand (Reenie Beanie, OFL). */
+@font-face { font-family: 'Note'; src: url('/associates/note.woff2') format('woff2'); font-display: swap; }
+.note-hand { font-family: 'Note', cursive; letter-spacing: 0.005em; }

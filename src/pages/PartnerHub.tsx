@@ -176,13 +176,6 @@ const FaceRow = ({ hidden = false }: { hidden?: boolean }) => (
   </ul>
 );
 
-/* The home page trust line, word for word (HomeDraft.tsx TrustLogos). */
-const TrustLine = () => (
-  <h2 className="mx-auto max-w-3xl px-6 text-center font-display text-[30px] font-extrabold leading-[1.12] tracking-[-0.03em] text-zinc-400 [text-wrap:balance] md:text-[46px]">
-    Built from experience behind companies representing <span className="text-white">$100M+</span> in combined revenue per year.
-  </h2>
-);
-
 /* Same logos and order as the home page. */
 const LOGOS: [string, string, string, boolean?][] = [
   ['Million Dollar Coach', 'mdc.png', 'h-10 md:h-12'],
@@ -528,18 +521,19 @@ export default function PartnerHub() {
             </section>
 
             <section className="border-t border-zinc-800/60 py-16 md:py-24" aria-label="Who we work with">
-              <TrustLine />
-              <div className="trusted-marquee mt-12 overflow-hidden py-4 md:mt-16">
+              <h2 className="px-6 text-center font-display text-[30px] font-extrabold tracking-[-0.03em] md:text-[42px]">Trusted by</h2>
+              <div className="trusted-marquee mt-8 md:mt-10 overflow-hidden py-4">
                 <div className="trusted-track faces-track flex w-max"><FaceRow /><FaceRow hidden /></div>
               </div>
             </section>
 
             <Block id="note">
-              <p className="font-display text-[26px] font-bold leading-[1.25] tracking-[-0.025em] md:text-[38px]">{first}, {NOTE.open}{hub.line ? ` ${hub.line}` : ''}</p>
-              <div className="mt-10 space-y-6 text-[18px] leading-[1.6] text-zinc-300 md:text-[21px]">
+              <div className="note-hand space-y-7 text-[31px] leading-[1.2] text-white md:space-y-9 md:text-[42px]">
+                <p>Hey {first},</p>
+                <p>{NOTE.open}{hub.line ? ` ${hub.line}` : ''}</p>
                 {NOTE.body.map((l) => <p key={l}>{l}</p>)}
+                <p className="text-[42px] md:text-[58px]">Sean</p>
               </div>
-              <p className="mt-10 font-display text-[24px] font-bold tracking-[-0.02em] md:text-[30px]">Sean</p>
             </Block>
 
             {/* The hub: every section one tap away. Sean, 26 Dec: "sections easily accessible below the note as well as the tabs". */}

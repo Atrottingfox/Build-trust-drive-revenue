@@ -80,14 +80,14 @@ export const OFFER: { title: string; lines: string[]; numbered?: boolean; after?
 /* Sean, 26 Dec: "just change the headline to bring us a qualified founder, Make $5,000." */
 export const HEADLINE = ['Bring us a qualified founder.', 'Make $5,000.'];
 
-/* The note. Sean's own words from his voice notes, 25 Dec, condensed the way he asked.
+/* The note, as Sean said it in his voice notes, 25 Dec. Keep his wording (26 Dec: "it should have my language").
    The line he picks for each associate (LINE_BANK, or his own) follows `open`. */
 export const NOTE = {
-  open: 'I asked you specifically because not only do I trust you, but so do others I respect.',
+  open: 'I asked you specifically, because not only do I trust you, but so do others I respect.',
   body: [
-    'Just like you, we take pride in our work. Our goal is to help as many people with a message that must be heard as possible, because business is a vehicle for impact and revenue is the fuel.',
-    'The more you and I can help founders whose business solves a serious problem, the more we all win.',
-    "I'll keep encouraging and endorsing your business, and your relationship with the people you introduce. It's my belief that a rising tide lifts all ships.",
+    "Just like you, we take pride in our work. And we're looking to help as many people with a message that must be heard as possible, because business is a vehicle for impact and revenue is the fuel.",
+    'So the more that you and I together can help those that have a business which helps people solve a serious problem, the more we all win.',
+    "I'll keep encouraging and endorsing you. My goal is to make everybody win. It's my belief that a rising tide lifts all ships, and so the more that I can help people like you, the more that I will.",
     'Thank you for the opportunity. I look forward to getting you rightfully compensated for the value you deliver.',
   ],
 };

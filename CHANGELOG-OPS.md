@@ -255,3 +255,8 @@ lives at "Margot - Call breakdown" under Extra pages.
 - What: headline is "Bring us a qualified founder. Make $5,000." Sharper, larger room picture. Faces black and white until hovered. The note is rebuilt from Sean's 25 Dec voice notes. Every section is a row under the note. The montage sits beside what the founder gets. The offer page has a list of its sections alongside (folds away on a phone). "What happens next" is out of the terms, "How we work" already says it.
 - Rollback: git revert this commit on main.
 - Why: Sean, 26 Dec ("make it either a true hub", "simple and clean").
+
+## 2026-12-26 · Associates: Trusted by, and the note in a hand
+- What: the $100M+ line is out, "Trusted by" sits over the faces. Sean's note is his voice note wording in a handwriting font (public/associates/note.woff2).
+- Rollback: git revert this commit on main.
+- Why: Sean, 26 Dec.
