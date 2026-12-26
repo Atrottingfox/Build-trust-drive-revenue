@@ -6,7 +6,7 @@ import LoopVideo from '../components/LoopVideo';
 import { Mark, VIDEO_TONE } from '../components/Opener';
 import { ArrowRight, Check as Tick, ChevronDown } from 'lucide-react';
 import { Logo } from '../components/ui/Logo';
-import { CHECKS, CONTACT, FAQ, FOLLOWUP, GET_PAID, HANDOFF, HEADLINE, INTRO_METHODS, MEMO, MESSAGE, NOTE, OFFER, PROCESS, PROTECT, REPUTATION, ROLE, SHARE, SUMMARY, TERMS, WHAT_NEXT_VIDEO } from '../content/partner-hub';
+import { CHECKS, CONTACT, FAQ, FOLLOWUP, GET_PAID, HANDOFF, HEADLINE, INTRO_METHODS, MEMO, MESSAGE, NOTE, OFFER, PROCESS, PROTECT, REPUTATION, ROLE, SUMMARY, TERMS, WHAT_NEXT_VIDEO } from '../content/partner-hub';
 import { trackCta } from '../lib/track';
 
 /*
@@ -677,17 +677,6 @@ export default function PartnerHub() {
                 <Copy text={text} label="Copy" name={name} />
               </Block>
             ))}
-            <Block id="results">
-              <H2>Results you can share</H2>
-              <P className="mt-6">Only if they ask for proof. Send these as they are.</P>
-              {SHARE.map((x) => (
-                <div key={x.name} className="mt-12 border-t border-zinc-800/60 pt-10">
-                  <H3>{x.name}</H3>
-                  <p className="mt-4 text-[20px] leading-[1.55] text-zinc-200 md:text-[22px]">{x.text}</p>
-                  <Copy text={x.text} label="Copy" name={`result-${x.name.split(' ')[0].toLowerCase()}`} />
-                </div>
-              ))}
-            </Block>
             <Block id="call-note">
               <P>We explain the process, answer the questions and handle the payment.</P>
               <Next onClick={() => go('submit')}>Submit a founder</Next>

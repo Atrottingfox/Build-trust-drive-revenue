@@ -246,7 +246,7 @@ lives at "Margot - Call breakdown" under Extra pages.
 - Rollback: git revert this commit on main.
 - Why: Sean's review, 26 Dec.
 
-## 2026-12-26 · Associates: how they get paid, terms, contact, results to share (partners-page branch, not live)
-- What: "How you get paid" under Your introductions (they invoice $5,000, plus GST if registered, paid within 7 days of the invoice) and the same in the paid email and terms. First submission needs a tick on the associate terms, kept with its date (blob t/<slug>/<version>), shown on the admin page and in Slack. Sean's mobile and email at the foot of every tab. "Results you can share" on Scripts: Jay Wright, Mitch Revs, Taki Moore, only what the site already publishes. Opening another tab no longer wipes a half filled form.
+## 2026-12-26 · Associates: how they get paid, terms, contact (partners-page branch, not live)
+- What: "How you get paid" under Your introductions (they invoice $5,000, plus GST if registered, paid within 7 days of the invoice) and the same in the paid email and terms. First submission needs a tick on the associate terms, kept with its date (blob t/<slug>/<version>), shown on the admin page and in Slack. Sean's mobile and email at the foot of every tab. No client results on the associate page (Sean, 26 Dec: "Don't use those proof points"). Opening another tab no longer wipes a half filled form.
 - Rollback: git revert this commit.
 - Why: Sean, 26 Dec, asked what an associate still needs and to build the suggestions.

@@ -159,13 +159,6 @@ export const TERMS = OFFER.filter((o) => ['When you get paid', 'What not to say'
 /* Already public on /partnered. */
 export const CONTACT = { email: 'sean@authorityengine.com.au', phone: '0418 544 311' };
 
-/* Results they may forward. Only what the site already publishes (CaseStudyModal.tsx, BrandDayOffer.tsx). */
-export const SHARE = [
-  { name: 'Jay Wright', text: 'Jay Wright went from 46k to 90k followers in 10 months with Authority Engine. The content was attributed to many millions in additional revenue and a PE acquisition.' },
-  { name: 'Mitch Revs', text: 'Mitch Revs hated being on camera. Authority Engine built a system around who he already was, and he had 1.2M+ organic impressions, three months straight.' },
-  { name: 'Taki Moore', text: 'Taki Moore added $5M+ in revenue from content in 12 months with Authority Engine.' },
-];
-
 export const INTRO_METHODS = ['Email intro', 'Message or DM', 'In person', 'Not sure yet'];
 
 /* The 60 second "What happens next" video (Hub brief, 25 Dec). Sean records it.
