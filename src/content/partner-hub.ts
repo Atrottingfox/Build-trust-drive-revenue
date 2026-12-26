@@ -154,8 +154,7 @@ export const NOTE = {
 And as you know, I want to help as many people as possible.
 Especially those who've got a message that must be heard, because as you know - business is a vehicle for impact, and I see revenue as the fuel.`,
     'So the more that you and I together can help legit people solve problems that actually matter, the more we all win.',
-    `Because I won't stop encouraging and endorsing you.
-As you know we have big ambitions, and it's my belief that a rising tide lifts all ships.
+    `As you know we have big ambitions, and it's my belief that a rising tide lifts all ships.
 So the more I can help people like you, the more I will, and I want to thank you for that opportunity.`,
     "I'm looking forward to getting you rightfully compensated for the value you deliver.",
     `Is this a smart business decision?

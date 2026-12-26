@@ -345,3 +345,8 @@ lives at "Margot - Call breakdown" under Extra pages.
 - What: associates are stored in the site's private storage (Netlify Blobs, partner-hub, p/<slug>), not in this public repo. Add form and a test switch on partner-admin. A test says so on the page, in every email, in Slack and in GoHighLevel.
 - Rollback: git revert this commit on main. Stored associates stay but their links stop opening.
 - Why: Sean, 26 Dec ("how do i create someone new", "can you say this is a test").
+
+## 2026-12-26 · Associates: one line out of the letter
+- What: removed "Because I won't stop encouraging and endorsing you."
+- Rollback: git revert this commit on main.
+- Why: Sean, 26 Dec.
