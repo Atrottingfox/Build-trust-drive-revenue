@@ -310,3 +310,8 @@ lives at "Margot - Call breakdown" under Extra pages.
 - What: name and stamp on the front, it turns over, the sealed flap opens, the letter slides out. Creased paper, heavier hand, bigger signature (ScrollLetter.tsx, index.css).
 - Rollback: git revert this commit on main.
 - Why: Sean, 26 Dec ("fix the letter and the look of it").
+
+## 2026-12-26 · Strategy Day video recut, /brandday and /partnerday sections
+- What: video goes "Let's get into it" straight to "Now" (was 0:16) on /strategyday, /brandday, /brand-day, /partnerday. New file public/strategy-day/walkthrough.mp4, old address redirects. On the /brandday page: "The one I ran last week" is out, Before / On the day / After rewritten, ten questions added.
+- Rollback: git revert this commit on main (restores the old video file).
+- Why: Sean, 26 Dec.

@@ -167,13 +167,13 @@ export default function StrategyDay() {
             <p className="text-zinc-600 text-lg md:text-xl leading-relaxed mt-6 max-w-2xl mx-auto">In one day, we compress six months of trial and error into six hours, where we identify and attack the exact thing slowing down viewers from turning into buyers.</p>
             <div className="mt-10 text-left">
               <VslPlayer
-                src="/strategy-day/strategy-day-cc.mp4"
+                src="/strategy-day/walkthrough.mp4"
                 poster="/strategy-day/strategy-day.jpg"
                 /* Sean, 13 Dec: the 3x3 grid "looks terrible". Wants the /founding clips of him
                    presenting at Strategy Days until they hit play. Same reel as the card below. */
                 loopSrc="/founding/sd-reel9.mp4"
                 loopPoster="/founding/sd-reel9.jpg"
-                length="5:51"
+                length="5:35"
                 title="Strategy Day walkthrough"
               />
             </div>

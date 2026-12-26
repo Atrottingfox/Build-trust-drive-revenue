@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useState } from 'react';
 import LoopVideo from '../components/LoopVideo';
-import { Check, X } from 'lucide-react';
+import { Check, Plus, X } from 'lucide-react';
 import Footer from '../components/Footer';
 import SEO from '../components/SEO';
 import VslPlayer from '../components/founding/VslPlayer';
@@ -134,9 +134,24 @@ const STEPS: { title: string; body: string[]; visual: React.ReactNode }[] = [
 
 /* The day, start to finish, in his words from the walkthrough video. */
 const OUTCOME_FLOW: [string, string][] = [
-  ['Before', "Once we've had our prep call, I pull out the pages that are going to be most relevant."],
-  ['On the day', 'We get super clear on the exact bottleneck that is holding you back from building an acquisition pipeline that cracks. In that one day we do everything we can to break it.'],
-  ['After', 'All these core things, the exact bottleneck that we have right now just need to be smashed. Then we can move into the fun stuff.'],
+  ['Before', "We start with a prep call. Then I pull out the pages that are most relevant to you, so we go straight into the work."],
+  ['On the day', "We find the exact bottleneck that is holding you back. Then we do everything we can to break it, in that one day."],
+  ['After', 'You leave with a documented brand your team executes from, and 30 days of content direction.'],
+];
+
+/* Sean, 26 Dec: "on this page we need more questions answered". Every answer is his: /founding FAQ,
+   the price card, the refund line, the offer ladder and the associates offer. */
+const questions = (offer: Offer): [string, string][] => [
+  ['Is it in person?', 'Yes. One day, in person, 1:1 with you and whoever owns your content.'],
+  ['How long does it take?', 'Six hours. We compress what could be six months into that one day.'],
+  ...(offer.founding ? [] : [['Do I pay for travel?', 'No. We pay all costs.'] as [string, string]]),
+  ['Do I pay when I apply?', "No. Apply first. If it looks like a fit, we email you the link to pay."],
+  ["What if it's not a fit?", "If, on the prep call, either of us decides it's not a fit, you'll be fully refunded."],
+  ['Do you make the content for us?', 'No. The day is strategy. Your existing team, agency or freelancer makes the content from it.'],
+  ['Why not just hire an agency?', 'An agency makes the content, and has one core goal - take as much as they can, for as little as possible. This gives you the strategy, so whoever makes your content knows exactly what to make and why.'],
+  ['Do we need more reach first?', 'A high ticket buyer needs the right attention, paired with authority. Nobody buys a high ticket service from attention alone.'],
+  ['Do you guarantee revenue?', 'No. The day finds the exact constraint and gives you a clear plan to attack it.'],
+  ['What happens after the day?', 'The Strategy Day stands alone. You leave with the strategy and can implement it with your existing team or partners.'],
 ];
 
 const LEAVE = [
@@ -240,11 +255,11 @@ export default function BrandDayOffer({ offer = DIRECT }: { offer?: Offer }) {
             <p className="text-zinc-600 text-lg md:text-xl leading-relaxed mt-6 max-w-2xl mx-auto">In one day, we identify and attack the exact constraint stopping viewers turning into buyers.</p>
             <div className="mt-10 text-left">
               <VslPlayer
-                src="/strategy-day/strategy-day-cc.mp4"
+                src="/strategy-day/walkthrough.mp4"
                 poster="/strategy-day/strategy-day.jpg"
                 loopSrc="/strategy-day/strategy-day-loop.mp4"
                 loopPoster="/strategy-day/strategy-day-loop.jpg"
-                length="5:51"
+                length="5:35"
                 title="Strategy Day walkthrough"
                 labelTop
               />
@@ -305,7 +320,7 @@ export default function BrandDayOffer({ offer = DIRECT }: { offer?: Offer }) {
       </Dark>
 
       {/* THE DAY: the /founding Strategy Day card, built around the outcome */}
-      <section className="py-16 md:py-28">
+      <section id="the-day" className="py-16 md:py-28">
         <div className="max-w-5xl mx-auto px-5 lg:px-8">
           <Section className="rounded-3xl bg-white ring-1 ring-zinc-200/70 shadow-[0_24px_60px_-30px_rgba(15,23,42,0.35)] p-7 md:p-12 grid md:grid-cols-2 gap-8 md:gap-12 items-center">
             <div>
@@ -326,18 +341,6 @@ export default function BrandDayOffer({ offer = DIRECT }: { offer?: Offer }) {
                 <p className="text-zinc-600 text-[16px] leading-relaxed mt-3">{b}</p>
               </div>
             ))}
-          </Section>
-
-          <Section className="mt-5 rounded-3xl bg-[#0B0D12] text-white p-7 md:p-10 grid md:grid-cols-[1fr_2fr] gap-6 md:gap-10">
-            <div>
-              <Eyebrow dark>The one I ran last week</Eyebrow>
-              <p className="text-zinc-400 text-[13px] font-semibold uppercase tracking-[0.18em] mt-6">The outcome</p>
-              <p className="font-display text-2xl md:text-3xl font-extrabold tracking-[-0.02em] mt-2">Hiring a media operator.</p>
-            </div>
-            <div>
-              <p className="text-zinc-400 text-[13px] font-semibold uppercase tracking-[0.18em]">Built that day</p>
-              <p className="text-zinc-200 text-[17px] leading-relaxed mt-3">Every single asset that was required in order for that to get the outcome that they need. We built the JD based on the template that I already had and just flicked it out so they could get it done.</p>
-            </div>
           </Section>
         </div>
       </section>
@@ -474,6 +477,24 @@ export default function BrandDayOffer({ offer = DIRECT }: { offer?: Offer }) {
                 </li>
               ))}
             </ol>
+          </Section>
+        </div>
+      </section>
+
+      {/* QUESTIONS */}
+      <section id="questions" className="pb-16 md:pb-28">
+        <div className="max-w-3xl mx-auto px-5 lg:px-8">
+          <Section className="text-center"><H>Questions founders ask</H></Section>
+          <Section className="mt-10 space-y-3">
+            {questions(offer).map(([q, a], i) => (
+              <details key={q} open={i === 0} className="group rounded-2xl bg-white border border-zinc-200">
+                <summary className="flex min-h-[64px] cursor-pointer list-none items-center justify-between gap-5 px-5 py-4 text-[17px] md:text-[19px] font-semibold text-zinc-900 md:px-6 [&::-webkit-details-marker]:hidden">
+                  {q}
+                  <Plus aria-hidden="true" className="h-5 w-5 shrink-0 text-[#3B7DFF] transition-transform duration-300 group-open:rotate-45" />
+                </summary>
+                <p className="px-5 pb-6 text-[17px] leading-relaxed text-zinc-600 md:px-6 md:pr-14">{a}</p>
+              </details>
+            ))}
           </Section>
         </div>
       </section>

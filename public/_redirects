@@ -2,6 +2,9 @@ https://theauthorityengine.live/*       https://authorityengine.com.au/:splat 30
 https://www.theauthorityengine.live/*   https://authorityengine.com.au/:splat 301!
 http://theauthorityengine.live/*        https://authorityengine.com.au/:splat 301!
 http://www.theauthorityengine.live/*    https://authorityengine.com.au/:splat 301!
+# The Strategy Day video was recut 26 Dec 2026. Old links play the new one.
+/strategy-day/strategy-day-cc.mp4  /strategy-day/walkthrough.mp4  301
+
 # Zoom room for The Top 1% community calls. The function forwards to Zoom and
 # records who joined. To change the room, edit ZOOM_URL in netlify/functions/zoom.ts.
 # The member id rides in the path, not a query string: Netlify copies an
