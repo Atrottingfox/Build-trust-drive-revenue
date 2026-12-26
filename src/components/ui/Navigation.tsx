@@ -10,7 +10,9 @@ const NO_CTA_PATHS = ['/thegeronimoplan', '/geronimo-theplan', '/geronimotheplan
 export function Navigation() {
   const location = useLocation();
   const path = location.pathname.toLowerCase();
-  const hideCta = NO_CTA_PATHS.includes(path);
+  /* The associate cycle: its founders never see an Apply button (Sean, 26 Dec). */
+  const partnerday = path.startsWith('/partnerday');
+  const hideCta = partnerday || NO_CTA_PATHS.includes(path);
   // Founding pages are buy direct, never apply (Sean, 13 Nov).
   const founding = path.startsWith('/founding') || path === '/open';
   // Strategy Day page pays direct too (Sean, 10 Dec). Same top bar, its own label.
@@ -53,7 +55,7 @@ export function Navigation() {
   return (
     <>
       <nav className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${
-        scrolled || (path === '/founding' || brandday || path === '/founding-draft' || path === '/founding-advisory' || path === '/founding-growth' || path === '/advisoryoutline' || path === '/founding-agreement' || path === '/home-draft' || path === '/') ? 'bg-base/80 backdrop-blur-xl border-b border-zinc-800/50' : ''
+        scrolled || (path === '/founding' || brandday || partnerday || path === '/founding-draft' || path === '/founding-advisory' || path === '/founding-growth' || path === '/advisoryoutline' || path === '/founding-agreement' || path === '/home-draft' || path === '/') ? 'bg-base/80 backdrop-blur-xl border-b border-zinc-800/50' : ''
       }`}>
         <div className="max-w-6xl mx-auto px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">

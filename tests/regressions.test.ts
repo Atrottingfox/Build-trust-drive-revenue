@@ -968,6 +968,8 @@ describe("A rehearsal cannot become a live $1 shopfront", () => {
 
   it("a rehearsal does not spend one of the twenty Days", () => {
     expect(codeOf(fn("days-remaining.ts"))).toMatch(/zz-test/);
+    /* Nor may a $10,000 associate day use up a $5,000 one. */
+    expect(codeOf(fn("days-remaining.ts"))).toMatch(/partner-day/);
   });
 
 });

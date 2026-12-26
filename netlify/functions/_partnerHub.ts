@@ -24,7 +24,8 @@ import { GHL_API, GHL_VERSION } from "./_ghl";
   (the site is at the env size limit). Rotating it changes every partner's link.
 */
 
-export const STAGES = ["fit-booked", "fit-done", "approved", "declined", "paid", "delivered", "commission-paid"] as const;
+/* "intro" is Sean's email to the founder, sent by the form or by his button. */
+export const STAGES = ["intro", "fit-booked", "fit-done", "approved", "declined", "paid", "delivered", "commission-paid"] as const;
 export type Stage = (typeof STAGES)[number];
 
 export type Founder = {
@@ -62,18 +63,28 @@ export function hubPartner(slug: unknown, key: unknown): Partner | null {
   return a.length === b.length && timingSafeEqual(a, b) ? partner : null;
 }
 
+export const CONTACT_ID = /^[A-Za-z0-9]{1,40}$/;
+
+/* The founder page of the associate cycle, opened without the password and with their booking filled in. */
+export const founderPage = (partner: Partner, contactId: string) =>
+  `https://authorityengine.com.au/partnerday?${new URLSearchParams({ partner: partner.slug, by: partner.name, c: contactId })}`;
+/* Where an approved founder pays. Never /lock-in, that is the direct $5,000 cycle. */
+export const securePage = (contactId: string) => `https://authorityengine.com.au/partnerday/secure?c=${encodeURIComponent(contactId)}`;
+
 /* /associates since 25 Dec; /partners/<slug>/<key> links still open the same page. */
 export const hubLink = (slug: string) => `https://authorityengine.com.au/associates/${slug}/${hubKey(slug)}`;
 
 /* The status emails Sean's buttons send the partner (25 Dec: "Automated status updates ...
    This protects trust and removes follow-up work"). Submitted, fit booked and paid
    send from their own events; these four go when Sean presses the button. */
-export function stageEmail(stage: Stage, f: Founder, partner: Partner): { subject: string; body: string } | null {
+export function stageEmail(stage: Stage, f: Row, partner: Partner): { subject: string; body: string } | null {
   const hi = `Hi ${first(partner.name)},`;
   const end = [`You can see where everything is up to here:\n${hubLink(partner.slug)}`, "Sean"];
   const mail = (subject: string, line: string) => ({ subject, body: [hi, line, ...end].join("\n\n") });
   if (stage === "approved") return mail(`Fit confirmed with ${f.name}`, `After the fit call, ${f.name} is confirmed for the Strategy Day. I'm sending them the agreement and payment link now.`);
-  if (stage === "declined") return mail(`${f.name}: an update`, `After the fit call, we agreed the Strategy Day is not the right next step for ${f.name} right now. Thank you for the introduction.`);
+  /* Sean can say no before a call has happened, so only mention one that did. */
+  const met = f.stages["fit-booked"] || f.stages["fit-done"];
+  if (stage === "declined") return mail(`${f.name}: an update`, `${met ? "After the fit call, we agreed" : "I've looked at this one myself, and"} the Strategy Day is not the right next step for ${f.name} right now. Thank you for the introduction.`);
   if (stage === "delivered") return mail(`${f.company}'s Strategy Day is done`, `We delivered ${f.name}'s Strategy Day. Thank you for the introduction.`);
   if (stage === "commission-paid") return mail(`Your $5,000 for ${f.company} is paid`, `Your $5,000 commission for introducing ${f.name} has been paid. Thank you.`);
   return null;
@@ -127,12 +138,13 @@ export async function listFounders(store: Store, slug?: string): Promise<Row[]> 
 /* What the partner reads next to each founder. */
 export function statusOf(s: Row["stages"]): string {
   if (s.delivered) return "Strategy Day delivered";
-  if (s.paid) return "Paid";
+  if (s.paid) return "Founder has paid";
   if (s.declined) return "Not a fit";
-  if (s.approved) return "Approved";
+  if (s.approved) return "Approved, waiting for payment";
   if (s["fit-done"]) return "Fit call completed";
   if (s["fit-booked"]) return "Fit call booked";
-  return "Awaiting fit review";
+  if (s.intro) return "Introduced, waiting for them to book";
+  return "Sean is reviewing";
 }
 
 export function totals(rows: Row[]) {
@@ -222,15 +234,16 @@ export function fitCallLink(f: Founder, partner: Partner, contactId: string): st
   return `https://calendly.com/sean-authorityengine/fit-call?${q}`;
 }
 
-export const founderIntro = (f: Founder, partner: Partner, link: string) => ({
+export const founderIntro = (f: Founder, partner: Partner, contactId: string) => ({
   subject: `${first(partner.name)} suggested we talk`,
   body: [
     `Hi ${first(f.name)},`,
     `${partner.name} thinks we may be able to help ${f.company}, so I wanted to introduce myself.`,
     "I'm Sean from The Authority Engine. We run a Strategy Day where we identify and attack the exact constraint stopping viewers turning into buyers.",
     `So you know, ${first(partner.name)} is paid a $5,000 referral fee if you go ahead with the Strategy Day.`,
-    `The next step is a short fit call with you, me and ${first(partner.name)}. We'll decide together whether it makes sense, and either side may decline.`,
-    `Pick a time here:\n${link}`,
+    `The next step is a short fit call with you and me. ${first(partner.name)} is invited too. We'll decide together whether it makes sense, and either side may decline.`,
+    `Pick a time here:\n${fitCallLink(f, partner, contactId)}`,
+    `Everything about the day is here:\n${founderPage(partner, contactId)}`,
     "Sean",
   ].join("\n\n"),
 });
@@ -239,10 +252,10 @@ export const partnerReceipt = (f: Founder, partner: Partner, introSent: boolean)
   subject: `We have ${f.name} from ${f.company}`,
   body: [
     `Hi ${first(partner.name)},`,
-    `${f.name} from ${f.company} is submitted and awaiting fit review.`,
+    `Thank you for introducing ${f.name} from ${f.company}.`,
     introSent
       ? `I've emailed ${first(f.name)} to introduce myself, with a link to book the fit call. You'll hear from us when it's booked.`
-      : "I'll look at it and come back to you before anything goes to them.",
+      : "I'll look at it myself before anything goes to them.",
     `You can see where everything is up to here:\n${hubLink(partner.slug)}`,
     "Sean",
   ].join("\n\n"),
@@ -267,6 +280,7 @@ export async function hubFitBooked(event: unknown, contactId: string, startTime:
           `Hi ${first(partner.name)},`,
           `${f.name} from ${f.company} has booked the fit call${when ? ` for ${when}` : ""}.`,
           ...(joinUrl ? [`Join here:\n${joinUrl}`] : []),
+          "You're invited. If you can't make it, it goes ahead and we'll tell you how it went.",
           `What to say at the start is on your page:\n${hubLink(partner.slug)}`,
           "Sean",
         ].join("\n\n"))

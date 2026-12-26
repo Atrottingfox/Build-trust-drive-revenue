@@ -78,6 +78,7 @@ const Offer = React.lazy(() => import('./pages/Offer'));
 const BrandDayOffer = React.lazy(() => import('./pages/BrandDayOffer'));
 const PartnerHub = React.lazy(() => import('./pages/PartnerHub'));
 const PartnerDay = React.lazy(() => import('./pages/PartnerDay'));
+const PartnerSecure = React.lazy(() => import('./pages/PartnerSecure'));
 const StrategyDay = React.lazy(() => import('./pages/StrategyDay'));
 const FoundingV5 = React.lazy(() => import('./pages/FoundingV5'));
 const OpenPage = React.lazy(() => import('./pages/OpenPage'));
@@ -235,6 +236,7 @@ export default function App() {
           <Route path="/partners" element={<PartnerHub />} />
           <Route path="/partners/:slug/:key" element={<PartnerHub />} />
           <Route path="/partnerday" element={<PartnerDay />} />
+          <Route path="/partnerday/secure" element={<PartnerSecure />} />
           {/* Sean, 11 Dec: /founding duplicate, focused on the day. */}
           <Route path="/strategyday" element={<PasswordGate password="Scale" ignoreCase storageKey="strategyday-unlocked"><StrategyDay /></PasswordGate>} />
           {/* Sean, 16 Nov: v5 is /founding. The old tests point at it. Old pages are in git (tag pre-founding-v5-live-*). */}

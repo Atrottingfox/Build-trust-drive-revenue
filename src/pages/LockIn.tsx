@@ -383,6 +383,10 @@ export default function LockIn() {
         .then((r) => r.json())
         .then((d) => {
           if (!d?.ok) return;
+          if (d.partnerDay) {
+            window.location.replace(`/partnerday/secure?c=${encodeURIComponent(id)}`);
+            return;
+          }
           if (d.brandDayPaid) setPaid(true);
           else if (!justPaid) setPaid(false);
 
@@ -543,6 +547,11 @@ export default function LockIn() {
         });
         const data = await res.json();
         if (cancelled) return;
+        /* An associate's founder pays on their own page, never here (Sean, 26 Dec: two sales cycles). */
+        if (data?.partnerDay) {
+          window.location.replace(`/partnerday/secure?c=${encodeURIComponent(contactId || '')}`);
+          return;
+        }
         if (!data?.configured || !data.clientSecret) throw new Error('not configured');
         setAmountCents(typeof data.amountCents === 'number' && data.amountCents >= 10000 ? data.amountCents : 500000);
 

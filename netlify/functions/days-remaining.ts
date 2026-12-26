@@ -64,6 +64,7 @@ const handler: Handler = async () => {
       return { statusCode: 200, headers, body: JSON.stringify(fallback) };
     }
 
+    /* A $10,000 associate day does not use up one of the $5,000 days. */
     /*
       A test contact walking the funnel must not spend one of the twenty. The
       search returns them like anybody else, so they are counted out here rather
@@ -71,7 +72,7 @@ const handler: Handler = async () => {
     */
     const paidContacts = (await res.json())?.contacts || [];
     const sold = paidContacts.filter(
-      (c: any) => !((c?.tags || []).includes("zz-test"))
+      (c: any) => !(c?.tags || []).some((t: string) => t === "zz-test" || t === "partner-day")
     ).length;
     const remaining = Math.max(0, total - alreadyRun - sold);
 

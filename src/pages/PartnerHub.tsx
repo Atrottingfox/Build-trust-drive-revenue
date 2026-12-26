@@ -58,9 +58,9 @@ const DEMO: Hub = {
   line: 'Every founder I have met through you has been the real deal.',
   totals: { submitted: 3, fitCalls: 2, approved: 2, paid: 1, owedCents: 500000, commissionPaidCents: 0 },
   founders: [
-    { id: '3', name: 'Example Founder C', company: 'Company C', at: '2026-12-22', status: 'Awaiting fit review', commission: null },
-    { id: '2', name: 'Example Founder B', company: 'Company B', at: '2026-12-15', status: 'Approved', commission: null },
-    { id: '1', name: 'Example Founder A', company: 'Company A', at: '2026-12-08', status: 'Paid', commission: 'owed' },
+    { id: '3', name: 'Example Founder C', company: 'Company C', at: '2026-12-22', status: 'Introduced, waiting for them to book', commission: null },
+    { id: '2', name: 'Example Founder B', company: 'Company B', at: '2026-12-15', status: 'Approved, waiting for payment', commission: null },
+    { id: '1', name: 'Example Founder A', company: 'Company A', at: '2026-12-08', status: 'Founder has paid', commission: 'owed' },
   ],
 };
 
@@ -220,7 +220,7 @@ function SubmitFounder({ form, setForm, agreed, slug, hubKey, demo, onSent, yes,
         if (!r.ok) throw new Error(d.error || 'That did not go through. Try again.');
       }
       trackCta('partner-hub-submitted');
-      onSent({ id: `new-${Date.now()}`, name: form.name, company: form.company, at: new Date().toISOString(), status: 'Awaiting fit review', commission: null });
+      onSent({ id: `new-${Date.now()}`, name: form.name, company: form.company, at: new Date().toISOString(), status: CHECKS.every((c) => yes.includes(c)) ? 'Introduced, waiting for them to book' : 'Sean is reviewing', commission: null });
       setSent(form.name);
       setForm(EMPTY);
       clearYes();
@@ -234,7 +234,7 @@ function SubmitFounder({ form, setForm, agreed, slug, hubKey, demo, onSent, yes,
   if (sent) {
     return (
       <div role="status" className="mt-10">
-        <p className="font-display text-[28px] font-bold leading-[1.2] tracking-[-0.02em] md:text-[36px]">Submitted. Awaiting fit review.</p>
+        <p className="font-display text-[28px] font-bold leading-[1.2] tracking-[-0.02em] md:text-[36px]">Submitted. We take it from here.</p>
         <P className="mt-4">You will get an email confirming we have {sent}.</P>
         <button type="button" onClick={() => setSent('')} className={`mt-8 min-h-[44px] text-[16px] underline underline-offset-8 ${ring}`}>Submit another founder</button>
       </div>
@@ -247,7 +247,7 @@ function SubmitFounder({ form, setForm, agreed, slug, hubKey, demo, onSent, yes,
       <P>
         {yes.length} of {CHECKS.length} ticked on the{' '}
         <button type="button" onClick={toChecklist} className={`underline underline-offset-4 ${ring}`}>qualification checklist</button>.
-        {yes.length < CHECKS.length && ' If you are unsure, submit anyway and let us qualify.'}
+        {yes.length < CHECKS.length && ' If you are unsure, submit anyway. Sean looks at it himself before anything goes to them.'}
       </P>
 
       <div className="mt-12 space-y-7">
@@ -612,17 +612,15 @@ export default function PartnerHub() {
               <H2>The terms</H2>
               <div className="mt-10" style={{ borderBottom: `1px solid ${LINE}` }}>
                 {OFFER.slice(1).map((o) => {
-                  const List = o.numbered ? 'ol' : 'ul';
                   return (
                     <details key={o.title} className="group" style={{ borderTop: `1px solid ${LINE}` }}>
                       <summary className={`flex min-h-[64px] cursor-pointer list-none items-center justify-between gap-6 text-[19px] font-normal md:text-[22px] [&::-webkit-details-marker]:hidden ${ring}`}>
                         {o.title}
                         <span aria-hidden="true" className="text-[26px] font-normal leading-none transition-transform duration-300 group-open:rotate-45">+</span>
                       </summary>
-                      <List className={`space-y-3 pb-8 pl-5 text-[17px] font-normal leading-[1.6] md:text-[18px] ${o.numbered ? 'list-decimal' : 'list-disc'}`} style={{ color: SOFT }}>
+                      <ul className="list-disc space-y-3 pb-8 pl-5 text-[17px] font-normal leading-[1.6] md:text-[18px]" style={{ color: SOFT }}>
                         {o.lines.map((l) => <li key={l} className="pl-1">{l}</li>)}
-                      </List>
-                      {o.after && <P className="-mt-2 pb-8">{o.after}</P>}
+                      </ul>
                     </details>
                   );
                 })}
@@ -654,10 +652,7 @@ export default function PartnerHub() {
               <H2>Send this to them</H2>
               <Script text={MESSAGE} />
               <Copy text={MESSAGE} label="Copy the message" name="message" />
-              <H3 className="mt-16">Their founder page</H3>
-              <P className="mt-4">Send this link with the message. It opens the Strategy Day page with your name on it.</P>
-              <p className="mt-6 break-all text-[16px] font-normal md:text-[18px]">{founderPage}</p>
-              <Copy text={founderPage} label="Copy the link" name="founder-page" />
+              <P className="mt-10">That is all you send. Once you fill in the form, Sean emails them the <a href={founderPage} target="_blank" rel="noreferrer" className={`text-white underline underline-offset-4 ${ring}`}>founder page</a> and a link to book.</P>
               <p className="mt-14 text-[17px] font-semibold md:text-[19px]">{REPUTATION}</p>
               <P className="mt-2">Only make an introduction if you genuinely believe the conversation could be useful.</P>
             </Block>

@@ -1,24 +1,23 @@
-import React, { useContext, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import LoopVideo from '../components/LoopVideo';
-import { Check, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import Footer from '../components/Footer';
 import SEO from '../components/SEO';
 import VslPlayer from '../components/founding/VslPlayer';
 import { Section } from './Founding';
 import { trackCta } from '../lib/track';
-import { AVATAR_PAGES, BRAND_PAGES, ConstraintScan, FillPage, PageDeck } from '../components/strategy-day/DayVisuals';
+import { DaySteps, Dark, Eyebrow, FacesRow, H, Tick } from '../components/strategy-day/DayParts';
 
 /* The founding price count, from GHL (same endpoint as /lock-in). Shows nothing
    rather than a number that might be wrong. */
-function useRemaining(enabled = true) {
+function useRemaining() {
   const [n, setN] = useState<number | null>(null);
   useEffect(() => {
-    if (!enabled) return;
     fetch('/.netlify/functions/days-remaining')
       .then((r) => r.json())
       .then((d) => { if (d?.counted && typeof d.remaining === 'number') setN(d.remaining); })
       .catch(() => {});
-  }, [enabled]);
+  }, []);
   return n;
 }
 
@@ -50,40 +49,22 @@ function useRemaining(enabled = true) {
 const CTA = 'Apply for your Strategy Day'; /* his /strategyday wording, 11 Dec */
 
 /*
-  The same page serves the partner day at /partnerday (PartnerDay.tsx). Sean, 22 Dec:
-  "the partner offer day needs to be separate", "it should be password locked too
-  with Scale". Its own address, application source and price ($10,000, partner
-  sells at $10k), no founding count. /brandday renders exactly as before.
+  The direct sales cycle only: apply, Invite, /lock-in, $5,000 (Sean, 26 Dec:
+  "there should be 2 separate sales cycles"). The associate cycle has its own
+  page, PartnerDay.tsx, which reuses the pictures and day steps from
+  components/strategy-day/DayParts.
 */
-export type Offer = { applyLink: string; price: string; tag: string; founding: boolean; path: string };
 /* Straight to /builder, as /strategyday does (/apply redirects there). */
-const DIRECT: Offer = { applyLink: '/builder?src=brandday', price: '$5,000 AUD', tag: 'brandday', founding: true, path: '/brandday' };
-export const PARTNER_DAY: Offer = { applyLink: '/builder?src=partnerday', price: '$10,000 AUD', tag: 'partnerday', founding: false, path: '/partnerday' };
-const OfferCtx = React.createContext<Offer>(DIRECT);
+const APPLY = '/builder?src=brandday';
+const PRICE = '$5,000 AUD';
 
-
-/* The /founding look (OpenPage.tsx). */
-const BLUE = '#3B7DFF';
-const Eyebrow = ({ children, dark = false, className = '' }: { children: React.ReactNode; dark?: boolean; className?: string }) => (
-  <p className={`text-[13px] font-semibold uppercase tracking-[0.18em] ${dark ? 'text-blue-400' : 'text-[#3B7DFF]'} ${className}`}>{children}</p>
-);
-const H = ({ children, dark = false, className = '' }: { children: React.ReactNode; dark?: boolean; className?: string }) => (
-  <h2 className={`font-display text-[34px] md:text-5xl font-extrabold tracking-[-0.03em] leading-[1.06] [text-wrap:balance] ${dark ? 'text-white' : 'text-zinc-900'} ${className}`}>{children}</h2>
-);
-const Tick = ({ children, dark = false }: { children: React.ReactNode; dark?: boolean }) => (
-  <li className={`flex items-start gap-2.5 text-[16px] leading-relaxed ${dark ? 'text-zinc-300' : 'text-zinc-600'}`}><Check className={`w-4 h-4 mt-1 shrink-0 ${dark ? 'text-blue-400' : 'text-[#3B7DFF]'}`} strokeWidth={3} />{children}</li>
-);
-const Dark = ({ children, className = '', id }: { children: React.ReactNode; className?: string; id?: string }) => (
-  <section id={id} className={`bg-[#0B0D12] text-white py-16 md:py-28 ${className}`}>{children}</section>
-);
 
 /* Every button is the same application link. `location` names the block for GA4. */
 const Book = ({ location, className = '' }: { location: string; className?: string }) => {
-  const offer = useContext(OfferCtx);
   return (
   <a
-    href={offer.applyLink}
-    onClick={() => trackCta(location.replace('brandday', offer.tag))}
+    href={APPLY}
+    onClick={() => trackCta(location)}
     className={`btn-shine inline-flex items-center justify-center gap-2 rounded-full bg-[#3B7DFF] hover:bg-[#2f6be6] text-white px-8 py-4 text-[16px] font-semibold transition-colors shadow-[0_18px_40px_-16px_rgba(59,125,255,0.7)] ${className}`}
   >
     {CTA}
@@ -98,38 +79,6 @@ const PROBLEMS = [
   'Produced by a team that still needs you to decide what to say',
   'Reaching people interested but unlikely to buy',
   'Sending people into calls where they have to explain everything from scratch',
-];
-
-/* Sean, 11 Dec: "typically it's audit, brand, avatar, content". Each step has its own
-   moving picture (components/strategy-day/DayVisuals), same as /strategyday. */
-const STEPS: { title: string; body: string[]; visual: React.ReactNode }[] = [
-  {
-    title: 'Audit',
-    body: ['We get super clear on the exact bottleneck that is holding you back from building an acquisition pipeline that cracks.', "Right now, there's one of 4 things holding you back across each lane.", 'First step: We identify the constraint. Second. We attack it.'],
-    visual: <ConstraintScan />,
-  },
-  {
-    title: 'Brand',
-    body: ['We run through personality, perspective, positioning and narrative.'],
-    visual: <PageDeck pages={BRAND_PAGES} />,
-  },
-  {
-    title: 'Avatar',
-    body: [
-      'The avatar page is the foundation of everything that we build.',
-      'The fears, frustrations, wants and aspirations that become the foundation of every single templatised hook and ad structure that you run.',
-    ],
-    visual: <PageDeck pages={AVATAR_PAGES} />,
-  },
-  {
-    /* Sean, 11 Dec: beliefs are a part of content. */
-    title: 'Content',
-    body: [
-      'When we know what their current beliefs are and what their required beliefs are in order to make a purchase, you can bridge that gap in your content with specific reinforcers, case studies, data and your own stories.',
-      "This is then paired with the exact content that we're going to put into our asset bank that begins to feed every single lead that you have coming through your acquisition pipeline.",
-    ],
-    visual: <FillPage />,
-  },
 ];
 
 /* The day, start to finish, in his words from the walkthrough video. */
@@ -153,20 +102,6 @@ const LEAVE = [
 const RESULTS = [
   { stat: '+$5M', when: '12 months', name: 'Taki Moore', head: 'Every prospect arrived presold.', body: 'It completely transformed how he sold, how he showed up, and how the market saw him.' },
   { stat: '46k to 90k', when: '10 months', name: 'Jay Wright', head: 'Optimised exclusively for trust.', body: 'Content attributed to many millions in additional revenue and a PE acquisition.' },
-];
-
-/* The home page faces and brands (Sean, 27 Nov). Black and white until hover (Sean, 11 Dec). */
-const FACES = [
-  { f: '01', brand: 'Alpha Tradie' },
-  { f: '06', brand: 'Million Dollar Coach' },
-  { f: '02', brand: 'Seven Figure Creators' },
-  { f: '09', brand: 'Laura Higgins' },
-  { f: '03', brand: 'Remote Sales Institute' },
-  { f: '11', brand: 'UpScale' },
-  { f: '05', brand: 'Geronimo' },
-  { f: '12', brand: 'Undeniable' },
-  { f: '10', brand: 'CFS Health' },
-  { f: '07', brand: 'Ecommerce Equation' },
 ];
 
 /* Direct address only (his rule): "you", never "founders who". */
@@ -193,7 +128,6 @@ const PROCESS = [
 
 /* Shows after the hero, hides once the offer is on screen. */
 function StickyBook() {
-  const offer = useContext(OfferCtx);
   const [show, setShow] = useState(false);
   useEffect(() => {
     const onScroll = () => {
@@ -209,7 +143,7 @@ function StickyBook() {
     <div className={`fixed bottom-0 inset-x-0 z-40 transition-transform duration-500 ${show ? 'translate-y-0' : 'translate-y-full'}`} aria-hidden={!show}>
       <div className="bg-[#0B0D12]/95 backdrop-blur border-t border-white/10">
         <div className="max-w-5xl mx-auto px-5 py-3 flex items-center justify-between gap-4">
-          <p className="text-white text-[15px] font-semibold">Strategy Day <span className="text-zinc-400 font-normal">&nbsp; {offer.price}</span></p>
+          <p className="text-white text-[15px] font-semibold">Strategy Day <span className="text-zinc-400 font-normal">&nbsp; {PRICE}</span></p>
           <Book location="brandday-sticky" className="!px-5 !py-2.5 !text-[14px] !shadow-none" />
         </div>
       </div>
@@ -217,15 +151,14 @@ function StickyBook() {
   );
 }
 
-export default function BrandDayOffer({ offer = DIRECT }: { offer?: Offer }) {
-  const left = useRemaining(offer.founding);
+export default function BrandDayOffer() {
+  const left = useRemaining();
   return (
-    <OfferCtx.Provider value={offer}>
     <div className="min-h-screen bg-[#F7F6F3] text-zinc-900">
       <SEO
         title="Strategy Day"
-        description={`Compress six months into six hours. In one day, we identify and attack the exact constraint stopping viewers turning into buyers. ${offer.price}.`}
-        path={offer.path}
+        description={`Compress six months into six hours. In one day, we identify and attack the exact constraint stopping viewers turning into buyers. ${PRICE}.`}
+        path="/brandday"
         noIndex
       />
 
@@ -253,37 +186,14 @@ export default function BrandDayOffer({ offer = DIRECT }: { offer?: Offer }) {
             <p className="text-zinc-500 text-[15px] mt-1">Rather read it? The page below covers everything in the video.</p>
             <div className="mt-8 flex flex-col items-center gap-3">
               <Book location="brandday-hero" />
-              <p className="text-zinc-500 text-[14px]">{offer.price}{offer.founding && left !== null && <> &nbsp;|&nbsp; {left} remaining at the founding price</>}</p>
+              <p className="text-zinc-500 text-[14px]">{PRICE}{left !== null && <> &nbsp;|&nbsp; {left} remaining at the founding price</>}</p>
             </div>
           </Section>
         </div>
       </section>
 
       {/* FACES: the home page founders, black and white until hover (Sean, 11 Dec) */}
-      <section className="pb-14 md:pb-20" aria-label="Founders we have worked with">
-        <p className="text-center text-[13px] font-semibold uppercase tracking-[0.18em] text-zinc-500">Trusted by</p>
-        <div className="trusted-marquee mt-5 overflow-hidden py-6">
-          <div className="trusted-track faces-track flex w-max">
-            {[false, true].map((hidden) => (
-              <ul key={String(hidden)} className="flex shrink-0 items-start" aria-hidden={hidden || undefined}>
-                {FACES.map((p) => (
-                  <li key={p.f} className="group mx-3 md:mx-5 w-[110px] md:w-[140px] text-center">
-                    <img
-                      src={`/founding/faces/${p.f}.jpg`}
-                      alt={hidden ? '' : p.brand}
-                      width={144}
-                      height={144}
-                      loading="lazy"
-                      className="mx-auto h-[88px] w-[88px] md:h-[120px] md:w-[120px] rounded-full object-cover ring-4 ring-white shadow-[0_14px_34px_-14px_rgba(15,23,42,0.45)] grayscale transition duration-500 group-hover:grayscale-0"
-                    />
-                    <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-400 transition-colors duration-500 group-hover:text-zinc-900">{p.brand}</p>
-                  </li>
-                ))}
-              </ul>
-            ))}
-          </div>
-        </div>
-      </section>
+      <FacesRow />
 
       {/* THE TRUST GAP + YOUR EXACT BOTTLENECK, dark band */}
       <Dark>
@@ -350,21 +260,7 @@ export default function BrandDayOffer({ offer = DIRECT }: { offer?: Offer }) {
             <H className="mt-4">How the Strategy Day works</H>
             <p className="text-zinc-500 text-[15px] mt-4">Real pages from the worksheets. Answers blurred.</p>
           </Section>
-          <div className="mt-12 md:mt-16 space-y-14 md:space-y-24">
-            {STEPS.map((s, i) => (
-              <Section key={s.title} className="grid md:grid-cols-2 gap-8 md:gap-14 items-center">
-                <div className={i % 2 ? 'md:order-2' : ''}>
-                  <p aria-hidden="true" className="font-display text-[72px] md:text-[96px] font-extrabold leading-none tracking-[-0.05em] text-[#3B7DFF]/15 select-none">{String(i + 1).padStart(2, '0')}</p>
-                  <p className="text-[#3B7DFF] text-[13px] font-semibold uppercase tracking-[0.18em] mt-2">Step {i + 1}</p>
-                  <h3 className="font-display text-3xl md:text-4xl font-extrabold tracking-[-0.03em] leading-[1.08] mt-3">{s.title}</h3>
-                  {s.body.map((b) => <p key={b} className="text-zinc-600 text-[17px] leading-relaxed mt-4">{b}</p>)}
-                </div>
-                <div className={i % 2 ? 'md:order-1' : ''}>
-                  {s.visual}
-                </div>
-              </Section>
-            ))}
-          </div>
+          <DaySteps />
         </div>
       </section>
 
@@ -453,10 +349,10 @@ export default function BrandDayOffer({ offer = DIRECT }: { offer?: Offer }) {
         <div className="max-w-3xl mx-auto px-5 lg:px-8">
           <Section className="rounded-3xl bg-white border-2 border-[#3B7DFF] p-7 md:p-12 text-center shadow-[0_30px_80px_-40px_rgba(59,125,255,0.6)]">
             <Eyebrow>Strategy Day</Eyebrow>
-            <p className="font-display text-6xl md:text-7xl font-extrabold tracking-[-0.05em] mt-4">{offer.price}</p>
-            {offer.founding && <p className="text-zinc-700 text-[17px] leading-relaxed mt-6">
+            <p className="font-display text-6xl md:text-7xl font-extrabold tracking-[-0.05em] mt-4">{PRICE}</p>
+            <p className="text-zinc-700 text-[17px] leading-relaxed mt-6">
               {left !== null ? <>There are {left} Strategy Days remaining at the founding price. </> : null}Once those are filled, the price increases to $10,000 AUD.
-            </p>}
+            </p>
             <p className="text-zinc-600 text-[16px] leading-relaxed mt-4">The Strategy Day stands alone. You leave with the strategy and can implement it with your existing team or partners.</p>
             <p className="text-zinc-600 text-[16px] leading-relaxed mt-4">If, on the prep call, either of us decides it's not a fit, you'll be fully refunded.</p>
             <div className="mt-8"><Book location="brandday-price" /></div>
@@ -492,6 +388,5 @@ export default function BrandDayOffer({ offer = DIRECT }: { offer?: Offer }) {
       <StickyBook />
       <Footer />
     </div>
-    </OfferCtx.Provider>
   );
 }

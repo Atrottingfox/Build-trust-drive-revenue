@@ -584,13 +584,15 @@ const handler: Handler = async (event) => {
     const ghl = process.env.GHL_TOKEN;
     if (isBrandDayPaid && contactId && ghl && session.metadata?.welcomed !== "1") {
       const first = String(session.customer_details?.name || "").split(" ")[0] || "there";
-      const pick = `https://authorityengine.com.au/lock-in?c=${encodeURIComponent(contactId)}`;
+      const associate = session.metadata?.partner_day === "1";
+      const day = associate ? "Strategy Day" : "Brand Day";
+      const pick = `https://authorityengine.com.au/${associate ? "partnerday/secure" : "lock-in"}?c=${encodeURIComponent(contactId)}`;
       const { sent, reason } = await sendEmail(ghl, contactId, "You're in. Here's what happens now.", [
         `<p>${first},</p>`,
-        `<p>Payment received. Your Brand Day is locked in.</p>`,
+        `<p>Payment received. Your ${day} is locked in.</p>`,
         portal.claimUrl
-          ? `<p>1. <a href="${portal.claimUrl}">Set up your portal</a>. Your Brand Day date, your calls and everything for the build live there.</p>`
-          : `<p>1. Your portal is at <a href="https://contentengine.live/login">contentengine.live</a>. Your Brand Day date, your calls and everything for the build live there.</p>`,
+          ? `<p>1. <a href="${portal.claimUrl}">Set up your portal</a>. Your ${day} date, your calls and everything for the build live there.</p>`
+          : `<p>1. Your portal is at <a href="https://contentengine.live/login">contentengine.live</a>. Your ${day} date, your calls and everything for the build live there.</p>`,
         `<p>2. <a href="${pick}">Pick your date</a>, if you haven't already.</p>`,
         `<p>3. Group advisory runs every ${OFFICE_HOURS.when}, Queensland time. Join any week with a question: <a href="${OFFICE_HOURS.zoom}">Zoom link</a>. Fill in the <a href="${OFFICE_HOURS.form}">group advisory form</a> before you come.</p>`,
         whatsappLine(portal.whatsappUrl),

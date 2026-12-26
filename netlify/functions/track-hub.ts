@@ -216,6 +216,7 @@ const handler: Handler = async (event) => {
         */
         brandDayPaid: tags.includes("brand-day-paid"),
         brandDayBooked: tags.includes("brand-day-booked"),
+        partnerDay: tags.includes("partner-day"),
         name: fullName,
         email: hasPaid ? contact?.email || "" : "",
       }),

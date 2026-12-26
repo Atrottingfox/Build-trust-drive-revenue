@@ -162,6 +162,8 @@ const handler: Handler = async (event) => {
   try {
     const { contactId, brandDayDate, offer } = JSON.parse(event.body || "{}");
     const intensive = offer === "intensive";
+    /* The associate cycle pays on /partnerday/secure, the direct one on /lock-in. */
+    const associate = offer === "partner";
 
     /* A dollar for a test contact, the real price for everybody else. Asked
        once and used for both the catalogue decision and the inline amount, so
@@ -171,6 +173,11 @@ const handler: Handler = async (event) => {
        $10,000 ("Founder pays you $10k"), and Sean pays the partner $5,000. */
     const pd = intensive ? { partnerDay: false, partner: null } : await contactPartnerDay(contactId);
     const partner = pd.partner;
+    /* Each cycle only ever charges its own price. An unapproved contact, or
+       GoHighLevel being down, means no checkout: never $5,000 for a $10,000 day. */
+    if (associate !== pd.partnerDay) {
+      return { statusCode: 200, headers, body: JSON.stringify({ configured: false, partnerDay: pd.partnerDay }) };
+    }
     const amountCents = isTest
       ? priceCents("CHECKOUT_AMOUNT_CENTS", true)
       : intensive
@@ -183,7 +190,7 @@ const handler: Handler = async (event) => {
       "ui_mode": "embedded",
       "mode": "payment",
       "line_items[0][quantity]": "1",
-      "return_url": returnUrl(contactId ? String(contactId) : undefined, intensive ? "lock-in-intensive" : "lock-in"),
+      "return_url": returnUrl(contactId ? String(contactId) : undefined, intensive ? "lock-in-intensive" : associate ? "partnerday/secure" : "lock-in"),
       /*
         The two lines that make the 90 Day Install chargeable later without
         asking for the card again. off_session saves the payment method for
@@ -204,7 +211,9 @@ const handler: Handler = async (event) => {
       "invoice_creation[enabled]": "true",
       "invoice_creation[invoice_data][description]": intensive
         ? INTENSIVE.description
-        : "Brand Builder Day. One full day on site: brand, positioning, content system and shoot.",
+        : associate
+          ? "Strategy Day. One day: positioning, buying beliefs, content plan and first 30 day acquisition plan."
+          : "Brand Builder Day. One full day on site: brand, positioning, content system and shoot.",
       "customer_creation": "always",
     });
 
@@ -219,7 +228,7 @@ const handler: Handler = async (event) => {
     } else {
       form.set("line_items[0][price_data][currency]", "aud");
       form.set("line_items[0][price_data][unit_amount]", String(amountCents));
-      form.set("line_items[0][price_data][product_data][name]", intensive ? INTENSIVE.productName : PRODUCT_NAME);
+      form.set("line_items[0][price_data][product_data][name]", intensive ? INTENSIVE.productName : associate ? "Strategy Day" : PRODUCT_NAME);
     }
 
     /*

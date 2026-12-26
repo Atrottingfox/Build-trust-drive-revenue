@@ -64,14 +64,14 @@ describe("/lock-in checkout price", () => {
     vi.unstubAllGlobals();
   });
 
-  const run = async () => {
-    const res: any = await checkout({ httpMethod: "POST", body: JSON.stringify({ contactId: "c1" }) } as any, {} as any);
+  const run = async (offer?: string) => {
+    const res: any = await checkout({ httpMethod: "POST", body: JSON.stringify({ contactId: "c1", offer }) } as any, {} as any);
     return JSON.parse(res.body);
   };
 
   it("charges a partner day $10,000 and names the partner for the payout", async () => {
-    tags = ["applied", "partner-day", "partner-jane-citizen"];
-    const out = await run();
+    tags = ["partner-day", "partner-jane-citizen"];
+    const out = await run("partner");
     expect(out.amountCents).toBe(PARTNER_SEAT_CENTS);
     expect(out.partner).toBe("Jane Citizen");
     const body = new URLSearchParams(sent[0]);
@@ -80,11 +80,13 @@ describe("/lock-in checkout price", () => {
     expect(body.get("metadata[partner]")).toBe("jane-citizen");
     expect(body.get("metadata[partner_day]")).toBe("1");
     expect(body.get("metadata[partner_payout_cents]")).toBe("500000");
+    expect(body.get("return_url")).toContain("/partnerday/secure?paid=1");
+    expect(body.get("invoice_creation[invoice_data][description]")).not.toMatch(/shoot|Brand/);
   });
 
   it("charges a partner day $10,000 even with no partner named", async () => {
-    tags = ["applied", "partner-day"];
-    const out = await run();
+    tags = ["partner-day"];
+    const out = await run("partner");
     expect(out.amountCents).toBe(PARTNER_SEAT_CENTS);
     expect(out.partner).toBeNull();
     expect(new URLSearchParams(sent[0]).get("metadata[partner_day]")).toBe("1");
@@ -98,6 +100,19 @@ describe("/lock-in checkout price", () => {
     const body = new URLSearchParams(sent[0]);
     expect(body.get("line_items[0][price]")).toBe("price_catalogue");
     expect(body.get("metadata[partner]")).toBeNull();
+  });
+
+  it("never mixes the two sales cycles, and takes no money when it cannot tell", async () => {
+    tags = ["applied", "partner-day"];
+    expect(await run()).toEqual({ configured: false, partnerDay: true });
+    tags = ["applied"];
+    expect(await run("partner")).toEqual({ configured: false, partnerDay: false });
+    vi.stubGlobal("fetch", vi.fn(async (u: string, i?: any) => {
+      if (String(u).includes("stripe")) sent.push(String(i?.body));
+      return new Response("down", { status: 500 });
+    }));
+    expect((await run("partner")).configured).toBe(false);
+    expect(sent).toEqual([]);
   });
 
   it("keeps a partner's founder who applied on a direct page at $5,000", async () => {

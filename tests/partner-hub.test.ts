@@ -14,11 +14,12 @@ vi.mock("@netlify/blobs", () => ({
 import { PARTNERS } from "../netlify/functions/_partners";
 import { hubFitBooked, hubKey, hubPaid } from "../netlify/functions/_partnerHub";
 import { handler as hub } from "../netlify/functions/partner-hub";
+import { handler as fitCall } from "../netlify/functions/fit-call";
 import { handler as admin } from "../netlify/functions/partner-admin";
 
 /* The Partner Hub (Sean, 25 Dec 2026), submission to commission paid. */
 
-const founder = { name: "Sam Lee", company: "Lee Co", website: "lee.co", email: "sam@lee.co", revenue: "$300k", dealSize: "$8k", why: "Great results <b>", permission: true, flags: ["Publishing consistently"] };
+const founder = { name: "Sam Lee", company: "Lee Co", website: "lee.co", email: "sam@lee.co", revenue: "$300k", dealSize: "$8k", why: "Great results <b>", permission: true, flags: [] as string[] };
 let tags: string[] = [];
 let calls: { url: string; method: string; body: string }[] = [];
 let ghlUp = true;
@@ -84,9 +85,39 @@ describe("submitting", () => {
     expect(JSON.parse(opp.body).name).toBe("Lee Co (via Jane Citizen)");
     expect(mails().map((m) => m.to)).toEqual(["sam@lee.co", "jane@x.com"]);
     expect(mails()[0].body).toContain("utm_content=c1");
-    expect(slack()[0]).toContain("Publishing consistently");
+    expect(mails()[0].body).toContain("/partnerday?partner=jane-citizen&by=Jane+Citizen&c=c1");
     expect(slack()[0]).toContain("&lt;b&gt;");
-    expect((await view()).founders[0].status).toBe("Awaiting fit review");
+    expect((await view()).founders[0].status).toBe("Introduced, waiting for them to book");
+  });
+  it("lets Sean look first when a box is not ticked, then sends the same intro from his button", async () => {
+    await post({ ...founder, flags: ["Publishing consistently"] });
+    expect(mails().map((m) => m.to)).toEqual(["jane@x.com"]);
+    expect(slack()[0]).toContain("Publishing consistently");
+    expect(slack()[0]).toContain("Waiting for you");
+    expect(tags).toEqual(["partner-referral", "partner-jane-citizen"]);
+    expect((await view()).founders[0].status).toBe("Sean is reviewing");
+    calls = [];
+    expect((await press("intro")).body).toContain("Send the intro. Saved.");
+    expect(mails().map((m) => m.to)).toEqual(["sam@lee.co"]);
+    expect(mails()[0].body).toContain("utm_content=c1");
+    expect(calls.filter((c) => c.url.endsWith("/opportunities/"))).toHaveLength(0);
+    expect((await view()).founders[0].status).toBe("Introduced, waiting for them to book");
+    calls = [];
+    await press("intro");
+    expect(mails()).toEqual([]);
+  });
+  it("will not send a held intro for a founder tagged to another associate", async () => {
+    tags = ["partner-bob-b"];
+    await post();
+    expect((await press("intro")).body).toContain("already tagged to Bob B");
+    expect(mails().map((m) => m.to)).toEqual(["jane@x.com"]);
+  });
+  it("the founder page button opens the calendar with their details, or blank", async () => {
+    await post();
+    const go = async (c?: string) => ((await fitCall({ httpMethod: "GET", queryStringParameters: { c } } as any, {} as any)) as any).headers.Location as string;
+    expect(await go("c1")).toMatch(/fit-call\?.*email=sam%40lee\.co.*guests=jane%40x\.com/);
+    expect(await go("nope")).toBe("https://calendly.com/sean-authorityengine/fit-call");
+    expect(await go("../f/x")).toBe("https://calendly.com/sean-authorityengine/fit-call");
   });
   it("needs every field and permission", async () => {
     expect((await post({ ...founder, permission: false })).status).toBe(400);
@@ -140,7 +171,7 @@ describe("through to commission", () => {
     await press("fit-done");
     const page = await press("approved");
     expect(tags).toContain("partner-day");
-    expect(page.body).toContain("/lock-in?c=c1");
+    expect(page.body).toContain("/partnerday/secure?c=c1");
     calls = [];
     expect(await hubPaid({}, "c1")).toContain("has been emailed");
     expect(await hubPaid({}, "c1")).toBeNull();
@@ -158,7 +189,7 @@ describe("through to commission", () => {
     await post();
     ghlUp = false;
     expect((await press("approved")).body).toContain("Not approved");
-    expect((await view()).founders[0].status).toBe("Awaiting fit review");
+    expect((await view()).founders[0].status).toBe("Introduced, waiting for them to book");
     expect((await press("approved", "nope")).statusCode).toBe(403);
   });
   it("leaves payments and fit calls that did not come from a partner alone", async () => {
@@ -219,5 +250,6 @@ describe("Associates additions (Sean, 25 Dec)", () => {
     await post(); calls = [];
     await press("declined");
     expect(mails()[0].body).toContain("not the right next step");
+    expect(mails()[0].body).not.toContain("fit call");
   });
 });

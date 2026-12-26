@@ -2,7 +2,7 @@ import type { Handler } from "@netlify/functions";
 import { timingSafeEqual } from "node:crypto";
 import { addTags, contactUrl, findOrCreateByEmail, getTags, removeTags } from "./_ghl";
 import { PARTNERS, PARTNER_DAY_TAG, partnerTag } from "./_partners";
-import { STAGES, hubLink, listFounders, moveOpportunity, openStore, setStage, stageEmail, statusOf, termsAgreed, type Row, type Stage } from "./_partnerHub";
+import { STAGES, createOpportunity, founderIntro, hubLink, listFounders, moveOpportunity, openStore, securePage, setStage, stageEmail, statusOf, termsAgreed, type Row, type Stage } from "./_partnerHub";
 import { sendEmail } from "./_gmail";
 
 /*
@@ -11,12 +11,13 @@ import { sendEmail } from "./_gmail";
   button press (POST), so a link scanner cannot approve anybody.
 
   Approve is the one with weight. It finds or creates the founder in GoHighLevel
-  and tags partner-day and partner-<slug>, which is what makes /lock-in charge
-  $10,000. It emails nobody: the page then shows the payment link for Sean to
-  send with the agreement. Not a fit takes those tags off again.
+  and tags partner-day and partner-<slug>, which is what lets them pay
+  $10,000 on /partnerday/secure. It never emails the founder: the page then shows
+  their payment link for Sean to send with the agreement. Not a fit takes those tags off again.
 */
 
 const LABEL: Record<Stage, string> = {
+  intro: "Send the intro",
   "fit-booked": "Fit call booked",
   "fit-done": "Fit call completed",
   approved: "Approve",
@@ -31,6 +32,7 @@ export function nextStages(s: Row["stages"]): Stage[] {
   if (s.paid) return (["delivered", "commission-paid"] as Stage[]).filter((x) => !s[x]);
   if (s.declined) return [];
   if (s.approved) return ["paid", "declined"];
+  if (!s.intro && !s["fit-booked"] && !s["fit-done"]) return ["intro", "approved", "declined"];
   return (["fit-booked", "fit-done", "approved", "declined"] as Stage[]).filter((x) => !s[x] && !(x === "fit-booked" && s["fit-done"]));
 }
 
@@ -64,7 +66,7 @@ const handler: Handler = async (event) => {
     if (!row || !STAGES.includes(stage) || !nextStages(row.stages).includes(stage)) {
       msg = "Nothing changed. That was already done, or the page was out of date.";
     } else {
-      msg = await act(store, row, stage);
+      msg = await act(event, store, row, stage);
       if (!msg) {
         /* Shown straight away: a fresh list can be up to a minute behind. */
         row.stages[stage] = new Date().toISOString();
@@ -86,11 +88,11 @@ const handler: Handler = async (event) => {
     const c = contacts.get(`${r.partner}/${r.id}`);
     const partner = PARTNERS.find((p) => p.slug === r.partner)?.name || r.partner;
     const buttons = nextStages(r.stages).map((s) =>
-      `<form method="POST"><input type="hidden" name="partner" value="${esc(r.partner)}"><input type="hidden" name="id" value="${esc(r.id)}"><button class="${s === "approved" ? "go" : ""}" name="stage" value="${s}">${LABEL[s]}</button></form>`).join("");
+      `<form method="POST"><input type="hidden" name="partner" value="${esc(r.partner)}"><input type="hidden" name="id" value="${esc(r.id)}"><button class="${s === (r.stages["fit-booked"] || r.stages["fit-done"] ? "approved" : "intro") ? "go" : ""}" name="stage" value="${s}">${LABEL[s]}</button></form>`).join("");
     return `<section><h2>${esc(r.name)}, ${esc(r.company)}</h2><p><b>${statusOf(r.stages)}</b>${r.stages.paid ? ` | Commission ${r.stages["commission-paid"] ? "paid" : "owed"}` : ""} | from ${esc(partner)}, ${r.at.slice(0, 10)}</p>
       <p>${esc(r.email)} | ${esc(r.website)}</p><p>Revenue: ${esc(r.revenue)} | Average deal: ${esc(r.dealSize)}</p><p>Why: ${esc(r.why)}</p>${r.flags?.length ? `<p>Not ticked on the checklist: ${esc(r.flags.join(", "))}</p>` : ""}
       ${c ? `<p><a href="${esc(contactUrl(c))}">Open in GoHighLevel</a></p>` : ""}
-      ${c && r.stages.approved && !r.stages.paid && !r.stages.declined ? `<p>Their $10,000 payment link, to send with the agreement:<br><b>https://authorityengine.com.au/lock-in?c=${esc(c)}</b></p>` : ""}${buttons}</section>`;
+      ${c && r.stages.approved && !r.stages.paid && !r.stages.declined ? `<p>Their $10,000 payment link, to send with the agreement:<br><b>${esc(securePage(c))}</b></p>` : ""}${buttons}</section>`;
   }).join("");
 
   const agreed = await Promise.all(PARTNERS.map((p) => termsAgreed(store, p.slug)));
@@ -110,10 +112,27 @@ async function contactIds(store: ReturnType<typeof openStore>, rows: Row[]) {
 }
 
 /* Returns what went wrong, or "" when it saved. */
-async function act(store: ReturnType<typeof openStore>, row: Row, stage: Stage): Promise<string> {
+async function act(event: unknown, store: ReturnType<typeof openStore>, row: Row, stage: Stage): Promise<string> {
   const token = process.env.GHL_TOKEN;
   const location = process.env.GHL_LOCATION_ID;
   const mine = [PARTNER_DAY_TAG, partnerTag(row.partner)];
+
+  /* The intro that was held, sent now. Same email the form sends. */
+  if (stage === "intro") {
+    const partner = PARTNERS.find((p) => p.slug === row.partner);
+    if (!token || !location || !partner) return "Not sent: GoHighLevel is not connected, or this associate is no longer listed.";
+    const [firstName, ...rest] = row.name.split(" ");
+    const id = await findOrCreateByEmail(token, location, row.email, { firstName, lastName: rest.join(" ") });
+    if (!id) return "Not sent: GoHighLevel would not save the founder. Try again.";
+    const held = await getTags(token, id);
+    const other = PARTNERS.find((p) => p.slug !== row.partner && held.includes(partnerTag(p.slug)));
+    if (other) return `Not sent: this founder is already tagged to ${other.name}. Take that tag off in GoHighLevel first if this is right.`;
+    await store.setJSON(`c/${id}`, { partner: row.partner, id: row.id });
+    if (!(await addTags(token, id, ["partner-referral", partnerTag(row.partner)]))) return "Not sent: GoHighLevel refused the associate's tag. Try again.";
+    if (!(await store.get(`o/${row.partner}/${row.id}`))) await createOpportunity(store, row, partner.name, id);
+    const m = founderIntro(row, partner, id);
+    if (!(await sendEmail(event, row.email, m.subject, m.body))) return "The intro email did NOT send. Try again.";
+  }
 
   if (stage === "approved") {
     if (!token || !location) return "Not approved: GoHighLevel is not connected.";

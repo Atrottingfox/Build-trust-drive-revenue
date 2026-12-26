@@ -33,7 +33,7 @@ export const CHECKS = [
   'Existing offer and sales process work',
 ];
 
-export const OFFER: { title: string; lines: string[]; numbered?: boolean; after?: string }[] = [
+export const OFFER: { title: string; lines: string[] }[] = [
   {
     title: 'What the founder gets',
     lines: [
@@ -46,23 +46,10 @@ export const OFFER: { title: string; lines: string[]; numbered?: boolean; after?
       'First 30 day acquisition plan',
       'Defined commercial target',
     ],
-    after: 'It does not guarantee revenue.',
   },
   {
     title: 'Who it is not for',
     lines: ['Completely broken offers', 'Weak fulfilment', 'Businesses that need a sales process built', 'Founders who want done for you content production'],
-  },
-  {
-    title: 'What happens next',
-    numbered: true,
-    lines: [
-      'You submit the founder.',
-      'We introduce ourselves and send them a link to book the fit call.',
-      'You join the fit call. Either side may decline if the Strategy Day is not appropriate.',
-      'If approved, the founder signs with Authority Engine and pays Authority Engine directly.',
-      'Once the payment clears, we email you, you send your invoice, and we pay your $5,000 within 7 days.',
-      'We schedule and deliver the Strategy Day.',
-    ],
   },
   {
     title: 'When you get paid',
@@ -113,18 +100,18 @@ export const LINE_BANK = [
 export const MEMO = "I want you to fully understand exactly what our process is, so you can feel confident walking into it, knowing we'll uphold your reputation, and of course ours as well.";
 
 export const PROCESS = [
-  { step: 'You introduce them.', line: 'Send the message and the founder page, then fill in the form.' },
-  { step: 'We reach out.', line: 'One short email from Sean with a link to book the fit call.' },
-  { step: 'The fit call.', line: 'You, Sean and them. We work out together whether the day is right.' },
+  { step: 'You introduce them.', line: 'Send the message, then fill in the form.' },
+  { step: 'We reach out.', line: 'One short email from Sean, with the founder page and a link to book the fit call.' },
+  { step: 'The fit call.', line: 'Sean and them, and you are invited. Either side may decline.' },
   { step: "If it's right,", line: 'they sign and pay us directly.' },
-  { step: "You're paid.", line: 'We email you when their payment clears. Send your invoice and we pay your $5,000 within 7 days.' },
+  { step: "You're paid.", line: 'Your $5,000 is owed the moment their payment clears.' },
   { step: 'We deliver the Strategy Day.', line: '' },
 ];
 
 /* Sean, 25 Dec: "I love how we protect your name. I fucking love that." */
 export const PROTECT = [
   { head: 'Your part is one introduction.', line: 'You do not need to sell, pitch, persuade, or manage the sales process.' },
-  { head: "You're on the fit call.", line: 'We decide together, and we only go ahead when the day will genuinely help them.' },
+  { head: "You're invited to the fit call.", line: 'Come if you can. We only go ahead when the day will genuinely help them, and you hear the outcome either way.' },
   { head: 'Everything is out in the open.', line: 'The founder knows you are paid, from our very first email.' },
   { head: 'One considered email.', line: 'A short intro and a link to book, at their pace.' },
   { head: 'We stay focused on brand, positioning and content.', line: 'Your offer, your fulfilment and your relationship stay with you.' },
@@ -136,7 +123,7 @@ export const PROTECT = [
 export const SUMMARY = [
   { k: 'The founder problem', v: 'They already have expertise, results, and a killer product. What they typically lack is a clear method for turning that expertise into content that actually creates the right demand.' },
   { k: 'The investment', v: '$10,000, paid by the founder directly to Authority Engine.' },
-  { k: 'Your commission', v: '$5,000, plus GST if you are registered. Paid within 7 days of your invoice, once their payment clears.' },
+  { k: 'Your commission', v: '$5,000 for every founder who goes ahead.' },
   { k: 'Excluded', v: 'Fixing broken offers, weak fulfilment, building sales processes, and done for you content production.' },
   { k: 'No revenue guarantee', v: 'The day diagnoses the core constraint and produces a clear plan and measurable next steps. It does not guarantee revenue.' },
   { k: 'Travel', v: 'Travel, accommodation, venue, production costs, and third party costs are excluded unless agreed separately.' },

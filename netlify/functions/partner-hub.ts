@@ -2,7 +2,7 @@ import type { Handler } from "@netlify/functions";
 import { sendEmail } from "./_gmail";
 import { addTags, contactUrl, findOrCreateByEmail, getContact } from "./_ghl";
 import { PARTNERS, PARTNER_DAY_TAG, partnerTag } from "./_partners";
-import { addFounder, agreeTerms, createOpportunity, fitCallLink, founderIntro, hubPartner, listFounders, openStore, partnerReceipt, statusOf, termsAgreed, totals } from "./_partnerHub";
+import { addFounder, agreeTerms, createOpportunity, founderIntro, hubPartner, listFounders, openStore, partnerReceipt, setStage, statusOf, termsAgreed, totals } from "./_partnerHub";
 
 /*
   The Partner Hub page's data (src/pages/PartnerHub.tsx).
@@ -20,6 +20,10 @@ import { addFounder, agreeTerms, createOpportunity, fitCallLink, founderIntro, h
   another partner first. His rule, Oct 2026: "Founders already in an active
   conversation with The Authority Engine do not qualify unless agreed in writing
   beforehand", and the referral belongs to the first direct introduction.
+
+  It also waits when a checklist box was not ticked (Sean, 26 Dec: the two sales
+  cycles). The founder is still saved and attributed. Sean reads it and presses
+  Send the intro, or Not a fit, on partner-admin.
 */
 
 const ACTIVE = /^(applied|invited|declined|concierge|brand-day-|install-|intensive-|founding-paid|founder-partner$|step-)/;
@@ -113,17 +117,18 @@ const handler: Handler = async (event) => {
           if (!opp) notes.push("The GoHighLevel opportunity was NOT created. Add it by hand.");
         }
       }
-      if (!contactId) notes.push("GoHighLevel did NOT save this founder, so no intro email went. Press Approve later to try again, and introduce yourself by hand.");
+      if (!contactId) notes.push("GoHighLevel did NOT save this founder, so no intro email went. Press Send the intro to try again.");
     } catch (err) {
       console.error("partner-hub: GHL", err);
       notes.push("GoHighLevel failed part way. Check their record.");
     }
 
     let introSent = false;
-    if (contactId && !hold) {
-      const m = founderIntro(founder, partner, fitCallLink(founder, partner, contactId));
+    if (contactId && !hold && !flags.length) {
+      const m = founderIntro(founder, partner, contactId);
       introSent = await sendEmail(event, founder.email, m.subject, m.body);
-      if (!introSent) notes.push("The intro email to the founder did NOT send. Email them the fit call link.");
+      if (introSent) await setStage(store, partner.slug, founder.id, "intro");
+      if (!introSent) notes.push("The intro email to the founder did NOT send. Press Send the intro to try again.");
     }
     if (partner.email) {
       const m = partnerReceipt(founder, partner, introSent);
@@ -142,7 +147,7 @@ const handler: Handler = async (event) => {
         `*Why they may be a fit:* ${slackSafe(f.why)}`,
         flags.length ? `*Not ticked on the checklist:* ${slackSafe(flags.join(", "))}` : "",
         newTerms ? `${partner.name} agreed to the associate terms with this submission.` : "",
-        hold ? `:warning: *Intro email held:* ${hold}. Decide whether this one counts for ${partner.name}.` : introSent ? "Intro email sent with the fit call link." : "",
+        hold ? `:warning: *Intro email held:* ${hold}. Decide whether this one counts for ${partner.name}.` : introSent ? "Intro email sent with the fit call link." : flags.length && contactId ? ":hourglass: *Waiting for you:* not every box was ticked, so nothing has gone to the founder. Press Send the intro or Not a fit." : "",
         ...notes.map((n) => `:rotating_light: ${n}`),
         `<${admin}|Open partner submissions>${contactId ? ` | <${contactUrl(contactId)}|Open in GoHighLevel>` : ""}`,
       ].filter(Boolean).join("\n");
