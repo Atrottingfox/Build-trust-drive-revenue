@@ -245,3 +245,8 @@ lives at "Margot - Call breakdown" under Extra pages.
 - What: on a phone the six tabs are one menu, the top picture is tall with the headline on it and the role line is desktop only. The clip under the note stays the full Strategy Day montage (sd-reel9.mp4), Sean: "happy for you to have that same montage vid". "What we stand for" and the Taki proof are out. In their place: the home page $100M+ line with the client faces straight after the top section, and the client logos on The offer.
 - Rollback: git revert this commit on main.
 - Why: Sean's review, 26 Dec.
+
+## 2026-12-26 · Associates is LIVE (main ab456f7 to 1e40751, then 52a96a4 and 6cb34e1 from the web session)
+- What: partners-page went to main on Sean's "let's just get this live". Associates pages, form, status emails and partner-admin are live. PARTNERS is still empty, so only /associates/example/demo opens. /strategyday, /brandday and /brand-day now ask for Scale (his 25 Dec call). The buttons to /brand-day on the 90 day program and Advisory pages now land on that password.
+- Rollback: publish Netlify deploy 6b29cc6f314cb3f4310b5cfc, then git revert --no-edit pre-associates-live-20261226..6cb34e1 and push main.
+- Why: Sean, 26 Dec. Not tested live yet: the real emails, the GoHighLevel opportunity, Calendly guest prefill, the $10,000 payment.
