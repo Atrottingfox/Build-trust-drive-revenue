@@ -330,3 +330,8 @@ lives at "Margot - Call breakdown" under Extra pages.
 - What: NOTE in src/content/partner-hub.ts, his words and line breaks.
 - Rollback: git revert this commit on main.
 - Why: Sean, 26 Dec ("change the letter to this").
+
+## 2026-12-26 · Associates: what the founder leaves with
+- What: his seven line list, "Defined commercial target" is out. Shows on Start here and The offer.
+- Rollback: git revert this commit on main.
+- Why: Sean, 26 Dec.
