@@ -89,20 +89,23 @@ export const CHECKS = [
   'Existing offer and a working sales process',
 ];
 
+/* Sean's words, 26 Dec 2026. He wrote it to the founder ("your expertise", "your content").
+   The associate reads this page, so those two are "their". */
+export const DAY = {
+  head: 'Compress six months into six focused hours.',
+  line: 'In one day, we identify and attack the exact constraint stopping their expertise from turning viewers into presold buyers.',
+  gets: [
+    ['Brand and Content Positioning', 'complete workbook'],
+    ['Buyer Belief Map', 'showing what prospects currently believe, what they need to believe to buy, and how their content creates that shift'],
+    ['Content to Client Path', 'mapping the brand and content journey from first exposure to qualified buyer'],
+    ['Content Strategy Architecture', 'including core topics, pillars, formats, angles, and the job each piece of content must perform'],
+    ['Internal Content Operations Blueprint', 'covering responsibilities, workflow, approvals, publishing, and performance review'],
+    ['Signature Series options to test', 'with the format, promise, structure, CTA, and initial episode concepts'],
+    ['First 30 Day Acquisition Plan', 'with assets, owners, publishing cadence and success metrics'],
+  ],
+};
+
 export const OFFER: { title: string; lines: string[]; numbered?: boolean; after?: string }[] = [
-  {
-    title: 'What the founder gets',
-    lines: [
-      'Brand In Demand positioning workbook',
-      'A map of the exact beliefs to break before prospects buy',
-      'A documented path for taking prospects from stranger to buyer',
-      'Core content topics, pillars, formats and angles locked',
-      'An internal content operations blueprint',
-      'Signature series content built live',
-      'First 30 day acquisition plan',
-    ],
-    after: 'It does not guarantee revenue.',
-  },
   {
     title: 'Who it is not for',
     lines: ['Completely broken offers', 'Weak fulfilment', 'Businesses that need a sales process built', 'Founders who want done for you content production'],

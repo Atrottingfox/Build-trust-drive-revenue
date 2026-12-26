@@ -7,7 +7,7 @@ import LoopVideo from '../components/LoopVideo';
 import { Mark, VIDEO_TONE } from '../components/Opener';
 import { ArrowRight, Check as Tick, ChevronDown } from 'lucide-react';
 import { Logo } from '../components/ui/Logo';
-import { CHECKS, CONVERSATION, CONVERSATION_RULES, FAQ, FOLLOWUP, HANDOFF, HEADLINE, INTRO_METHODS, MEMO, NOTE, OFFER, OPENING, OPENING_HEAD, PROCESS, PROTECT, REPUTATION, ROLE, SECTIONS, SELECTIVE, SUMMARY, WHAT_NEXT_VIDEO } from '../content/partner-hub';
+import { CHECKS, CONVERSATION, CONVERSATION_RULES, DAY, FAQ, FOLLOWUP, HANDOFF, HEADLINE, INTRO_METHODS, MEMO, NOTE, OFFER, OPENING, OPENING_HEAD, PROCESS, PROTECT, REPUTATION, ROLE, SECTIONS, SELECTIVE, SUMMARY, WHAT_NEXT_VIDEO } from '../content/partner-hub';
 import { trackCta } from '../lib/track';
 
 /*
@@ -554,10 +554,11 @@ export default function PartnerHub() {
                 <LoopVideo src="/associates/day-reel.mp4" alt="Sean running Strategy Days with founders and their teams" className="block aspect-[4/3] w-full rounded-2xl object-cover" />
                 <div>
                   <h2 id="the-day" className={`pb-2 font-display text-[38px] font-extrabold leading-[1.02] tracking-[-0.04em] [text-wrap:balance] md:text-[48px] ${FADE}`}>What you're introducing them to</h2>
-                  <P className="mt-6">Compress six months into six hours. In one day, we identify and attack the exact constraint stopping viewers turning into buyers.</P>
+                  <p className="mt-6 text-[20px] font-semibold leading-[1.4] text-white md:text-[24px]">{DAY.head}</p>
+              <P className="mt-3">{DAY.line}</P>
                   <p className="mt-8 text-[17px] font-semibold md:text-[19px]">They leave with</p>
                   <ul className="mt-4 space-y-3">
-                    {OFFER[0].lines.map((l) => <li key={l} className="flex gap-3 text-[16px] leading-[1.5] text-zinc-300 md:text-[17px]"><Tick aria-hidden="true" className="mt-1 h-4 w-4 shrink-0 text-white" />{l}</li>)}
+                    {DAY.gets.map(([k, v]) => <li key={k} className="flex gap-3 text-[16px] leading-[1.5] text-zinc-400 md:text-[17px]"><Tick aria-hidden="true" className="mt-1 h-4 w-4 shrink-0 text-white" /><span><span className="font-semibold text-white">{k}</span> {v}</span></li>)}
                   </ul>
                 </div>
               </div>
@@ -606,7 +607,8 @@ export default function PartnerHub() {
               <div>
             <Block id="offer" first side>
               <H2>The Strategy Day</H2>
-              <P className="mt-6">Compress six months into six hours. In one day, we identify and attack the exact constraint stopping viewers turning into buyers.</P>
+              <p className="mt-6 text-[20px] font-semibold leading-[1.4] text-white md:text-[24px]">{DAY.head}</p>
+              <P className="mt-3">{DAY.line}</P>
               <dl className="mt-10" style={{ borderBottom: `1px solid ${LINE}` }}>
                 {SUMMARY.map((r) => (
                   <div key={r.k} className="grid gap-2 py-6 md:grid-cols-[220px_1fr] md:gap-8" style={{ borderTop: `1px solid ${LINE}` }}>
@@ -618,9 +620,9 @@ export default function PartnerHub() {
             </Block>
 
             <Block id="gets" side>
-              <H2>{OFFER[0].title}</H2>
+              <H2>What the founder gets</H2>
               <ul className="mt-8 space-y-4">
-                {OFFER[0].lines.map((l) => <li key={l} className="flex gap-4 text-[17px] leading-[1.55] text-zinc-300 md:text-[19px]"><Tick aria-hidden="true" className="mt-1.5 h-4 w-4 shrink-0 text-white" />{l}</li>)}
+                {DAY.gets.map(([k, v]) => <li key={k} className="flex gap-4 text-[17px] leading-[1.55] text-zinc-400 md:text-[19px]"><Tick aria-hidden="true" className="mt-1.5 h-4 w-4 shrink-0 text-white" /><span><span className="font-semibold text-white">{k}</span> {v}</span></li>)}
               </ul>
             </Block>
 
@@ -674,7 +676,7 @@ export default function PartnerHub() {
             <Block id="terms" side>
               <H2>The terms</H2>
               <div className="mt-10" style={{ borderBottom: `1px solid ${LINE}` }}>
-                {OFFER.slice(1).map((o) => {
+                {OFFER.map((o) => {
                   const List = o.numbered ? 'ol' : 'ul';
                   return (
                     <details key={o.title} className="group" style={{ borderTop: `1px solid ${LINE}` }}>

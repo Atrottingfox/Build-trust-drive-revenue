@@ -335,3 +335,8 @@ lives at "Margot - Call breakdown" under Extra pages.
 - What: his seven line list, "Defined commercial target" is out. Shows on Start here and The offer.
 - Rollback: git revert this commit on main.
 - Why: Sean, 26 Dec.
+
+## 2026-12-26 · Associates: what you are introducing them to
+- What: his new intro and seven detailed lines (DAY in src/content/partner-hub.ts), on Start here and The offer.
+- Rollback: git revert this commit on main.
+- Why: Sean, 26 Dec.
