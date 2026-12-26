@@ -325,3 +325,8 @@ lives at "Margot - Call breakdown" under Extra pages.
 - What: headline above his opening line.
 - Rollback: git revert this commit on main.
 - Why: Sean, 26 Dec.
+
+## 2026-12-26 · Associates: the letter is now the one Sean wrote
+- What: NOTE in src/content/partner-hub.ts, his words and line breaks.
+- Rollback: git revert this commit on main.
+- Why: Sean, 26 Dec ("change the letter to this").

@@ -54,7 +54,7 @@ type Hub = {
 
 const DEMO: Hub = {
   name: 'Example Associate',
-  line: "Every founder you've introduced me to has been someone I actually wanted to help.",
+  line: '',
   totals: { submitted: 3, fitCalls: 2, approved: 2, paid: 1, owedCents: 500000, commissionPaidCents: 0 },
   founders: [
     { id: '3', name: 'Example Founder C', company: 'Company C', at: '2026-12-22', status: 'Awaiting fit review', commission: null },
@@ -540,7 +540,7 @@ export default function PartnerHub() {
               <ScrollLetter name={hub.name}>
                 <p>Hey {first},</p>
                 <p>{NOTE.open}{hub.line ? ` ${hub.line}` : ''}</p>
-                {NOTE.body.map((l) => <p key={l}>{l}</p>)}
+                {NOTE.body.map((l) => <p key={l} className="whitespace-pre-line">{l}</p>)}
                 <p className="w-fit -rotate-3 pt-2 text-[58px] leading-none md:text-[84px]">
                   Sean
                   <svg aria-hidden="true" viewBox="0 0 150 14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" className="-mt-1 w-[1.9em]"><path d="M3 9 C40 3 92 2 146 5 C112 6 78 8 52 12" /></svg>

@@ -142,15 +142,28 @@ export const OPENING_HEAD = 'Profit from your position';
 export const OPENING = 'With no additional work or delivery burden on your end, you can give your clients access to a trusted solution for a current growth constraint, strengthen the relationship, and be properly compensated for making the introduction.';
 export const SELECTIVE = 'We do not work with everyone. We only accept founders where we believe the Strategy Day can create real value. If we decide it is a fit, you introduce us, we handle the strategy and delivery, and you receive $5,000 when the founder becomes a paying client.';
 
-/* The note, as Sean said it in his voice notes, 25 Dec. Keep his wording (26 Dec: "it should have my language").
-   The line he picks for each associate (LINE_BANK, or his own) follows `open`. */
+/* The letter. Sean wrote this himself, 26 Dec 2026. Do not edit his wording or his line breaks.
+   Only change: "I see revenue is the fuel" is "as the fuel". A line of his own about the
+   associate (LINE_BANK) follows `open` when one is set. */
 export const NOTE = {
   open: 'I asked you specifically, because not only do I trust you, but so do others I respect.',
   body: [
-    "Just like you, we take pride in our work. And I want to help as many people as possible who've got a message that must be heard. Because business is a vehicle for impact, and revenue is the fuel.",
-    'So the more that you and I together can help people solve a serious problem, the more we all win.',
-    "I'll keep encouraging and endorsing you. As you know, we have big ambitions, and it's my belief that a rising tide lifts all ships. So the more I can help people like you, the more I will.",
-    "Thank you for the opportunity. I'm looking forward to getting you rightfully compensated for the value you deliver.",
+    `Just like you, we take pride in our work.
+And as you know, I want to help as many people as possible.
+Especially those who've got a message that must be heard, because as you know - business is a vehicle for impact, and I see revenue as the fuel.`,
+    'So the more that you and I together can help legit people solve problems that actually matter, the more we all win.',
+    `Because I won't stop encouraging and endorsing you.
+As you know we have big ambitions, and it's my belief that a rising tide lifts all ships.
+So the more I can help people like you, the more I will, and I want to thank you for that opportunity.`,
+    "I'm looking forward to getting you rightfully compensated for the value you deliver.",
+    `Is this a smart business decision?
+It's a risk, so as with all risk - maybe not.`,
+    `Is it a decision I'm proud to make though?
+Definitely.
+Because here's the question I want to answer -
+How much can you give, without sacrificing the scale of your impact?`,
+    `We'll find out.
+Until then - I'll keep pushing the limit.`,
   ],
 };
 
