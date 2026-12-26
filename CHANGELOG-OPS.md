@@ -295,3 +295,8 @@ lives at "Margot - Call breakdown" under Extra pages.
 - What: tiles read as buttons. "The founder problem" is "The problem".
 - Rollback: git revert this commit on main.
 - Why: Sean, 26 Dec.
+
+## 2026-12-26 · Associates: we pay all costs
+- What: Travel row on the offer now says "We pay all costs."
+- Rollback: git revert this commit on main.
+- Why: Sean, 26 Dec.

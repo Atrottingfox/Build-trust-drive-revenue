@@ -195,7 +195,7 @@ export const PROTECT = [
   { head: 'Honest about what the day does.', line: 'A clear plan and measurable next steps, so every expectation is one we can meet.' },
 ];
 
-/* The one page offer (the Hub brief's section 2). Travel line: Sean's founder partner terms. */
+/* The one page offer (the Hub brief's section 2). Travel line: Sean, 26 Dec, "say that we pay all costs". */
 export const SUMMARY = [
   { k: 'The problem', v: 'They already have expertise, results, and a killer product. What they typically lack is a clear method for turning that expertise into content that actually creates the right demand.' },
   { k: 'Client investment', v: '$10,000' },
@@ -203,7 +203,7 @@ export const SUMMARY = [
   { k: 'Your compensation', v: 'You receive $5,000 when the founder pays.' },
   { k: 'Excluded', v: 'Fixing broken offers, weak fulfilment, building sales processes, and done for you content production.' },
   { k: 'No revenue guarantee', v: 'The day diagnoses the core constraint and produces a clear plan and measurable next steps. It does not guarantee revenue.' },
-  { k: 'Travel', v: 'Travel, accommodation, venue, production costs, and third party costs are excluded unless agreed separately.' },
+  { k: 'Travel', v: 'We pay all costs.' },
 ];
 
 export const INTRO_METHODS = ['Email intro', 'Message or DM', 'In person', 'Not sure yet'];
