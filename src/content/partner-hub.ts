@@ -66,7 +66,7 @@ I thought it would be useful for you both to speak and see whether there's actua
 export const CONVERSATION_RULES = [
   'Do not mention the $10,000 or the $5,000. Our first email tells them you are paid. If they ask you, say yes.',
   'Do not explain the entire Strategy Day.',
-  "Do not lead with Sean's name or credentials.",
+  'Do not lead with "Authority Engine", "Sean" or credentials.',
   'Do not say "I have an opportunity for you."',
   'Do not use proof or names unless they are accurate and approved.',
   'Do not promise "killer tips". Say "useful perspective".',

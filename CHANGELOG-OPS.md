@@ -300,3 +300,8 @@ lives at "Margot - Call breakdown" under Extra pages.
 - What: Travel row on the offer now says "We pay all costs."
 - Rollback: git revert this commit on main.
 - Why: Sean, 26 Dec.
+
+## 2026-12-26 · Associates: rule on what not to lead with
+- What: the rule now reads: Do not lead with "Authority Engine", "Sean" or credentials.
+- Rollback: git revert this commit on main.
+- Why: Sean, 26 Dec.
