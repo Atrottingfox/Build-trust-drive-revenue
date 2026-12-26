@@ -54,7 +54,7 @@ type Hub = {
 
 const DEMO: Hub = {
   name: 'Example Associate',
-  line: 'Every founder I have met through you has been the real deal.',
+  line: "Every founder you've introduced me to has been someone I actually wanted to help.",
   totals: { submitted: 3, fitCalls: 2, approved: 2, paid: 1, owedCents: 500000, commissionPaidCents: 0 },
   founders: [
     { id: '3', name: 'Example Founder C', company: 'Company C', at: '2026-12-22', status: 'Awaiting fit review', commission: null },
@@ -561,15 +561,15 @@ export default function PartnerHub() {
 
             {/* The hub: every section one tap away, as blocks (Sean, 26 Dec). */}
             <nav id="hub" aria-label="Sections" className="border-t border-zinc-800/60 px-6 py-16 md:py-24 lg:px-8">
-              <ul className="mx-auto grid max-w-[1248px] gap-3 sm:grid-cols-2 md:gap-4 lg:grid-cols-6">
+              <ul className="mx-auto grid max-w-[1248px] gap-5 sm:grid-cols-2 md:gap-6 lg:grid-cols-6">
                 {SECTIONS.map((x, i) => (
                   <li key={x.tab} className={i < 2 ? 'lg:col-span-3' : i === 4 ? 'sm:col-span-2 lg:col-span-2' : 'lg:col-span-2'}>
-                    <button type="button" onClick={() => go(x.tab)} className={`group flex h-full min-h-[150px] w-full flex-col justify-between gap-8 rounded-2xl border border-zinc-800 bg-gradient-to-b from-zinc-900 to-[#0d0d10] p-6 text-left transition-colors duration-300 hover:border-white hover:from-white hover:to-white md:min-h-[230px] md:p-8 ${ring}`}>
-                      <ArrowRight aria-hidden="true" className="h-6 w-6 self-end text-zinc-500 transition duration-300 group-hover:translate-x-1 group-hover:text-black" />
-                      <span>
-                        <span className="block font-display text-[26px] font-bold leading-[1.1] tracking-[-0.03em] text-white transition-colors duration-300 group-hover:text-black md:text-[34px]">{x.title}</span>
-                        <span className="mt-2 block text-[16px] leading-[1.45] text-zinc-400 transition-colors duration-300 group-hover:text-zinc-700 md:text-[17px]">{x.line}</span>
+                    <button type="button" onClick={() => go(x.tab)} className={`group flex h-full min-h-[132px] w-full cursor-pointer items-end justify-between gap-5 rounded-2xl bg-gradient-to-b from-white to-[#dcdce0] p-6 text-left text-black shadow-[inset_0_1px_0_#fff,0_6px_0_#8b8b92,0_26px_44px_-14px_rgba(0,0,0,0.9)] transition duration-200 hover:-translate-y-1 hover:shadow-[inset_0_1px_0_#fff,0_10px_0_#8b8b92,0_34px_54px_-14px_rgba(0,0,0,0.9)] active:translate-y-1 active:shadow-[inset_0_1px_0_#fff,0_2px_0_#8b8b92] motion-reduce:transform-none md:min-h-[210px] md:p-8 ${ring}`}>
+                      <span className="self-start">
+                        <span className="block font-display text-[26px] font-bold leading-[1.1] tracking-[-0.03em] md:text-[34px]">{x.title}</span>
+                        <span className="mt-2 block text-[16px] leading-[1.45] text-zinc-700 md:text-[18px]">{x.line}</span>
                       </span>
+                      <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-black text-white md:h-14 md:w-14"><ArrowRight className="h-5 w-5 transition-transform duration-200 group-hover:translate-x-0.5 md:h-6 md:w-6" /></span>
                     </button>
                   </li>
                 ))}

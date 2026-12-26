@@ -33,7 +33,7 @@ export const PARTNER_PAYOUT_CENTS = 500_000; /* $5,000 AUD, what Sean pays the p
 export type Partner = { slug: string; name: string; email?: string; line?: string };
 
 export const PARTNERS: Partner[] = [
-  /* { slug: "jane-citizen", name: "Jane Citizen", email: "jane@example.com", line: "Every founder I have met through you has been the real deal." }, */
+  /* { slug: "jane-citizen", name: "Jane Citizen", email: "jane@example.com", line: "Every founder you've introduced me to has been someone I actually wanted to help." }, */
 ];
 
 const SLUG = /^[a-z0-9-]{2,40}$/;

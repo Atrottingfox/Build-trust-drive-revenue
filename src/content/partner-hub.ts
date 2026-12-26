@@ -144,12 +144,12 @@ export const SELECTIVE = 'We do not work with everyone. We only accept founders 
 /* The note, as Sean said it in his voice notes, 25 Dec. Keep his wording (26 Dec: "it should have my language").
    The line he picks for each associate (LINE_BANK, or his own) follows `open`. */
 export const NOTE = {
-  open: 'I asked you specifically. Because not only do I trust you, but so do others I respect.',
+  open: 'I asked you specifically, because not only do I trust you, but so do others I respect.',
   body: [
-    'Just like you, we take pride in our work. And I want to help as many people with a message that must be heard as possible. Business is a vehicle for impact, and revenue is the fuel.',
-    'So the more that you and I can help people who have a business that solves a serious problem, the more we all win.',
-    "I'll keep encouraging and endorsing you too. A rising tide lifts all ships, and the more I can help people like you, the more I will.",
-    'Thank you for the opportunity. I look forward to getting you rightfully compensated for the value you deliver.',
+    "Just like you, we take pride in our work. And I want to help as many people as possible who've got a message that must be heard. Because business is a vehicle for impact, and revenue is the fuel.",
+    'So the more that you and I together can help people solve a serious problem, the more we all win.',
+    "I'll keep encouraging and endorsing you. As you know, we have big ambitions, and it's my belief that a rising tide lifts all ships. So the more I can help people like you, the more I will.",
+    "Thank you for the opportunity. I'm looking forward to getting you rightfully compensated for the value you deliver.",
   ],
 };
 
@@ -165,11 +165,11 @@ export const SECTIONS = [
 /* Sean picks one when he adds an associate, filling the gap. Kept here so he can copy one into _partners.ts. */
 export const LINE_BANK = [
   "I've watched how you look after [your clients / your community] for years.",
-  'Every founder I have met through you has been the real deal.',
+  "Every founder you've introduced me to has been someone I actually wanted to help.",
   '[Mutual name] speaks about you the way I would want people to speak about me.',
   'The founders inside [their program] are exactly who this day is built for.',
   'Working with you on [project], I saw how much you care about the people you work with.',
-  "You've built something people genuinely trust, and that's rare.",
+  "I've seen how much [your clients / your community] trust you.",
 ];
 
 /* Sean's memo, 25 Dec. */
@@ -197,7 +197,7 @@ export const PROTECT = [
 
 /* The one page offer (the Hub brief's section 2). Travel line: Sean's founder partner terms. */
 export const SUMMARY = [
-  { k: 'The founder problem', v: 'They already have expertise, results, and a killer product. What they typically lack is a clear method for turning that expertise into content that actually creates the right demand.' },
+  { k: 'The problem', v: 'They already have expertise, results, and a killer product. What they typically lack is a clear method for turning that expertise into content that actually creates the right demand.' },
   { k: 'Client investment', v: '$10,000' },
   { k: 'Delivery', v: 'Authority Engine delivers and manages the Strategy Day.' },
   { k: 'Your compensation', v: 'You receive $5,000 when the founder pays.' },

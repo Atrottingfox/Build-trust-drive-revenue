@@ -285,3 +285,13 @@ lives at "Margot - Call breakdown" under Extra pages.
 - What: Scripts holds three messages, a second version of message 3, the group introduction and the rules. Submit is only the form. The one paste message is gone.
 - Rollback: git revert this commit on main.
 - Why: Sean, 26 Dec ("a normal conversation between two people who already have a relationship").
+
+## 2026-12-26 · Associates: the letter, closer to how Sean said it
+- What: note wording back to his 25 Dec voice note, "the real deal" is out.
+- Rollback: git revert this commit on main.
+- Why: Sean, 26 Dec ("some parts of this that dont feel human").
+
+## 2026-12-26 · Associates: section tiles are white raised blocks
+- What: tiles read as buttons. "The founder problem" is "The problem".
+- Rollback: git revert this commit on main.
+- Why: Sean, 26 Dec.
