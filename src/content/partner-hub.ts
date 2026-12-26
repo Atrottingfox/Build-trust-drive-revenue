@@ -11,11 +11,13 @@ export const REPUTATION = 'Your reputation matters more than the referral.';
 export const ROLE = 'You do not need to sell, pitch, persuade, or manage the sales process. Your role is simply to make a trusted introduction.';
 
 /* 26 Dec, Sean: "very materialised in the words". Same message, plainer nouns. */
-export const MESSAGE = `I thought of you because you already have the offer, the expertise and the results. What's missing is content that consistently brings in the right people.
+export const MESSAGE = `Hey, there's someone I want you to meet. Sean from Authority Engine.
 
-I work with Authority Engine. They run a Strategy Day. In one day they work out your positioning, what people need to believe before they buy, what content to make, who does what, and your first 30 days.
+You've already got the offer and the results. He helps founders turn the people watching their content into buyers.
 
-I think you should meet Sean. I'll pass your details on, and he'll reach out so you can quickly work out whether it's actually a fit.`;
+He does it in one day. You find the exact thing stopping people from buying, and you leave with a plan for your first 30 days.
+
+Cool if I pass your details on? He'll reach out, and you two can work out if it's a fit.`;
 
 export const HANDOFF = `I've invited Authority Engine because I think they can solve the content to demand gap we discussed. I'll let them explain the process, and we can decide together whether it makes sense.`;
 

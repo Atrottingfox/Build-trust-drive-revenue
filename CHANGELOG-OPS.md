@@ -270,3 +270,8 @@ lives at "Margot - Call breakdown" under Extra pages.
 - What: checklist lines, "Are they a fit?", "Text them this", the message itself and the buttons use concrete words.
 - Rollback: git revert this commit on main.
 - Why: Sean, 26 Dec ("very materialised in the words").
+
+## 2026-12-26 · Associates: the message to send a founder, rewritten
+- What: shorter, reads like a text, asks if their details can be passed on (MESSAGE in src/content/partner-hub.ts).
+- Rollback: git revert this commit on main.
+- Why: Sean, 26 Dec.
