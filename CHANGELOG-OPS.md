@@ -350,3 +350,8 @@ lives at "Margot - Call breakdown" under Extra pages.
 - What: removed "Because I won't stop encouraging and endorsing you."
 - Rollback: git revert this commit on main.
 - Why: Sean, 26 Dec.
+
+## 2026-12-26 · Associates: a second line out of the letter
+- What: removed "I'm looking forward to getting you rightfully compensated for the value you deliver."
+- Rollback: git revert this commit on main.
+- Why: Sean, 26 Dec.

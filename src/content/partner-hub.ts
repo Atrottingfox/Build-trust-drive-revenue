@@ -156,7 +156,6 @@ Especially those who've got a message that must be heard, because as you know - 
     'So the more that you and I together can help legit people solve problems that actually matter, the more we all win.',
     `As you know we have big ambitions, and it's my belief that a rising tide lifts all ships.
 So the more I can help people like you, the more I will, and I want to thank you for that opportunity.`,
-    "I'm looking forward to getting you rightfully compensated for the value you deliver.",
     `Is this a smart business decision?
 It's a risk, so as with all risk - maybe not.`,
     `Is it a decision I'm proud to make though?
