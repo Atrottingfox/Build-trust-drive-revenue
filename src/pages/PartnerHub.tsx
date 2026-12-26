@@ -84,6 +84,20 @@ function Block({ children, id, first, side }: { children: React.ReactNode; id?: 
   );
 }
 
+/* What the founder leaves with: one full width line each, the name then what it is. */
+function DayGets({ className = '', narrow }: { className?: string; narrow?: boolean }) {
+  return (
+    <dl className={className} style={{ borderBottom: `1px solid ${LINE}` }}>
+      {DAY.gets.map(([k, v]) => (
+        <div key={k} className={`grid gap-1.5 py-5 md:py-6 ${narrow ? '' : 'md:grid-cols-[5fr_7fr] md:gap-16'}`} style={{ borderTop: `1px solid ${LINE}` }}>
+          <dt className="text-[18px] font-semibold leading-[1.4] text-white md:text-[21px]">{k}</dt>
+          <dd className="text-[16px] leading-[1.55] text-zinc-400 [text-wrap:pretty] first-letter:uppercase md:text-[18px]">{v}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 /* The offer page, broken down (Sean, 26 Dec: "a breakdown alongside it of each section so it's easy to jump to").
    Beside the page on a computer, a short list at the top on a phone. */
 const OFFER_SECTIONS = [['offer', 'The Strategy Day'], ['gets', 'What the founder gets'], ['company', "Who we've helped"], ['faq', 'What founders ask'], ['process', 'How we work'], ['protect', 'How we protect your name'], ['terms', 'The terms']] as const;
@@ -561,12 +575,12 @@ export default function PartnerHub() {
                 <div>
                   <h2 id="the-day" className={`pb-2 font-display text-[38px] font-extrabold leading-[1.02] tracking-[-0.04em] [text-wrap:balance] md:text-[48px] ${FADE}`}>What you're introducing them to</h2>
                   <p className="mt-6 text-[20px] font-semibold leading-[1.4] text-white md:text-[24px]">{DAY.head}</p>
-              <P className="mt-3">{DAY.line}</P>
-                  <p className="mt-8 text-[17px] font-semibold md:text-[19px]">They leave with</p>
-                  <ul className="mt-4 space-y-3">
-                    {DAY.gets.map(([k, v]) => <li key={k} className="flex gap-3 text-[16px] leading-[1.5] text-zinc-400 md:text-[17px]"><Tick aria-hidden="true" className="mt-1 h-4 w-4 shrink-0 text-white" /><span><span className="font-semibold text-white">{k}</span> {v}</span></li>)}
-                  </ul>
+                  <P className="mt-3">{DAY.line}</P>
                 </div>
+              </div>
+              <div className="mx-auto mt-14 max-w-[1248px] md:mt-20">
+                <h3 className="font-display text-[26px] font-bold tracking-[-0.03em] md:text-[34px]">They leave with</h3>
+                <DayGets className="mt-6 md:mt-8" />
               </div>
             </section>
 
@@ -627,9 +641,7 @@ export default function PartnerHub() {
 
             <Block id="gets" side>
               <H2>What the founder gets</H2>
-              <ul className="mt-8 space-y-4">
-                {DAY.gets.map(([k, v]) => <li key={k} className="flex gap-4 text-[17px] leading-[1.55] text-zinc-400 md:text-[19px]"><Tick aria-hidden="true" className="mt-1.5 h-4 w-4 shrink-0 text-white" /><span><span className="font-semibold text-white">{k}</span> {v}</span></li>)}
-              </ul>
+              <DayGets className="mt-8" narrow />
             </Block>
 
             <Block id="company" side>

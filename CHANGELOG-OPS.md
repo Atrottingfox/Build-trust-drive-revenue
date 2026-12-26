@@ -355,3 +355,8 @@ lives at "Margot - Call breakdown" under Extra pages.
 - What: removed "I'm looking forward to getting you rightfully compensated for the value you deliver."
 - Rollback: git revert this commit on main.
 - Why: Sean, 26 Dec.
+
+## 2026-12-26 · Associates: "What you're introducing them to" laid out again
+- What: video beside the intro, then what they leave with full width underneath, one line each. Same rows on The offer.
+- Rollback: git revert this commit on main.
+- Why: Sean, 26 Dec ("can we make this section lay out better").
