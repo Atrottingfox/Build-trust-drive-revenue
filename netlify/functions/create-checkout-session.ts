@@ -204,6 +204,8 @@ const handler: Handler = async (event) => {
       "invoice_creation[enabled]": "true",
       "invoice_creation[invoice_data][description]": intensive
         ? INTENSIVE.description
+        : pd.partnerDay && !isTest
+        ? "Strategy Day. $10,000 plus 10% GST ($1,000), $11,000 total."
         : "Brand Builder Day. One full day on site: brand, positioning, content system and shoot.",
       "customer_creation": "always",
     });
@@ -219,7 +221,7 @@ const handler: Handler = async (event) => {
     } else {
       form.set("line_items[0][price_data][currency]", "aud");
       form.set("line_items[0][price_data][unit_amount]", String(amountCents));
-      form.set("line_items[0][price_data][product_data][name]", intensive ? INTENSIVE.productName : PRODUCT_NAME);
+      form.set("line_items[0][price_data][product_data][name]", intensive ? INTENSIVE.productName : pd.partnerDay && !isTest ? `${PRODUCT_NAME} ($10,000 + GST)` : PRODUCT_NAME);
     }
 
     /*

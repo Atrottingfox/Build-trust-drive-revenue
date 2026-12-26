@@ -1,4 +1,5 @@
 import React, { useContext, useEffect, useState } from 'react';
+import { DAY_GETS, dayFrom } from '../content/day-gets';
 import LoopVideo from '../components/LoopVideo';
 import { Check, Plus, X } from 'lucide-react';
 import Footer from '../components/Footer';
@@ -58,7 +59,7 @@ const CTA = 'Apply for your Strategy Day'; /* his /strategyday wording, 11 Dec *
 export type Offer = { applyLink: string; price: string; tag: string; founding: boolean; path: string };
 /* Straight to /builder, as /strategyday does (/apply redirects there). */
 const DIRECT: Offer = { applyLink: '/builder?src=brandday', price: '$5,000 AUD', tag: 'brandday', founding: true, path: '/brandday' };
-export const PARTNER_DAY: Offer = { applyLink: '/builder?src=partnerday', price: '$10,000 AUD', tag: 'partnerday', founding: false, path: '/partnerday' };
+export const PARTNER_DAY: Offer = { applyLink: '/builder?src=partnerday', price: '$10,000 AUD + GST', tag: 'partnerday', founding: false, path: '/partnerday' };
 const OfferCtx = React.createContext<Offer>(DIRECT);
 
 
@@ -144,7 +145,11 @@ const OUTCOME_FLOW: [string, string][] = [
 const questions = (offer: Offer): [string, string][] => [
   ['Is it in person?', 'Yes. One day, in person, 1:1 with you and whoever owns your content.'],
   ['How long does it take?', 'Six hours. We compress what could be six months into that one day.'],
-  ...(offer.founding ? [] : [['Do I pay for travel?', 'No. We pay all costs.'] as [string, string]]),
+  ...(offer.founding ? [] : ([
+    ['Is GST included?', 'No. It is $10,000 plus GST, so $11,000 in total.'],
+    ['Do I pay for anything else?', 'No. We pay all costs, including travel, venue and filming.'],
+    ['How soon can I book my day?', dayFrom('You')],
+  ] as [string, string][])),
   ['Do I pay when I apply?', "No. Apply first. If it looks like a fit, we email you the link to pay."],
   ["What if it's not a fit?", "If, on the prep call, either of us decides it's not a fit, you'll be fully refunded."],
   ['Do you make the content for us?', 'No. The day is strategy. Your existing team, agency or freelancer makes the content from it.'],
@@ -379,6 +384,7 @@ export default function BrandDayOffer({ offer = DIRECT }: { offer?: Offer }) {
             <H dark className="mt-4">A documented brand your team executes from.</H>
             <p className="text-zinc-300 text-lg leading-relaxed mt-6">You leave with a clear content to revenue strategy: what to say, who it is for, what belief it changes, and how it supports the path to money.</p>
           </Section>
+          {offer.founding ? (
           <Section className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-10">
             {LEAVE.map((q, i) => (
               <div key={q} className="rounded-2xl bg-white text-zinc-900 p-5">
@@ -387,6 +393,18 @@ export default function BrandDayOffer({ offer = DIRECT }: { offer?: Offer }) {
               </div>
             ))}
           </Section>
+          ) : (
+          <Section className="mx-auto mt-10 max-w-3xl md:mt-14">
+            <dl>
+              {DAY_GETS.map(([k, v], i) => (
+                <div key={k} className={`py-5 ${i ? 'border-t border-white/15' : ''}`}>
+                  <dt className="text-[19px] font-semibold leading-snug text-white md:text-[22px]">{k}</dt>
+                  <dd className="mt-1 text-[17px] leading-relaxed text-zinc-300 first-letter:uppercase">{v}</dd>
+                </div>
+              ))}
+            </dl>
+          </Section>
+          )}
           <div className="mt-12 flex justify-center"><Book location="brandday-leave" /></div>
         </div>
       </Dark>
@@ -458,7 +476,7 @@ export default function BrandDayOffer({ offer = DIRECT }: { offer?: Offer }) {
         <div className="max-w-3xl mx-auto px-5 lg:px-8">
           <Section className="rounded-3xl bg-white border-2 border-[#3B7DFF] p-7 md:p-12 text-center shadow-[0_30px_80px_-40px_rgba(59,125,255,0.6)]">
             <Eyebrow>Strategy Day</Eyebrow>
-            <p className="font-display text-6xl md:text-7xl font-extrabold tracking-[-0.05em] mt-4">{offer.price}</p>
+            <p className="font-display text-6xl md:text-7xl font-extrabold tracking-[-0.05em] mt-4">{offer.price.replace(' + GST', '')}{offer.price.endsWith('+ GST') && <span className="mt-2 block text-[0.4em] tracking-normal text-zinc-600">+ GST</span>}</p>
             {offer.founding && <p className="text-zinc-700 text-[17px] leading-relaxed mt-6">
               {left !== null ? <>There are {left} Strategy Days remaining at the founding price. </> : null}Once those are filled, the price increases to $10,000 AUD.
             </p>}

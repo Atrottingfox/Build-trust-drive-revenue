@@ -224,6 +224,7 @@ export default function LockIn() {
   /* What the checkout will charge, as the server set it: $10,000 for a founder who
      came through a partner (Sean, 22 Dec), $5,000 otherwise. */
   const [amountCents, setAmountCents] = useState<number | null>(null);
+  const [plusGst, setPlusGst] = useState(false);
   /* Name and email from GHL, used to prefill Calendly so they do not retype
      what they already gave us on the application. */
   const [prefill, setPrefill] = useState<{ name: string; email: string }>({ name: '', email: '' });
@@ -545,6 +546,7 @@ export default function LockIn() {
         if (cancelled) return;
         if (!data?.configured || !data.clientSecret) throw new Error('not configured');
         setAmountCents(typeof data.amountCents === 'number' && data.amountCents >= 10000 ? data.amountCents : 500000);
+        setPlusGst(data.partnerDay === true && data.test !== true);
 
         await loadScript('https://js.stripe.com/v3/', 'data-stripe-js');
         if (cancelled) return;
@@ -770,7 +772,7 @@ export default function LockIn() {
             ) : (
               <>
                 <p className="text-white font-medium mb-1">Secure your Brand Day</p>
-                <p className="text-zinc-400 text-sm min-h-[1.25rem]">{amountCents !== null && `Investment: $${(amountCents / 100).toLocaleString('en-AU')} AUD`}</p>
+                <p className="text-zinc-400 text-sm min-h-[1.25rem]">{amountCents !== null && (plusGst ? `Investment: $${(amountCents / 110).toLocaleString('en-AU')} + GST ($${(amountCents / 100).toLocaleString('en-AU')} AUD total)` : `Investment: $${(amountCents / 100).toLocaleString('en-AU')} AUD`)}</p>
                 <p className="text-zinc-500 text-sm mt-1 mb-6">
                   Your calendar opens as soon as payment clears and you'll choose your Day
                   immediately.

@@ -26,7 +26,7 @@ import { connectLambda, getStore } from "@netlify/blobs";
 
 export const PARTNER_DAY_TAG = "partner-day";
 
-export const PARTNER_SEAT_CENTS = 1_000_000; /* $10,000 AUD, what the founder pays */
+export const PARTNER_SEAT_CENTS = 1_100_000; /* $10,000 + 10% GST as one GST inclusive line, like founding-checkout.ts (Sean, 26 Dec) */
 export const PARTNER_PAYOUT_CENTS = 500_000; /* $5,000 AUD, what Sean pays the partner */
 
 /* email: where the "your founder has paid" email goes.

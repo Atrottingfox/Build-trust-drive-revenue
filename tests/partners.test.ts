@@ -69,20 +69,20 @@ describe("/lock-in checkout price", () => {
     return JSON.parse(res.body);
   };
 
-  it("charges a partner day $10,000 and names the partner for the payout", async () => {
+  it("charges a partner day $10,000 + GST and names the partner for the payout", async () => {
     tags = ["applied", "partner-day", "partner-jane-citizen"];
     const out = await run();
     expect(out.amountCents).toBe(PARTNER_SEAT_CENTS);
     expect(out.partner).toBe("Jane Citizen");
     const body = new URLSearchParams(sent[0]);
-    expect(body.get("line_items[0][price_data][unit_amount]")).toBe("1000000");
+    expect(body.get("line_items[0][price_data][unit_amount]")).toBe("1100000");
     expect(body.get("line_items[0][price]")).toBeNull();
     expect(body.get("metadata[partner]")).toBe("jane-citizen");
     expect(body.get("metadata[partner_day]")).toBe("1");
     expect(body.get("metadata[partner_payout_cents]")).toBe("500000");
   });
 
-  it("charges a partner day $10,000 even with no partner named", async () => {
+  it("charges a partner day $10,000 + GST even with no partner named", async () => {
     tags = ["applied", "partner-day"];
     const out = await run();
     expect(out.amountCents).toBe(PARTNER_SEAT_CENTS);

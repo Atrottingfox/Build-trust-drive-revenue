@@ -97,7 +97,7 @@ const handler: Handler = async (event) => {
            introduction, not an earlier conversation with us. */
         const fromTheirPage = tags.includes(PARTNER_DAY_TAG) && tags.includes(partnerTag(partner.slug));
         const active = tags.filter((t) => ACTIVE.test(t) && !(fromTheirPage && /^applied(-after-|$)/.test(t)));
-        if (fromTheirPage) notes.push(`They already applied from ${partner.name}'s page, so there is an application from them too. They will be charged $10,000.`);
+        if (fromTheirPage) notes.push(`They already applied from ${partner.name}'s page, so there is an application from them too. They will be charged $10,000 + GST.`);
         const other = PARTNERS.find((p) => p.slug !== partner.slug && tags.includes(partnerTag(p.slug)));
         if (!hold && other) hold = `they are already tagged to ${other.name}`;
         if (!hold && active.length) hold = `they are already in GoHighLevel (${active.join(", ")})`;

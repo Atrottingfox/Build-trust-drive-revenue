@@ -375,3 +375,8 @@ lives at "Margot - Call breakdown" under Extra pages.
 - What: tabs, blocks and the button at the end of Qualification now go Scripts, then Submit a founder.
 - Rollback: git revert this commit on main.
 - Why: Sean, 26 Dec.
+
+## 2026-12-26 · Partner day: $10,000 + GST, his seven outputs, costs and dates
+- What: /partnerday shows the seven outputs, + GST, all costs covered, and how soon to book. /lock-in charges a partner day contact $11,000 (was $10,000). Associates page matches. /brandday and the $5,000 price are unchanged.
+- Rollback: git revert this commit on main (price goes back to $10,000 flat).
+- Why: Sean, 26 Dec ("it's 10,000 + gst", "all costs include everything").

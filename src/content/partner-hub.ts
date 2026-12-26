@@ -1,3 +1,5 @@
+import { DAY_GETS, dayFrom } from './day-gets';
+
 /*
   Every word a partner copies or relies on in the Partner Hub.
 
@@ -94,15 +96,7 @@ export const CHECKS = [
 export const DAY = {
   head: 'Compress six months into six focused hours.',
   line: 'In one day, we identify and attack the exact constraint stopping their expertise from turning viewers into presold buyers.',
-  gets: [
-    ['Brand and Content Positioning', 'complete workbook'],
-    ['Buyer Belief Map', 'showing what prospects currently believe, what they need to believe to buy, and how their content creates that shift'],
-    ['Content to Client Path', 'mapping the brand and content journey from first exposure to qualified buyer'],
-    ['Content Strategy Architecture', 'including core topics, pillars, formats, angles, and the job each piece of content must perform'],
-    ['Internal Content Operations Blueprint', 'covering responsibilities, workflow, approvals, publishing, and performance review'],
-    ['Signature Series options to test', 'with the format, promise, structure, CTA, and initial episode concepts'],
-    ['First 30 Day Acquisition Plan', 'with assets, owners, publishing cadence and success metrics'],
-  ],
+  gets: DAY_GETS.map(([k, v]) => [k, v.replace('your content', 'their content')]),
 };
 
 export const OFFER: { title: string; lines: string[]; numbered?: boolean; after?: string }[] = [
@@ -209,15 +203,15 @@ export const PROTECT = [
   { head: 'Honest about what the day does.', line: 'A clear plan and measurable next steps, so every expectation is one we can meet.' },
 ];
 
-/* The one page offer (the Hub brief's section 2). Travel line: Sean, 26 Dec, "say that we pay all costs". */
+/* The one page offer (the Hub brief's section 2). Costs line: Sean, 26 Dec, "say that we pay all costs", then "all costs include everything". */
 export const SUMMARY = [
   { k: 'The problem', v: 'They already have expertise, results, and a killer product. What they typically lack is a clear method for turning that expertise into content that actually creates the right demand.' },
-  { k: 'Client investment', v: '$10,000' },
+  { k: 'Client investment', v: '$10,000 + GST' },
   { k: 'Delivery', v: 'Authority Engine delivers and manages the Strategy Day.' },
   { k: 'Your compensation', v: 'You receive $5,000 when the founder pays.' },
   { k: 'Excluded', v: 'Fixing broken offers, weak fulfilment, building sales processes, and done for you content production.' },
   { k: 'No revenue guarantee', v: 'The day diagnoses the core constraint and produces a clear plan and measurable next steps. It does not guarantee revenue.' },
-  { k: 'Travel', v: 'We pay all costs.' },
+  { k: 'Costs', v: 'We pay all costs, including travel, venue and filming.' },
 ];
 
 export const INTRO_METHODS = ['Email intro', 'Message or DM', 'In person', 'Not sure yet'];
@@ -235,6 +229,8 @@ export const FAQ = [
   { q: 'Is this done for you content?', a: 'No. It is strategy. Their existing content resource implements it.' },
   { q: 'Is revenue guaranteed?', a: 'No. The day diagnoses the core constraint and produces a clear plan and measurable next steps.' },
   /* CHECK */ { q: 'What happens after the day?', a: 'They leave with the plan and their first 30 days mapped out. If they want support implementing it, we talk about that then.' },
-  /* CHECK */ { q: 'Why does it cost $10,000?', a: 'It compresses six months of trial and error into six hours, for founders already doing $250k a month, where the constraint is costing far more than the day.' },
+  /* CHECK */ { q: 'Why does it cost $10,000 + GST?', a: 'It compresses six months of trial and error into six hours, for founders already doing $250k a month, where the constraint is costing far more than the day.' },
+  { q: 'Do they pay for anything else?', a: 'No. We pay all costs, including travel, venue and filming.' },
+  { q: 'How soon can they book their day?', a: dayFrom('They') },
   { q: 'Who handles implementation?', a: 'Their existing content resource: an agency, freelancer, or internal creative lead.' },
 ];

@@ -95,7 +95,7 @@ const handler: Handler = async (event) => {
     return `<section><h2>${esc(r.name)}, ${esc(r.company)}</h2><p><b>${statusOf(r.stages)}</b>${r.stages.paid ? ` | Commission ${r.stages["commission-paid"] ? "paid" : "owed"}` : ""} | from ${esc(partner)}, ${r.at.slice(0, 10)}</p>
       <p>${esc(r.email)} | ${esc(r.website)}</p><p>Revenue: ${esc(r.revenue)} | Average deal: ${esc(r.dealSize)}</p><p>Why: ${esc(r.why)}</p>${r.flags?.length ? `<p>Not ticked on the checklist: ${esc(r.flags.join(", "))}</p>` : ""}
       ${c ? `<p><a href="${esc(contactUrl(c))}">Open in GoHighLevel</a></p>` : ""}
-      ${c && r.stages.approved && !r.stages.paid && !r.stages.declined ? `<p>Their $10,000 payment link, to send with the agreement:<br><b>https://authorityengine.com.au/lock-in?c=${esc(c)}</b></p>` : ""}${buttons}</section>`;
+      ${c && r.stages.approved && !r.stages.paid && !r.stages.declined ? `<p>Their $10,000 + GST payment link, to send with the agreement:<br><b>https://authorityengine.com.au/lock-in?c=${esc(c)}</b></p>` : ""}${buttons}</section>`;
   }).join("");
 
   const links = PARTNERS.map((p) => `<p><b>${esc(p.name)}</b>${p.test ? " (test)" : ""}<br>${esc(p.email || "No email on file")}<br>${esc(hubLink(p.slug))}</p><form method="POST"><input type="hidden" name="slug" value="${esc(p.slug)}"><button name="associate" value="${p.test ? "live" : "test"}">${p.test ? "Test is done, make it real" : "Make this a test"}</button></form>`).join("");
