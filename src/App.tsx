@@ -230,10 +230,10 @@ export default function App() {
           <Route path="/brandday" element={<PasswordGate password="Scale" ignoreCase storageKey="strategyday-unlocked"><BrandDayOffer /></PasswordGate>} />
           {/* The Partner Hub, one private link per partner (Sean, 25 Dec). Unlisted, noindex. */}
           {/* Renamed Associates (Sean, 25 Dec). /partners links keep working. */}
-          <Route path="/associates" element={<PartnerHub />} />
-          <Route path="/associates/:slug/:key" element={<PartnerHub />} />
-          <Route path="/partners" element={<PartnerHub />} />
-          <Route path="/partners/:slug/:key" element={<PartnerHub />} />
+          <Route path="/associates" element={<PasswordGate password="Chosen" ignoreCase storageKey="associates-unlocked"><PartnerHub /></PasswordGate>} />
+          <Route path="/associates/:slug/:key" element={<PasswordGate password="Chosen" ignoreCase storageKey="associates-unlocked"><PartnerHub /></PasswordGate>} />
+          <Route path="/partners" element={<PasswordGate password="Chosen" ignoreCase storageKey="associates-unlocked"><PartnerHub /></PasswordGate>} />
+          <Route path="/partners/:slug/:key" element={<PasswordGate password="Chosen" ignoreCase storageKey="associates-unlocked"><PartnerHub /></PasswordGate>} />
           <Route path="/partnerday" element={<PartnerDay />} />
           {/* Sean, 11 Dec: /founding duplicate, focused on the day. */}
           <Route path="/strategyday" element={<PasswordGate password="Scale" ignoreCase storageKey="strategyday-unlocked"><StrategyDay /></PasswordGate>} />

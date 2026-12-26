@@ -84,14 +84,14 @@ function Block({ children, id, first, side }: { children: React.ReactNode; id?: 
   );
 }
 
-/* What the founder leaves with: one full width line each, the name then what it is. */
-function DayGets({ className = '', narrow }: { className?: string; narrow?: boolean }) {
+/* What the founder leaves with: the name, then what it is right under it. */
+function DayGets({ className = '' }: { className?: string }) {
   return (
-    <dl className={className} style={{ borderBottom: `1px solid ${LINE}` }}>
-      {DAY.gets.map(([k, v]) => (
-        <div key={k} className={`grid gap-1.5 py-5 md:py-6 ${narrow ? '' : 'md:grid-cols-[5fr_7fr] md:gap-16'}`} style={{ borderTop: `1px solid ${LINE}` }}>
+    <dl className={className}>
+      {DAY.gets.map(([k, v], i) => (
+        <div key={k} className="py-[18px] first:pt-0" style={i ? { borderTop: `1px solid ${LINE}` } : undefined}>
           <dt className="text-[18px] font-semibold leading-[1.4] text-white md:text-[21px]">{k}</dt>
-          <dd className="text-[16px] leading-[1.55] text-zinc-400 [text-wrap:pretty] first-letter:uppercase md:text-[18px]">{v}</dd>
+          <dd className="mt-1 text-[16px] leading-[1.5] text-zinc-400 [text-wrap:pretty] first-letter:uppercase md:text-[18px]">{v}</dd>
         </div>
       ))}
     </dl>
@@ -392,8 +392,8 @@ const TABS = [
   ['start', 'Start here'],
   ['offer', 'The offer'],
   ['qualify', 'Qualification'],
-  ['submit', 'Submit a founder'],
   ['scripts', 'Scripts'],
+  ['submit', 'Submit a founder'],
   ['introductions', 'Your introductions'],
 ] as const;
 type Tab = (typeof TABS)[number][0];
@@ -571,16 +571,16 @@ export default function PartnerHub() {
             {/* The montage earns its place: what they are recommending, next to the day itself. */}
             <section className="border-t border-zinc-800/60 px-6 py-16 md:py-24 lg:px-8" aria-labelledby="the-day">
               <div className="mx-auto grid max-w-[1248px] items-center gap-10 lg:grid-cols-[7fr_5fr] lg:gap-16">
-                <LoopVideo src="/associates/day-reel.mp4" alt="Sean running Strategy Days with founders and their teams" className="block aspect-[4/3] w-full rounded-2xl object-cover" />
+                <LoopVideo src="/associates/day-reel.mp4" alt="Sean running Strategy Days with founders and their teams" className="block aspect-video w-full rounded-2xl object-cover object-[50%_30%] lg:aspect-[2.39/1]" />
                 <div>
                   <h2 id="the-day" className={`pb-2 font-display text-[38px] font-extrabold leading-[1.02] tracking-[-0.04em] [text-wrap:balance] md:text-[48px] ${FADE}`}>What you're introducing them to</h2>
                   <p className="mt-6 text-[20px] font-semibold leading-[1.4] text-white md:text-[24px]">{DAY.head}</p>
                   <P className="mt-3">{DAY.line}</P>
                 </div>
               </div>
-              <div className="mx-auto mt-14 max-w-[1248px] md:mt-20">
-                <h3 className="font-display text-[26px] font-bold tracking-[-0.03em] md:text-[34px]">They leave with</h3>
-                <DayGets className="mt-6 md:mt-8" />
+              <div className="mx-auto mt-14 grid max-w-[1248px] gap-6 md:mt-20 lg:grid-cols-[4fr_8fr] lg:gap-16">
+                <h3 className="font-display text-[30px] font-extrabold leading-[1.05] tracking-[-0.04em] md:text-[40px] lg:sticky lg:top-[112px] lg:self-start">They leave with</h3>
+                <DayGets />
               </div>
             </section>
 
@@ -641,7 +641,7 @@ export default function PartnerHub() {
 
             <Block id="gets" side>
               <H2>What the founder gets</H2>
-              <DayGets className="mt-8" narrow />
+              <DayGets className="mt-8" />
             </Block>
 
             <Block id="company" side>
@@ -729,7 +729,7 @@ export default function PartnerHub() {
                 </label>
               ))}
             </div>
-            <Next onClick={() => go('submit')}>Send us their details</Next>
+            <Next onClick={() => go('scripts')}>Start the conversation</Next>
           </Block>
         )}
 

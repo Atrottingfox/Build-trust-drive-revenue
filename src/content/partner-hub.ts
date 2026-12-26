@@ -171,8 +171,8 @@ Until then - I'll keep pushing the limit.`,
 export const SECTIONS = [
   { tab: 'offer', title: 'The offer', line: 'What the founder gets, how we work, and the terms.' },
   { tab: 'qualify', title: 'Qualification', line: 'Check they are a fit.' },
-  { tab: 'submit', title: 'Submit a founder', line: 'They said yes. Send us their details.' },
   { tab: 'scripts', title: 'Scripts', line: 'How to start the conversation, and introduce us.' },
+  { tab: 'submit', title: 'Submit a founder', line: 'They said yes. Send us their details.' },
   { tab: 'introductions', title: 'Your introductions', line: 'Where each founder is up to, and what you are owed.' },
 ] as const;
 

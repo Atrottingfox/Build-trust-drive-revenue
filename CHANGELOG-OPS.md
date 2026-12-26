@@ -360,3 +360,18 @@ lives at "Margot - Call breakdown" under Extra pages.
 - What: video beside the intro, then what they leave with full width underneath, one line each. Same rows on The offer.
 - Rollback: git revert this commit on main.
 - Why: Sean, 26 Dec ("can we make this section lay out better").
+
+## 2026-12-26 · Associates: password
+- What: every associates page asks for the password Chosen (any letter case), same screen as /partnerday. Private links unchanged.
+- Rollback: git revert this commit on main.
+- Why: Sean, 26 Dec.
+
+## 2026-12-26 · Associates: cinema crop and tighter list
+- What: the montage is 2.39:1 on a computer, about the height of the words beside it. "They leave with" sits left, the list right, each description under its name.
+- Rollback: git revert this commit on main.
+- Why: Sean, 26 Dec.
+
+## 2026-12-26 · Associates: Scripts before Submit
+- What: tabs, blocks and the button at the end of Qualification now go Scripts, then Submit a founder.
+- Rollback: git revert this commit on main.
+- Why: Sean, 26 Dec.
