@@ -540,7 +540,10 @@ export default function PartnerHub() {
                 <p>Hey {first},</p>
                 <p>{NOTE.open}{hub.line ? ` ${hub.line}` : ''}</p>
                 {NOTE.body.map((l) => <p key={l}>{l}</p>)}
-                <p className="text-[42px] md:text-[58px]">Sean</p>
+                <p className="w-fit -rotate-3 pt-2 text-[58px] leading-none md:text-[84px]">
+                  Sean
+                  <svg aria-hidden="true" viewBox="0 0 150 14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" className="-mt-1 w-[1.9em]"><path d="M3 9 C40 3 92 2 146 5 C112 6 78 8 52 12" /></svg>
+                </p>
               </ScrollLetter>
             </section>
 

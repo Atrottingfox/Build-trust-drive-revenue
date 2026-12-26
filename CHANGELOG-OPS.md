@@ -305,3 +305,8 @@ lives at "Margot - Call breakdown" under Extra pages.
 - What: the rule now reads: Do not lead with "Authority Engine", "Sean" or credentials.
 - Rollback: git revert this commit on main.
 - Why: Sean, 26 Dec.
+
+## 2026-12-26 · Associates: the letter rebuilt as a real envelope
+- What: name and stamp on the front, it turns over, the sealed flap opens, the letter slides out. Creased paper, heavier hand, bigger signature (ScrollLetter.tsx, index.css).
+- Rollback: git revert this commit on main.
+- Why: Sean, 26 Dec ("fix the letter and the look of it").
