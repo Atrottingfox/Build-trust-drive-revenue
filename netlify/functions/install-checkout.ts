@@ -83,7 +83,7 @@ const handler: Handler = async (event) => {
     const isTest = await isTestContact(contactId);
     /* Sean, 22 Dec: the price steps by month, and a partner's founder pays $10,000
        more whatever the month. See _installPrice.ts. */
-    const pd = await contactPartnerDay(contactId);
+    const pd = await contactPartnerDay(contactId, event);
     const partner = pd.partner;
     const [firstCents, secondCents] = splitTwo(installCents(new Date(), pd.partnerDay));
     const chargeCents = isTest ? priceCents("INSTALL_PAYMENT_1_CENTS", true) : firstCents;

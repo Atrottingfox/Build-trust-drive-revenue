@@ -169,7 +169,7 @@ const handler: Handler = async (event) => {
     const isTest = await isTestContact(contactId);
     /* Sean, 22 Dec: a founder who applied for the partner day (/partnerday) pays
        $10,000 ("Founder pays you $10k"), and Sean pays the partner $5,000. */
-    const pd = intensive ? { partnerDay: false, partner: null } : await contactPartnerDay(contactId);
+    const pd = intensive ? { partnerDay: false, partner: null } : await contactPartnerDay(contactId, event);
     const partner = pd.partner;
     const amountCents = isTest
       ? priceCents("CHECKOUT_AMOUNT_CENTS", true)

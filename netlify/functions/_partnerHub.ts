@@ -1,6 +1,6 @@
 import { connectLambda, getStore } from "@netlify/blobs";
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
-import { PARTNERS, PARTNER_PAYOUT_CENTS, type Partner } from "./_partners";
+import { PARTNERS, PARTNER_PAYOUT_CENTS, loadPartners, type Partner } from "./_partners";
 import { sendEmail } from "./_gmail";
 import { GHL_API, GHL_VERSION } from "./_ghl";
 
@@ -12,6 +12,7 @@ import { GHL_API, GHL_VERSION } from "./_ghl";
     f/<partner>/<id>           the founder a partner submitted
     s/<partner>/<id>/<stage>   one key per thing that happened, { at }
     m/<email hash>             who submitted that email first
+    p/<partner>                the partner: name, email, line, test
     c/<GHL contact id>         which submission a booking or payment belongs to
     o/<partner>/<id>           the GHL opportunity id
 
@@ -64,13 +65,17 @@ export function hubPartner(slug: unknown, key: unknown): Partner | null {
 /* /associates since 25 Dec; /partners/<slug>/<key> links still open the same page. */
 export const hubLink = (slug: string) => `https://authorityengine.com.au/associates/${slug}/${hubKey(slug)}`;
 
+/* Every email on a trial run says it is one, first thing. */
+export const markTest = <M extends { subject: string; body: string }>(partner: Partner, m: M): M =>
+  partner.test ? { ...m, subject: `TEST: ${m.subject}`, body: `This is a test. Nothing here is real and nobody needs to pay anything.\n\n${m.body}` } : m;
+
 /* The status emails Sean's buttons send the partner (25 Dec: "Automated status updates ...
    This protects trust and removes follow-up work"). Submitted, fit booked and paid
    send from their own events; these four go when Sean presses the button. */
 export function stageEmail(stage: Stage, f: Founder, partner: Partner): { subject: string; body: string } | null {
   const hi = `Hi ${first(partner.name)},`;
   const end = [`You can see where everything is up to here:\n${hubLink(partner.slug)}`, "Sean"];
-  const mail = (subject: string, line: string) => ({ subject, body: [hi, line, ...end].join("\n\n") });
+  const mail = (subject: string, line: string) => markTest(partner, { subject, body: [hi, line, ...end].join("\n\n") });
   if (stage === "approved") return mail(`Fit confirmed with ${f.name}`, `After the fit call, ${f.name} is confirmed for the Strategy Day. I'm sending them the agreement and payment link now.`);
   if (stage === "declined") return mail(`${f.name}: an update`, `After the fit call, we agreed the Strategy Day is not the right next step for ${f.name} right now. Thank you for the introduction.`);
   if (stage === "delivered") return mail(`${f.company}'s Strategy Day is done`, `We delivered ${f.name}'s Strategy Day. Thank you for the introduction.`);
@@ -161,16 +166,16 @@ async function ghl(method: string, path: string, body: unknown) {
 }
 
 /* The partner is on the opportunity by name and source. False when GHL refused. */
-export async function createOpportunity(store: Store, f: Founder, partnerName: string, contactId: string): Promise<boolean> {
+export async function createOpportunity(store: Store, f: Founder, partnerName: string, contactId: string, test = false): Promise<boolean> {
   try {
     const d = await ghl("POST", "/opportunities/", {
       pipelineId: PIPELINE,
       locationId: process.env.GHL_LOCATION_ID,
-      name: `${f.company} (via ${partnerName})`,
+      name: `${test ? "TEST " : ""}${f.company} (via ${partnerName})`,
       pipelineStageId: OPP_STAGE.review,
       status: "open",
       contactId,
-      monetaryValue: 10000,
+      monetaryValue: test ? 0 : 10000,
       source: `Partner: ${partnerName}`,
     });
     const id = d?.opportunity?.id;
@@ -212,7 +217,7 @@ export function fitCallLink(f: Founder, partner: Partner, contactId: string): st
   return `https://calendly.com/sean-authorityengine/fit-call?${q}`;
 }
 
-export const founderIntro = (f: Founder, partner: Partner, link: string) => ({
+export const founderIntro = (f: Founder, partner: Partner, link: string) => markTest(partner, {
   subject: `${first(partner.name)} suggested we talk`,
   body: [
     `Hi ${first(f.name)},`,
@@ -225,7 +230,7 @@ export const founderIntro = (f: Founder, partner: Partner, link: string) => ({
   ].join("\n\n"),
 });
 
-export const partnerReceipt = (f: Founder, partner: Partner, introSent: boolean) => ({
+export const partnerReceipt = (f: Founder, partner: Partner, introSent: boolean) => markTest(partner, {
   subject: `We have ${f.name} from ${f.company}`,
   body: [
     `Hi ${first(partner.name)},`,
@@ -238,6 +243,11 @@ export const partnerReceipt = (f: Founder, partner: Partner, introSent: boolean)
   ].join("\n\n"),
 });
 
+const sendPartner = (event: unknown, partner: Partner, subject: string, body: string) => {
+  const m = markTest(partner, { subject, body });
+  return sendEmail(event, partner.email!, m.subject, m.body);
+};
+
 /* The founder booked the fit call. Tells the partner when it is. Returns the
    Slack line, or null when this booking did not come through a partner. */
 export async function hubFitBooked(event: unknown, contactId: string, startTime: string | null, joinUrl: string | null): Promise<string | null> {
@@ -245,6 +255,7 @@ export async function hubFitBooked(event: unknown, contactId: string, startTime:
     const store = openStore(event);
     const ref = (await store.get(`c/${contactId}`, { type: "json" })) as { partner: string; id: string } | null;
     if (!ref) return null;
+    await loadPartners(event);
     const partner = PARTNERS.find((p) => p.slug === ref.partner);
     const f = (await store.get(`f/${ref.partner}/${ref.id}`, { type: "json" })) as Founder | null;
     if (!partner || !f) return null;
@@ -253,7 +264,7 @@ export async function hubFitBooked(event: unknown, contactId: string, startTime:
       ? `${new Date(startTime).toLocaleString("en-AU", { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit", timeZone: "Australia/Brisbane" })} Brisbane time`
       : "";
     const sent = partner.email
-      ? await sendEmail(event, partner.email, `Fit call booked with ${f.name}`, [
+      ? await sendPartner(event, partner, `Fit call booked with ${f.name}`, [
           `Hi ${first(partner.name)},`,
           `${f.name} from ${f.company} has booked the fit call${when ? ` for ${when}` : ""}.`,
           ...(joinUrl ? [`Join here:\n${joinUrl}`] : []),
@@ -261,7 +272,7 @@ export async function hubFitBooked(event: unknown, contactId: string, startTime:
           "Sean",
         ].join("\n\n"))
       : false;
-    return `:calendar: *Partner fit call booked: ${f.name}, ${f.company}*${when ? `\n${when}` : ""}\nFrom ${partner.name}. ${sent ? "They have been emailed the time." : "The email to them did NOT go, tell them yourself."}`;
+    return `:calendar: ${partner.test ? "*TEST* " : ""}*Partner fit call booked: ${f.name}, ${f.company}*${when ? `\n${when}` : ""}\nFrom ${partner.name}. ${sent ? "They have been emailed the time." : "The email to them did NOT go, tell them yourself."}`;
   } catch (err) {
     console.error("partner hub: fit call not recorded", contactId, err);
     return null;
@@ -279,15 +290,16 @@ export async function hubPaid(event: unknown, contactId: string): Promise<string
     const store = openStore(event);
     const ref = (await store.get(`c/${contactId}`, { type: "json" })) as { partner: string; id: string } | null;
     if (!ref) return null;
+    await loadPartners(event);
     if (await store.get(`s/${ref.partner}/${ref.id}/paid`)) return null;
     await setStage(store, ref.partner, ref.id, "paid");
     await moveOpportunity(store, ref.partner, ref.id, "paid");
     const partner = PARTNERS.find((p) => p.slug === ref.partner);
     const founder = (await store.get(`f/${ref.partner}/${ref.id}`, { type: "json" })) as Founder | null;
     if (!partner?.email || !founder) return "Marked paid in the Partner Hub. No partner email on file, so tell them yourself.";
-    const sent = await sendEmail(
+    const sent = await sendPartner(
       event,
-      partner.email,
+      partner,
       `${founder.company} has paid for their Strategy Day`,
       [
         `Hi ${first(partner.name)},`,

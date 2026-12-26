@@ -1,7 +1,7 @@
 import type { Handler } from "@netlify/functions";
 import { timingSafeEqual } from "node:crypto";
 import { addTags, contactUrl, findOrCreateByEmail, getTags, removeTags } from "./_ghl";
-import { PARTNERS, PARTNER_DAY_TAG, partnerTag } from "./_partners";
+import { PARTNERS, PARTNER_DAY_TAG, loadPartners, partnerTag, putPartner, type Partner } from "./_partners";
 import { STAGES, hubLink, listFounders, moveOpportunity, openStore, setStage, stageEmail, statusOf, type Row, type Stage } from "./_partnerHub";
 import { sendEmail } from "./_gmail";
 
@@ -42,7 +42,7 @@ const html = (body: string, statusCode = 200) => ({
   :root{color-scheme:dark}body{margin:0;background:#0B0B0A;color:#ECE8E0;font:16px/1.6 -apple-system,BlinkMacSystemFont,sans-serif}
   main{max-width:760px;margin:0 auto;padding:48px 20px 96px}h1{font-size:30px;font-weight:400;margin:0 0 24px}h2{font-size:21px;font-weight:500;margin:0}
   section{border-top:1px solid #2c2b28;padding:28px 0}p{margin:6px 0;color:#aaa69e;overflow-wrap:anywhere}b{color:#ECE8E0;font-weight:500}a{color:#ECE8E0}
-  form{display:inline}button{min-height:44px;margin:14px 8px 0 0;padding:0 18px;border:1px solid #55524c;background:none;color:#ECE8E0;font:inherit;font-size:15px;cursor:pointer}
+  form{display:inline}form.add{display:block}label{display:block;margin:14px 0 0}label input:not([type=checkbox]){display:block;box-sizing:border-box;width:100%;min-height:44px;margin-top:4px;padding:0 12px;border:1px solid #55524c;background:none;color:#ECE8E0;font:inherit}button{min-height:44px;margin:14px 8px 0 0;padding:0 18px;border:1px solid #55524c;background:none;color:#ECE8E0;font:inherit;font-size:15px;cursor:pointer}
   button.go{background:#ECE8E0;color:#0B0B0A}.msg{color:#ECE8E0;font-weight:500}</style></head><body><main>${body}</main></body></html>`,
 });
 
@@ -54,11 +54,15 @@ const handler: Handler = async (event) => {
 
   const store = openStore(event);
   let msg = "";
+  const loaded = await loadPartners(event);
   let rows = await listFounders(store);
 
   if (event.httpMethod === "POST") {
     const raw = event.isBase64Encoded ? Buffer.from(event.body || "", "base64").toString("utf8") : event.body || "";
     const f = new URLSearchParams(raw);
+    if (f.has("associate")) {
+      msg = loaded ? await saveAssociate(store, f) : "Nothing changed. The list of associates could not be read. Try again.";
+    } else {
     const stage = f.get("stage") as Stage;
     const row = rows.find((r) => r.partner === f.get("partner") && r.id === f.get("id"));
     if (!row || !STAGES.includes(stage) || !nextStages(row.stages).includes(stage)) {
@@ -79,6 +83,7 @@ const handler: Handler = async (event) => {
       }
       rows = [...rows];
     }
+    }
   }
 
   const contacts = await contactIds(store, rows);
@@ -93,9 +98,33 @@ const handler: Handler = async (event) => {
       ${c && r.stages.approved && !r.stages.paid && !r.stages.declined ? `<p>Their $10,000 payment link, to send with the agreement:<br><b>https://authorityengine.com.au/lock-in?c=${esc(c)}</b></p>` : ""}${buttons}</section>`;
   }).join("");
 
-  const links = PARTNERS.map((p) => `<p><b>${esc(p.name)}</b><br>${esc(hubLink(p.slug))}</p>`).join("");
-  return html(`<h1>Partner submissions</h1>${msg ? `<p class="msg" role="status">${esc(msg)}</p>` : ""}${list || "<section><p>No founders submitted yet.</p></section>"}<section><h2>Partner links</h2>${links || "<p>No partners added yet.</p>"}</section>`);
+  const links = PARTNERS.map((p) => `<p><b>${esc(p.name)}</b>${p.test ? " (test)" : ""}<br>${esc(p.email || "No email on file")}<br>${esc(hubLink(p.slug))}</p><form method="POST"><input type="hidden" name="slug" value="${esc(p.slug)}"><button name="associate" value="${p.test ? "live" : "test"}">${p.test ? "Test is done, make it real" : "Make this a test"}</button></form>`).join("");
+  const add = `<section><h2>Add an associate</h2><p>This makes their private link. It does not email them.</p><form method="POST" class="add"><label>Full name<input name="name" required maxlength="80"></label><label>Email<input name="email" type="email" required maxlength="200"></label><label>A personal line for their letter (optional)<input name="line" maxlength="300"></label><label class="tick"><input type="checkbox" name="test" value="1"> This is a test</label><button class="go" name="associate" value="add">Add them</button></form></section>`;
+  return html(`<h1>Partner submissions</h1>${msg ? `<p class="msg" role="status">${esc(msg)}</p>` : ""}${list || "<section><p>No founders submitted yet.</p></section>"}<section><h2>Partner links</h2>${links || "<p>No partners added yet.</p>"}</section>${add}`);
 };
+
+/* Adds an associate, or turns their test on and off. Returns what to tell Sean. */
+async function saveAssociate(store: ReturnType<typeof openStore>, f: URLSearchParams): Promise<string> {
+  const what = f.get("associate");
+  if (what === "add") {
+    const name = (f.get("name") || "").trim().replace(/\s+/g, " ").slice(0, 80);
+    const email = (f.get("email") || "").trim().toLowerCase().slice(0, 200);
+    const line = (f.get("line") || "").trim().slice(0, 300);
+    const slug = name.normalize("NFD").toLowerCase().replace(/[^a-z0-9 -]/g, "").trim().replace(/[ -]+/g, "-").slice(0, 40);
+    if (slug.length < 2 || !/^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/.test(email)) return "Not added. Check the name and the email.";
+    if (PARTNERS.some((p) => p.slug === slug)) return `Not added. ${name} is already on the list.`;
+    const p: Partner = { slug, name, email, ...(line && { line }), ...(f.get("test") && { test: true }) };
+    await store.setJSON(`p/${slug}`, p);
+    putPartner(p);
+    return `${name} is added. Their link is below. It can take a minute to open.`;
+  }
+  const p = PARTNERS.find((x) => x.slug === f.get("slug"));
+  if (!p || (what !== "test" && what !== "live")) return "Nothing changed. The page was out of date.";
+  const next: Partner = { ...p, test: what === "test" };
+  await store.setJSON(`p/${p.slug}`, next);
+  putPartner(next);
+  return next.test ? `${p.name} is now a test.` : `${p.name} is now real. Nothing says test any more.`;
+}
 
 async function contactIds(store: ReturnType<typeof openStore>, rows: Row[]) {
   const out = new Map<string, string>();

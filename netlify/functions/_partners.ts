@@ -1,3 +1,5 @@
+import { connectLambda, getStore } from "@netlify/blobs";
+
 /*
   Partners who sell the Strategy Day.
 
@@ -19,7 +21,7 @@
   (src/lib/attribution.ts keeps it), and a listed slug also tags
   `partner-<slug>`. Only slugs in PARTNERS count. A partner day with no listed
   partner still costs $10,000, and Slack says nobody is named, so Sean checks
-  who sent them before paying anyone. Add a partner here when they sign.
+  who sent them before paying anyone. Add a partner on the partner-admin page.
 */
 
 export const PARTNER_DAY_TAG = "partner-day";
@@ -30,11 +32,43 @@ export const PARTNER_PAYOUT_CENTS = 500_000; /* $5,000 AUD, what Sean pays the p
 /* email: where the "your founder has paid" email goes.
    line: the one personal line in Sean's note at the top of their Hub, picked
    from LINE_BANK in src/content/partner-hub.ts or written fresh (25 Dec). */
-export type Partner = { slug: string; name: string; email?: string; line?: string };
+/* test: a trial run. Their page, every email and every Slack line say so. */
+export type Partner = { slug: string; name: string; email?: string; line?: string; test?: boolean };
 
-export const PARTNERS: Partner[] = [
-  /* { slug: "jane-citizen", name: "Jane Citizen", email: "jane@example.com", line: "Every founder you've introduced me to has been someone I actually wanted to help." }, */
-];
+/*
+  Filled by loadPartners, never by hand: this repo is public, so names and email
+  addresses do not go in it (26 Dec 2026). Each one is stored at p/<slug> in the
+  "partner-hub" blob store, and Sean adds them on the partner-admin page.
+*/
+export const PARTNERS: Partner[] = [];
+
+/* Call at the top of anything that looks a partner up. False when the store
+   could not be read in time, and then PARTNERS holds whatever it held before.
+   Never throws and never hangs: it also sits in the application and checkout. */
+export async function loadPartners(event: unknown): Promise<boolean> {
+  try {
+    const read = async () => {
+      connectLambda(event as any);
+      const store = getStore("partner-hub");
+      const { blobs } = await store.list({ prefix: "p/" });
+      return Promise.all(blobs.map((b) => store.get(b.key, { type: "json" }) as Promise<Partner | null>));
+    };
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const late = new Promise<never>((_, no) => { timer = setTimeout(() => no(new Error("timed out")), 4000); });
+    const found = await Promise.race([read(), late]).finally(() => clearTimeout(timer));
+    for (const p of found) if (p) putPartner(p);
+    return true;
+  } catch (err) {
+    console.error("partners: the list could not be read", err);
+    return false;
+  }
+}
+
+export function putPartner(p: Partner) {
+  const i = PARTNERS.findIndex((x) => x.slug === p.slug);
+  if (i < 0) PARTNERS.push(p);
+  else PARTNERS[i] = p;
+}
 
 const SLUG = /^[a-z0-9-]{2,40}$/;
 
@@ -79,7 +113,7 @@ export function partnerDayFromTags(tags: unknown, list: Partner[] = PARTNERS): P
   shows in Slack as a $5,000 payment from someone the application alert called a
   partner day.
 */
-export async function contactPartnerDay(contactId: string | undefined | null): Promise<PartnerDay> {
+export async function contactPartnerDay(contactId: string | undefined | null, event?: unknown): Promise<PartnerDay> {
   const none: PartnerDay = { partnerDay: false, partner: null };
   const token = process.env.GHL_TOKEN;
   if (!token || !contactId) return none;
@@ -88,7 +122,10 @@ export async function contactPartnerDay(contactId: string | undefined | null): P
       headers: { Authorization: `Bearer ${token}`, Version: "2021-07-28", Accept: "application/json" },
     });
     if (!res.ok) return none;
-    return partnerDayFromTags((await res.json())?.contact?.tags);
+    const tags = (await res.json())?.contact?.tags;
+    /* The price comes from the tag alone. The list only adds whose founder it is. */
+    if (event && partnerDayFromTags(tags).partnerDay) await loadPartners(event);
+    return partnerDayFromTags(tags);
   } catch {
     return none;
   }

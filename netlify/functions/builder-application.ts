@@ -1,6 +1,6 @@
 import type { Handler } from "@netlify/functions";
 import { opsToStored } from "../../src/lib/formOptions";
-import { PARTNER_DAY_TAG, cleanSlug, findPartner, partnerTag } from "./_partners";
+import { PARTNER_DAY_TAG, cleanSlug, findPartner, loadPartners, partnerTag } from "./_partners";
 
 /* "First found you: instagram / reel (12 Dec), landed /hooks". Sean, 12 Dec: full lead tracking. */
 function touchLine(a: any): string | null {
@@ -144,7 +144,7 @@ export function partnerLine(source: string, rawPartner: unknown): string | null 
   const slug = cleanSlug(rawPartner);
   if (source === "partnerday") {
     if (partner) return `:handshake: *Partner day:* ${partner.name}'s founder. If you invite them, their payment page charges $10,000 and you owe ${partner.name} $5,000 once their payment clears.`;
-    return `:handshake: *Partner day, no partner named* ${slug ? `(link said "${slug}", not in the partner list)` : "(no partner in their link)"}. If you invite them, their payment page charges $10,000. Check who sent them before paying anyone, and add the partner to netlify/functions/_partners.ts.`;
+    return `:handshake: *Partner day, no partner named* ${slug ? `(link said "${slug}", not in the partner list)` : "(no partner in their link)"}. If you invite them, their payment page charges $10,000. Check who sent them before paying anyone, and add the partner on the partner admin page.`;
   }
   if (partner || slug) return `*Partner link seen earlier:* ${partner ? partner.name : `"${slug}"`}. They applied on this page, not /partnerday, so they pay $5,000 and no partner is owed.`;
   return null;
@@ -161,6 +161,7 @@ const handler: Handler = async (event) => {
 
   try {
     const data = JSON.parse(event.body || "{}");
+    if (data.partner) await loadPartners(event);
 
     /*
       This endpoint is public, so anything can POST to it. Without this guard an

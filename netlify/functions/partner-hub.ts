@@ -1,7 +1,7 @@
 import type { Handler } from "@netlify/functions";
 import { sendEmail } from "./_gmail";
 import { addTags, contactUrl, findOrCreateByEmail, getContact } from "./_ghl";
-import { PARTNERS, PARTNER_DAY_TAG, partnerTag } from "./_partners";
+import { PARTNERS, PARTNER_DAY_TAG, loadPartners, partnerTag } from "./_partners";
 import { addFounder, createOpportunity, fitCallLink, founderIntro, hubPartner, listFounders, openStore, partnerReceipt, statusOf, totals } from "./_partnerHub";
 
 /*
@@ -37,6 +37,8 @@ const slackSafe = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").
 
 const handler: Handler = async (event) => {
   try {
+    /* Not read is not the same as not there: say try again, never "not active". */
+    if (!(await loadPartners(event))) return json({ error: "That did not load. Try again." }, 503);
     if (event.httpMethod === "GET") {
       const q = event.queryStringParameters || {};
       const partner = hubPartner(q.slug, q.key);
@@ -45,6 +47,7 @@ const handler: Handler = async (event) => {
       return json({
         name: partner.name,
         line: partner.line || "",
+        test: !!partner.test,
         totals: totals(rows),
         founders: rows.map((r) => ({
           id: r.id,
@@ -102,7 +105,7 @@ const handler: Handler = async (event) => {
           await store.setJSON(`c/${contactId}`, { partner: partner.slug, id: founder.id });
           const [tagged, opp] = await Promise.all([
             addTags(token, contactId, ["partner-referral", partnerTag(partner.slug)]),
-            createOpportunity(store, founder, partner.name, contactId),
+            createOpportunity(store, founder, partner.name, contactId, partner.test),
           ]);
           if (!tagged) notes.push("GoHighLevel refused the partner tag.");
           if (!opp) notes.push("The GoHighLevel opportunity was NOT created. Add it by hand.");
@@ -129,7 +132,7 @@ const handler: Handler = async (event) => {
     const admin = `https://authorityengine.com.au/.netlify/functions/partner-admin?k=${encodeURIComponent(process.env.DECIDE_SECRET || "")}`;
     if (url) {
       const text = [
-        `:handshake: *${partner.name} submitted a founder: ${slackSafe(f.name)}, ${slackSafe(f.company)}*`,
+        `:handshake: ${partner.test ? "*TEST* " : ""}*${partner.name} submitted a founder: ${slackSafe(f.name)}, ${slackSafe(f.company)}*`,
         `${slackSafe(f.email)} | ${slackSafe(f.website)}`,
         `*Monthly revenue:* ${slackSafe(f.revenue)}   *Average sale:* ${slackSafe(f.dealSize)}`,
         extra.content || extra.publishing ? `*Content support:* ${slackSafe(extra.content || "not given")}   *Publishing:* ${slackSafe(extra.publishing || "not given")}` : "",

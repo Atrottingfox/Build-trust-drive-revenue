@@ -48,6 +48,7 @@ type FounderRow = { id: string; name: string; company: string; at: string; statu
 type Hub = {
   name: string;
   line?: string;
+  test?: boolean;
   totals: { submitted: number; fitCalls: number; approved: number; paid: number; owedCents: number; commissionPaidCents: number };
   founders: FounderRow[];
 };
@@ -505,6 +506,11 @@ export default function PartnerHub() {
       </header>
 
       <main>
+        {hub.test && (
+          <p role="note" className="border-b border-zinc-800/60 bg-white px-6 py-3 text-center text-[16px] font-semibold leading-[1.45] text-zinc-950">
+            This is a test, {first}. Use a made up founder, with an email address you can open.
+          </p>
+        )}
         {tab === 'start' && (
           <>
             {/* The picture is black where there is no room, so "lighten" lets the page colour through. */}

@@ -200,3 +200,37 @@ describe("Associates additions (Sean, 25 Dec)", () => {
     expect(mails()[0].body).toContain("not the right next step");
   });
 });
+
+describe("associates Sean adds himself", () => {
+  const send = async (body: string) => (await admin({ httpMethod: "POST", queryStringParameters: { k: "s3cret" }, body } as any, {} as any)) as any;
+  const add = (more = "") => send(`associate=add&name=Test+Person&email=test%40x.com${more}`);
+  it("makes a link that opens, from the store and not from memory", async () => {
+    expect((await add()).body).toContain("Test Person is added");
+    PARTNERS.length = 0;
+    const v = await view("test-person");
+    expect([v.status, v.name, v.test]).toEqual([200, "Test Person", false]);
+    expect(mails()).toEqual([]);
+  });
+  it("refuses a second one with the same name, and a bad email", async () => {
+    await add();
+    expect((await add()).body).toContain("already on the list");
+    expect((await send("associate=add&name=Al+B&email=nope")).body).toContain("Not added");
+  });
+  it("a test says so in every email and Slack line, until it is made real", async () => {
+    await add("&test=1");
+    expect((await view("test-person")).test).toBe(true);
+    await post(founder, "test-person");
+    expect(mails()).toHaveLength(2);
+    expect(mails().every((m) => m.body.startsWith("This is a test."))).toBe(true);
+    expect(slack()[0]).toContain("*TEST*");
+    expect(calls.find((c) => c.url.includes("/opportunities"))!.body).toContain('"name":"TEST ');
+    await send("associate=live&slug=test-person");
+    PARTNERS.length = 0;
+    expect((await view("test-person")).test).toBe(false);
+  });
+  it("needs the admin key", async () => {
+    const r: any = await admin({ httpMethod: "POST", queryStringParameters: { k: "wrong" }, body: "associate=add&name=X+Y&email=x%40y.com" } as any, {} as any);
+    expect(r.statusCode).toBe(403);
+    expect([...mem.keys()].some((k) => k.includes("|p/"))).toBe(false);
+  });
+});
