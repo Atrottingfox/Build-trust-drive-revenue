@@ -10,11 +10,12 @@
 export const REPUTATION = 'Your reputation matters more than the referral.';
 export const ROLE = 'You do not need to sell, pitch, persuade, or manage the sales process. Your role is simply to make a trusted introduction.';
 
-export const MESSAGE = `I thought of you because you already have the offer, expertise, and results. The gap is turning that expertise into a content system that consistently creates demand.
+/* 26 Dec, Sean: "very materialised in the words". Same message, plainer nouns. */
+export const MESSAGE = `I thought of you because you already have the offer, the expertise and the results. What's missing is content that consistently brings in the right people.
 
-I work with Authority Engine, who run a Strategy Day to build the positioning, buyer beliefs, content architecture, operating system, and 30 day acquisition plan around the business.
+I work with Authority Engine. They run a Strategy Day. In one day they work out your positioning, what people need to believe before they buy, what content to make, who does what, and your first 30 days.
 
-I think you should meet Sean. I'll pass your details on, and he'll reach out so we can quickly work out whether it's actually a fit.`;
+I think you should meet Sean. I'll pass your details on, and he'll reach out so you can quickly work out whether it's actually a fit.`;
 
 export const HANDOFF = `I've invited Authority Engine because I think they can solve the content to demand gap we discussed. I'll let them explain the process, and we can decide together whether it makes sense.`;
 
@@ -22,15 +23,15 @@ export const HANDOFF = `I've invited Authority Engine because I think they can s
 export const FOLLOWUP = `Based on the conversation, I think the Strategy Day is the right next step. Authority Engine handles the delivery directly, and I thought it was worth introducing because you already have the offer and proof.`;
 
 export const CHECKS = [
-  '$250k+ monthly revenue',
-  '$5k+ average sale',
+  'Makes $250,000+ a month',
+  'Sells a $5,000+ product or service',
   'Proven results',
   'Founder led',
   'Publishing consistently',
   'Existing content support',
   'Founder willing to film',
-  'Capacity for more demand',
-  'Existing offer and sales process work',
+  'Can take on more clients',
+  'Existing offer and a working sales process',
 ];
 
 export const OFFER: { title: string; lines: string[]; numbered?: boolean; after?: string }[] = [
@@ -83,11 +84,11 @@ export const HEADLINE = ['Bring us a qualified founder.', 'Make $5,000.'];
 /* The note, as Sean said it in his voice notes, 25 Dec. Keep his wording (26 Dec: "it should have my language").
    The line he picks for each associate (LINE_BANK, or his own) follows `open`. */
 export const NOTE = {
-  open: 'I asked you specifically, because not only do I trust you, but so do others I respect.',
+  open: 'I asked you specifically. Because not only do I trust you, but so do others I respect.',
   body: [
-    "Just like you, we take pride in our work. And we're looking to help as many people with a message that must be heard as possible, because business is a vehicle for impact and revenue is the fuel.",
-    'So the more that you and I together can help those that have a business which helps people solve a serious problem, the more we all win.',
-    "I'll keep encouraging and endorsing you. My goal is to make everybody win. It's my belief that a rising tide lifts all ships, and so the more that I can help people like you, the more that I will.",
+    'Just like you, we take pride in our work. And I want to help as many people with a message that must be heard as possible. Business is a vehicle for impact, and revenue is the fuel.',
+    'So the more that you and I can help people who have a business that solves a serious problem, the more we all win.',
+    "I'll keep encouraging and endorsing you too. A rising tide lifts all ships, and the more I can help people like you, the more I will.",
     'Thank you for the opportunity. I look forward to getting you rightfully compensated for the value you deliver.',
   ],
 };

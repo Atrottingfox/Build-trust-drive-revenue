@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { useParams } from 'react-router-dom';
 import SEO from '../components/SEO';
+import ScrollLetter from '../components/ScrollLetter';
 import LoopVideo from '../components/LoopVideo';
 import { Mark, VIDEO_TONE } from '../components/Opener';
 import { ArrowRight, Check as Tick, ChevronDown } from 'lucide-react';
@@ -232,7 +233,7 @@ const FIELDS = [
   { k: 'website', label: 'Website', type: 'text' },
   { k: 'email', label: 'Email', type: 'email' },
   { k: 'revenue', label: 'Estimated monthly revenue', type: 'text' },
-  { k: 'dealSize', label: 'Average sale', type: 'text' },
+  { k: 'dealSize', label: 'Price of their main product or service', type: 'text' },
 ] as const;
 const EMPTY = { name: '', company: '', website: '', email: '', revenue: '', dealSize: '', why: '', content: '', publishing: '', introMethod: '' };
 const OPTIONAL_FIELDS = [
@@ -287,7 +288,7 @@ function SubmitFounder({ slug, hubKey, demo, onSent, yes, clearYes, toChecklist 
       <P>
         {yes.length} of {CHECKS.length} ticked on the{' '}
         <button type="button" onClick={toChecklist} className={`underline underline-offset-4 ${ring}`}>qualification checklist</button>.
-        {yes.length < CHECKS.length && ' If you are unsure, submit anyway and let us qualify.'}
+        {yes.length < CHECKS.length && " If you're not sure, submit them and we will get in touch if we have any more questions."}
       </P>
 
       <div className="mt-12 space-y-7">
@@ -324,7 +325,7 @@ function SubmitFounder({ slug, hubKey, demo, onSent, yes, clearYes, toChecklist 
         </label>
       </div>
       {error && <p role="alert" className="mt-6 text-[17px] text-[#FF9C8F]">{error}</p>}
-      <button type="submit" disabled={busy} className={`${solid} mt-8 w-full sm:w-auto`}>{busy ? 'Submitting' : 'Submit a founder'}</button>
+      <button type="submit" disabled={busy} className={`${solid} mt-8 w-full sm:w-auto`}>{busy ? 'Sending' : 'Send us their details'}</button>
     </form>
   );
 }
@@ -508,9 +509,9 @@ export default function PartnerHub() {
           <>
             {/* The picture is black where there is no room, so "lighten" lets the page colour through. */}
             <section className="relative overflow-hidden lg:h-[min(calc(100svh-72px),64vw)] lg:min-h-[600px]">
-              <img src="/associates/room-phone.jpg?v=2" alt="Sean at the blackboard on a Strategy Day, with two founders in the room" width={1600} height={1222} className="block aspect-[4/5] max-h-[72svh] w-full object-cover object-[12%_50%] mix-blend-lighten lg:hidden" />
+              <img src="/associates/room-phone.jpg?v=3" alt="Sean at the blackboard on a Strategy Day, with two founders in the room" width={1600} height={1222} className="block aspect-[4/5] max-h-[72svh] w-full object-cover object-[12%_50%] mix-blend-lighten lg:hidden" />
               <div aria-hidden="true" className="absolute inset-x-0 top-0 aspect-[4/5] max-h-[72svh] bg-gradient-to-b from-transparent via-transparent via-55% to-[#09090b] lg:hidden" />
-              <img src="/associates/room.jpg?v=2" alt="Sean at the blackboard on a Strategy Day, with two founders in the room" width={3200} height={2000} className="absolute right-0 top-0 hidden h-full w-auto max-w-none mix-blend-lighten lg:block" />
+              <img src="/associates/room.jpg?v=3" alt="Sean at the blackboard on a Strategy Day, with two founders in the room" width={3200} height={2000} className="absolute right-0 top-0 hidden h-full w-auto max-w-none mix-blend-lighten lg:block" />
               <div className="relative mx-auto flex h-full max-w-[1312px] -mt-24 flex-col justify-center px-6 pb-16 lg:mt-0 lg:px-8 lg:pb-[13vh] lg:pt-0">
                 <h1 className="font-display text-[11.4vw] font-extrabold leading-[1] tracking-[-0.045em] sm:text-[60px] lg:text-[clamp(42px,4.3vw,72px)]">
                   {HEADLINE.map((l) => <span key={l} className="-mb-[0.12em] block max-w-[9.5em] pb-[0.12em] text-white [text-wrap:balance]">{l}</span>)}
@@ -527,37 +528,19 @@ export default function PartnerHub() {
               </div>
             </section>
 
-            <Block id="note">
-              <div className="note-hand space-y-7 text-[31px] leading-[1.2] text-white md:space-y-9 md:text-[42px]">
+            <section id="note" className="border-t border-zinc-800/60" aria-label="A note from Sean">
+              <ScrollLetter name={hub.name}>
                 <p>Hey {first},</p>
                 <p>{NOTE.open}{hub.line ? ` ${hub.line}` : ''}</p>
                 {NOTE.body.map((l) => <p key={l}>{l}</p>)}
                 <p className="text-[42px] md:text-[58px]">Sean</p>
-              </div>
-            </Block>
-
-            {/* The hub: every section one tap away. Sean, 26 Dec: "sections easily accessible below the note as well as the tabs". */}
-            <section id="hub" className="border-t border-zinc-800/60 px-6 py-16 md:py-24 lg:px-8" aria-labelledby="hub-title">
-              <div className="mx-auto max-w-[1100px]">
-                <h2 id="hub-title" className={`pb-2 font-display text-[38px] font-extrabold leading-[1.02] tracking-[-0.04em] md:text-[60px] ${FADE}`}>Everything you need</h2>
-                <ul className="mt-10 border-b border-zinc-800/60 md:mt-14">
-                  {SECTIONS.map((x) => (
-                    <li key={x.tab} className="border-t border-zinc-800/60">
-                      <button type="button" onClick={() => go(x.tab)} className={`group grid w-full grid-cols-[1fr_auto] items-center gap-x-6 gap-y-1 py-6 text-left md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)_auto] md:py-8 ${ring}`}>
-                        <span className="font-display text-[24px] font-bold tracking-[-0.025em] transition-transform duration-300 md:text-[34px] md:group-hover:translate-x-2">{x.title}</span>
-                        <span className="row-start-2 text-[16px] leading-[1.5] text-zinc-400 transition-colors group-hover:text-white md:row-start-auto md:text-[19px]">{x.line}</span>
-                        <ArrowRight aria-hidden="true" className="row-span-2 h-6 w-6 text-zinc-500 transition duration-300 group-hover:translate-x-1 group-hover:text-white md:row-span-1" />
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              </ScrollLetter>
             </section>
 
             {/* The montage earns its place: what they are recommending, next to the day itself. */}
             <section className="border-t border-zinc-800/60 px-6 py-16 md:py-24 lg:px-8" aria-labelledby="the-day">
               <div className="mx-auto grid max-w-[1248px] items-center gap-10 lg:grid-cols-[7fr_5fr] lg:gap-16">
-                <LoopVideo src="/founding/sd-reel9.mp4" alt="Sean running Strategy Days with founders and their teams" className="block aspect-[4/3] w-full rounded-2xl object-cover" />
+                <LoopVideo src="/associates/day-reel.mp4" alt="Sean running Strategy Days with founders and their teams" className="block aspect-[4/3] w-full rounded-2xl object-cover" />
                 <div>
                   <h2 id="the-day" className={`pb-2 font-display text-[38px] font-extrabold leading-[1.02] tracking-[-0.04em] [text-wrap:balance] md:text-[48px] ${FADE}`}>What you're introducing them to</h2>
                   <P className="mt-6">Compress six months into six hours. In one day, we identify and attack the exact constraint stopping viewers turning into buyers.</P>
@@ -568,6 +551,23 @@ export default function PartnerHub() {
                 </div>
               </div>
             </section>
+
+            {/* The hub: every section one tap away, as blocks (Sean, 26 Dec). */}
+            <nav id="hub" aria-label="Sections" className="border-t border-zinc-800/60 px-6 py-16 md:py-24 lg:px-8">
+              <ul className="mx-auto grid max-w-[1248px] gap-3 sm:grid-cols-2 md:gap-4 lg:grid-cols-6">
+                {SECTIONS.map((x, i) => (
+                  <li key={x.tab} className={i < 2 ? 'lg:col-span-3' : i === 4 ? 'sm:col-span-2 lg:col-span-2' : 'lg:col-span-2'}>
+                    <button type="button" onClick={() => go(x.tab)} className={`group flex h-full min-h-[150px] w-full flex-col justify-between gap-8 rounded-2xl border border-zinc-800 bg-gradient-to-b from-zinc-900 to-[#0d0d10] p-6 text-left transition-colors duration-300 hover:border-white hover:from-white hover:to-white md:min-h-[230px] md:p-8 ${ring}`}>
+                      <ArrowRight aria-hidden="true" className="h-6 w-6 self-end text-zinc-500 transition duration-300 group-hover:translate-x-1 group-hover:text-black" />
+                      <span>
+                        <span className="block font-display text-[26px] font-bold leading-[1.1] tracking-[-0.03em] text-white transition-colors duration-300 group-hover:text-black md:text-[34px]">{x.title}</span>
+                        <span className="mt-2 block text-[16px] leading-[1.45] text-zinc-400 transition-colors duration-300 group-hover:text-zinc-700 md:text-[17px]">{x.line}</span>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </nav>
 
             {WHAT_NEXT_VIDEO && (
               <Block id="what-next">
@@ -688,8 +688,8 @@ export default function PartnerHub() {
 
         {tab === 'qualify' && (
           <Block id="qualify" first>
-            <H2>Who we take</H2>
-            <P className="mt-6">Tick every yes. If you are unsure, submit anyway and let us qualify.</P>
+            <H2>Are they a fit?</H2>
+            <P className="mt-6">Tick every yes. If you're not sure, submit them and we will get in touch if we have any more questions.</P>
             <div className="mt-8">
               {CHECKS.map((c) => (
                 <label key={c} className="flex min-h-[64px] cursor-pointer items-center gap-5 border-t border-zinc-800/60 text-[18px] font-medium transition-colors last:border-b md:text-[20px]">
@@ -698,18 +698,19 @@ export default function PartnerHub() {
                 </label>
               ))}
             </div>
-            <Next onClick={() => go('submit')}>Submit this founder</Next>
+            <Next onClick={() => go('submit')}>Send us their details</Next>
           </Block>
         )}
 
         {tab === 'submit' && (
           <>
             <Block id="message" first>
-              <H2>Send this to them</H2>
+              <H2>Text them this</H2>
+              <P className="mt-6">Copy it and send it wherever you two normally talk.</P>
               <Script text={MESSAGE} />
               <Copy text={MESSAGE} label="Copy the message" name="message" />
-              <H3 className="mt-16">Their founder page</H3>
-              <P className="mt-4">Send this link with the message. It opens the Strategy Day page with your name on it.</P>
+              <H3 className="mt-16">Add this link</H3>
+              <P className="mt-4">It opens the Strategy Day page, with your name at the top.</P>
               <p className="mt-6 break-all text-[16px] font-normal md:text-[18px]">{founderPage}</p>
               <Copy text={founderPage} label="Copy the link" name="founder-page" />
               <p className="mt-14 text-[17px] font-semibold md:text-[19px]">{REPUTATION}</p>

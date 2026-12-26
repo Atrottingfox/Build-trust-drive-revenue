@@ -149,3 +149,5 @@
 /* Sean's note on /associates, in a hand (Reenie Beanie, OFL). */
 @font-face { font-family: 'Note'; src: url('/associates/note.woff2') format('woff2'); font-display: swap; }
 .note-hand { font-family: 'Note', cursive; letter-spacing: 0.005em; }
+/* The stamp's perforated edge. */
+.stamp { mask: conic-gradient(#000 0 0) content-box, radial-gradient(circle at center, #000 3px, transparent 3.4px) 0 0 / 9px 9px round; -webkit-mask: conic-gradient(#000 0 0) content-box, radial-gradient(circle at center, #000 3px, transparent 3.4px) 0 0 / 9px 9px round; filter: drop-shadow(0 1px 2px rgba(0,0,0,.25)); }

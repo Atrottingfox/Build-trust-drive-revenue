@@ -14,7 +14,7 @@ import { useEffect, useRef, useState } from 'react';
   still frame. Only clips listed here get this treatment; they must have no
   sound track. Every other clip behaves exactly as before.
 */
-const SWAPPABLE = new Set(['/founding/sd-reel9.mp4']);
+const SWAPPABLE = new Set(['/founding/sd-reel9.mp4', '/associates/day-reel.mp4']);
 
 type Props = { src: string; poster?: string; alt?: string; className?: string; preload?: 'metadata' | 'auto' | 'none' };
 

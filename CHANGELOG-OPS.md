@@ -260,3 +260,13 @@ lives at "Margot - Call breakdown" under Extra pages.
 - What: the $100M+ line is out, "Trusted by" sits over the faces. Sean's note is his voice note wording in a handwriting font (public/associates/note.woff2).
 - Rollback: git revert this commit on main.
 - Why: Sean, 26 Dec.
+
+## 2026-12-26 · Associates: the note opens as a letter, sharper photo and montage, sections as tiles
+- What: the note arrives as a stamped envelope with the associate's name and opens on scroll (src/components/ScrollLetter.tsx, plain letter when reduced motion is on). "What you're introducing them to" is above the sections, which are now tiles. "Everything you need" is out. Hero photo rebuilt from ~/Movies/Example.mov (1080p). New montage public/associates/day-reel.mp4 from the 4K files in ~/Downloads (23_O14, 28_O14, 44_O13) and Example.mov.
+- Rollback: git revert this commit on main.
+- Why: Sean, 26 Dec.
+
+## 2026-12-26 · Associates: plainer words on Qualification and Submit
+- What: checklist lines, "Are they a fit?", "Text them this", the message itself and the buttons use concrete words.
+- Rollback: git revert this commit on main.
+- Why: Sean, 26 Dec ("very materialised in the words").
