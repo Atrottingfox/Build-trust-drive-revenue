@@ -766,7 +766,7 @@ export default function PartnerHub() {
                 {CONVERSATION_RULES.map((x) => <li key={x} className="border-t border-zinc-800/60 py-5 text-[17px] leading-[1.55] text-zinc-300 md:text-[19px]">{x}</li>)}
               </ul>
               <H3 className="mt-16">If they ask to read more first</H3>
-              <P className="mt-4">This opens the Strategy Day page, with your name at the top.</P>
+              <P className="mt-4">This opens the Strategy Day page, with your name at the top. They can book the fit call from there, and they show on your page. You don't need to submit them as well.</P>
               <p className="mt-6 break-all text-[16px] font-normal md:text-[18px]">{founderPage}</p>
               <Copy text={founderPage} label="Copy the link" name="founder-page" />
               <p className="mt-14 text-[17px] font-semibold md:text-[19px]">{REPUTATION}</p>

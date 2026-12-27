@@ -235,6 +235,7 @@ export default function App() {
           <Route path="/partners" element={<PasswordGate password="Chosen" ignoreCase storageKey="associates-unlocked"><PartnerHub /></PasswordGate>} />
           <Route path="/partners/:slug/:key" element={<PasswordGate password="Chosen" ignoreCase storageKey="associates-unlocked"><PartnerHub /></PasswordGate>} />
           <Route path="/partnerday" element={<PartnerDay />} />
+          <Route path="/partnerday/pay" element={<LockIn associate />} />
           {/* Sean, 11 Dec: /founding duplicate, focused on the day. */}
           <Route path="/strategyday" element={<PasswordGate password="Scale" ignoreCase storageKey="strategyday-unlocked"><StrategyDay /></PasswordGate>} />
           {/* Sean, 16 Nov: v5 is /founding. The old tests point at it. Old pages are in git (tag pre-founding-v5-live-*). */}

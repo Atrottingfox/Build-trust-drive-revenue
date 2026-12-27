@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import BrandDayOffer, { PARTNER_DAY } from './BrandDayOffer';
 import PasswordGate from '../components/PasswordGate';
+import PartnerDayApply from '../components/PartnerDayApply';
 
 /*
   /partnerday. The Strategy Day a partner sells, kept apart from /brandday and
@@ -9,8 +10,12 @@ import PasswordGate from '../components/PasswordGate';
   "it should be password locked too with Scale".
 
   A partner sends founders to /partnerday?partner=<slug> with the password.
-  Applying from here tags the founder partner-day, and /lock-in then charges
-  $10,000. Sean pays the partner $5,000 once the payment clears (25 Dec).
+  Sean pays the partner $5,000 once the payment clears (25 Dec).
+
+  Sean, 27 Dec: "a specific funnel that's explicitly for founders going through the
+  associates path", "not the same as the brand day pages i send myself". So the
+  founder books the fit call here (PartnerDayApply), Sean approves them, and they
+  pay on /partnerday/pay. They never see /builder, the Brand Day invite or /lock-in.
 
   Sean, 25 Dec, later: the associate's own link (copied from their Hub,
   /partnerday?partner=<slug>&by=<name>) opens the page without the password and
@@ -22,15 +27,16 @@ const SLUG = /^[a-z0-9-]{2,40}$/;
 
 export default function PartnerDay() {
   const { search } = useLocation();
-  const [by] = useState(() => {
+  const [{ partner, by }] = useState(() => {
     const q = new URLSearchParams(search);
-    if (!SLUG.test((q.get('partner') || '').toLowerCase())) return '';
+    const slug = (q.get('partner') || '').trim().toLowerCase();
+    if (!SLUG.test(slug)) return { partner: '', by: '' };
     try {
       sessionStorage.setItem(STORAGE_KEY, 'true');
     } catch {
       /* ignore */
     }
-    return (q.get('by') || '').trim().slice(0, 80);
+    return { partner: slug, by: (q.get('by') || '').trim().slice(0, 80) };
   });
 
   return (
@@ -40,7 +46,7 @@ export default function PartnerDay() {
           Introduced by {by}
         </div>
       )}
-      <BrandDayOffer offer={PARTNER_DAY} />
+      <BrandDayOffer offer={PARTNER_DAY} apply={<PartnerDayApply partner={partner} by={by} />} />
     </PasswordGate>
   );
 }

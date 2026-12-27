@@ -1,8 +1,6 @@
 import type { Handler } from "@netlify/functions";
-import { sendEmail } from "./_gmail";
-import { addTags, contactUrl, findOrCreateByEmail, getContact } from "./_ghl";
-import { PARTNERS, PARTNER_DAY_TAG, loadPartners, partnerTag } from "./_partners";
-import { addFounder, createOpportunity, fitCallLink, founderIntro, hubPartner, listFounders, openStore, partnerReceipt, statusOf, totals } from "./_partnerHub";
+import { loadPartners } from "./_partners";
+import { addFounder, announceFounder, hubPartner, listFounders, openStore, statusOf, totals } from "./_partnerHub";
 
 /*
   The Partner Hub page's data (src/pages/PartnerHub.tsx).
@@ -22,8 +20,6 @@ import { addFounder, createOpportunity, fitCallLink, founderIntro, hubPartner, l
   beforehand", and the referral belongs to the first direct introduction.
 */
 
-const ACTIVE = /^(applied|invited|declined|concierge|brand-day-|install-|intensive-|founding-paid|founder-partner$|step-)/;
-
 const json = (body: unknown, statusCode = 200) => ({
   statusCode,
   headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
@@ -33,7 +29,6 @@ const json = (body: unknown, statusCode = 200) => ({
 const FIELDS = { name: 120, company: 160, website: 300, email: 200, revenue: 80, dealSize: 80, why: 2000 } as const;
 /* Optional (Hub brief, 25 Dec): kept out of FIELDS so a blank never blocks a submission. */
 const OPTIONAL = { content: 300, publishing: 80, introMethod: 40 } as const;
-const slackSafe = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 const handler: Handler = async (event) => {
   try {
@@ -76,77 +71,9 @@ const handler: Handler = async (event) => {
 
     const store = openStore(event);
     const { founder, earlier } = await addFounder(store, { ...f, ...extra, flags, partner: partner.slug });
-    if (!founder) return json({ error: "You have already submitted this founder." }, 409);
+    if (!founder) return json({ error: "This founder is already on your page. See Your introductions." }, 409);
 
-    /* Saved. Nothing below may turn this into an error for the partner: what
-       fails is named in the Slack line instead. */
-    const notes: string[] = [];
-    let contactId: string | null = null;
-    let hold = earlier ? `*${earlier.partner}* submitted this same email first, on ${earlier.at.slice(0, 10)}` : "";
-    const token = process.env.GHL_TOKEN;
-    const location = process.env.GHL_LOCATION_ID;
-    try {
-      if (token && location) {
-        const [firstName, ...rest] = f.name.split(/\s+/);
-        contactId = await findOrCreateByEmail(token, location, f.email, { firstName, lastName: rest.join(" ") });
-        const contact = contactId ? await getContact(token, contactId) : null;
-        if (contactId && !contact) hold = hold || "their GoHighLevel record could not be read, so I could not check whether you already know them";
-        const tags: string[] = contact?.tags || [];
-        /* The associate sends the founder page before filling in the form, so a
-           founder may already have applied from it. That application is this same
-           introduction, not an earlier conversation with us. */
-        const fromTheirPage = tags.includes(PARTNER_DAY_TAG) && tags.includes(partnerTag(partner.slug));
-        const active = tags.filter((t) => ACTIVE.test(t) && !(fromTheirPage && /^applied(-after-|$)/.test(t)));
-        if (fromTheirPage) notes.push(`They already applied from ${partner.name}'s page, so there is an application from them too. They will be charged $10,000 + GST.`);
-        const other = PARTNERS.find((p) => p.slug !== partner.slug && tags.includes(partnerTag(p.slug)));
-        if (!hold && other) hold = `they are already tagged to ${other.name}`;
-        if (!hold && active.length) hold = `they are already in GoHighLevel (${active.join(", ")})`;
-        if (contactId && !hold) {
-          await store.setJSON(`c/${contactId}`, { partner: partner.slug, id: founder.id });
-          const [tagged, opp] = await Promise.all([
-            addTags(token, contactId, ["partner-referral", partnerTag(partner.slug)]),
-            createOpportunity(store, founder, partner.name, contactId, partner.test),
-          ]);
-          if (!tagged) notes.push("GoHighLevel refused the partner tag.");
-          if (!opp) notes.push("The GoHighLevel opportunity was NOT created. Add it by hand.");
-        }
-      }
-      if (!contactId) notes.push("GoHighLevel did NOT save this founder, so no intro email went. Press Approve later to try again, and introduce yourself by hand.");
-    } catch (err) {
-      console.error("partner-hub: GHL", err);
-      notes.push("GoHighLevel failed part way. Check their record.");
-    }
-
-    let introSent = false;
-    if (contactId && !hold) {
-      const m = founderIntro(founder, partner, fitCallLink(founder, partner, contactId));
-      introSent = await sendEmail(event, founder.email, m.subject, m.body);
-      if (!introSent) notes.push("The intro email to the founder did NOT send. Email them the fit call link.");
-    }
-    if (partner.email) {
-      const m = partnerReceipt(founder, partner, introSent);
-      if (!(await sendEmail(event, partner.email, m.subject, m.body))) notes.push(`The confirmation to ${partner.name} did NOT send.`);
-    }
-
-    const url = process.env.SLACK_WEBHOOK_URL;
-    const admin = `https://authorityengine.com.au/.netlify/functions/partner-admin?k=${encodeURIComponent(process.env.DECIDE_SECRET || "")}`;
-    if (url) {
-      const text = [
-        `:handshake: ${partner.test ? "*TEST* " : ""}*${partner.name} submitted a founder: ${slackSafe(f.name)}, ${slackSafe(f.company)}*`,
-        `${slackSafe(f.email)} | ${slackSafe(f.website)}`,
-        `*Monthly revenue:* ${slackSafe(f.revenue)}   *Average sale:* ${slackSafe(f.dealSize)}`,
-        extra.content || extra.publishing ? `*Content support:* ${slackSafe(extra.content || "not given")}   *Publishing:* ${slackSafe(extra.publishing || "not given")}` : "",
-        extra.introMethod ? `*Introducing them by:* ${slackSafe(extra.introMethod)}` : "",
-        `*Why they may be a fit:* ${slackSafe(f.why)}`,
-        flags.length ? `*Not ticked on the checklist:* ${slackSafe(flags.join(", "))}` : "",
-        hold ? `:warning: *Intro email held:* ${hold}. Decide whether this one counts for ${partner.name}.` : introSent ? "Intro email sent with the fit call link." : "",
-        ...notes.map((n) => `:rotating_light: ${n}`),
-        `<${admin}|Open partner submissions>${contactId ? ` | <${contactUrl(contactId)}|Open in GoHighLevel>` : ""}`,
-      ].filter(Boolean).join("\n");
-      await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) })
-        .then((r) => { if (!r.ok) console.error("partner-hub: Slack refused", r.status); })
-        .catch((err) => console.error("partner-hub: Slack failed", err));
-    }
+    await announceFounder(event, store, partner, founder, earlier);
     return json({ ok: true });
   } catch (err) {
     console.error("partner-hub:", err);

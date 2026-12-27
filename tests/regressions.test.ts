@@ -658,7 +658,7 @@ describe("Paying shortens the page rather than leaving the pitch up", () => {
 
   it("the confirmation view carries no sales copy at all", () => {
     const src = page("LockIn.tsx");
-    const walkthroughs = src.match(/<Walkthrough \/>/g) || [];
+    const walkthroughs = src.match(/<Walkthrough associate=\{associate\} \/>/g) || [];
     expect(walkthroughs).toHaveLength(1);
   });
 
@@ -1241,7 +1241,8 @@ describe("The record says which page, not just that they looked", () => {
   */
   it("every page in the journey names itself", () => {
     for (const [file, name] of [["LockIn.tsx", "lock-in"], ["Install.tsx", "install"], ["Prep.tsx", "prep"]]) {
-      expect(page(file)).toContain(`page: '${name}'`);
+      /* LockIn also serves /partnerday/pay, which names itself partnerday-pay. */
+      expect(page(file)).toMatch(new RegExp(`page: (associate \\? 'partnerday-pay' : )?'${name}'`));
     }
   });
 

@@ -2,7 +2,7 @@ import type { Handler } from "@netlify/functions";
 import { timingSafeEqual } from "node:crypto";
 import { addTags, contactUrl, findOrCreateByEmail, getTags, removeTags } from "./_ghl";
 import { PARTNERS, PARTNER_DAY_TAG, loadPartners, partnerTag, putPartner, type Partner } from "./_partners";
-import { STAGES, hubLink, listFounders, moveOpportunity, openStore, setStage, stageEmail, statusOf, type Row, type Stage } from "./_partnerHub";
+import { STAGES, hubLink, listFounders, founderApproved, moveOpportunity, openStore, payLink, setStage, stageEmail, statusOf, type Row, type Stage } from "./_partnerHub";
 import { sendEmail } from "./_gmail";
 
 /*
@@ -11,15 +11,16 @@ import { sendEmail } from "./_gmail";
   button press (POST), so a link scanner cannot approve anybody.
 
   Approve is the one with weight. It finds or creates the founder in GoHighLevel
-  and tags partner-day and partner-<slug>, which is what makes /lock-in charge
-  $10,000. It emails nobody: the page then shows the payment link for Sean to
-  send with the agreement. Not a fit takes those tags off again.
+  and tags partner-day and partner-<slug>, which is what makes checkout charge
+  $10,000 + GST. It then emails the founder their payment page, /partnerday/pay,
+  and the associate that they are confirmed (Sean, 27 Dec: "make sure the process
+  is just simple"). Not a fit takes those tags off again.
 */
 
 const LABEL: Record<Stage, string> = {
   "fit-booked": "Fit call booked",
   "fit-done": "Fit call completed",
-  approved: "Approve",
+  approved: "Approve and send the payment link",
   declined: "Not a fit",
   paid: "Mark paid",
   delivered: "Strategy Day delivered",
@@ -75,6 +76,11 @@ const handler: Handler = async (event) => {
         msg = `${row.name}: ${LABEL[stage]}. Saved.`;
         const partner = PARTNERS.find((p) => p.slug === row.partner);
         const m = partner ? stageEmail(stage, row, partner) : null;
+        if (stage === "approved") {
+          const c = (await contactIds(store, [row])).get(`${row.partner}/${row.id}`);
+          const mail = c && founderApproved(row, partner || { slug: row.partner, name: row.partner }, c);
+          msg += mail && (await sendEmail(event, row.email, mail.subject, mail.body)) ? ` The payment link is on its way to ${row.email}.` : " The payment link did NOT send. Send it yourself, it is below.";
+        }
         if (m && partner?.email) {
           msg += (await sendEmail(event, partner.email, m.subject, m.body)) ? ` ${partner.name} has been emailed.` : ` The email to ${partner.name} FAILED, tell them yourself.`;
         } else if (m) {
@@ -95,7 +101,7 @@ const handler: Handler = async (event) => {
     return `<section><h2>${esc(r.name)}, ${esc(r.company)}</h2><p><b>${statusOf(r.stages)}</b>${r.stages.paid ? ` | Commission ${r.stages["commission-paid"] ? "paid" : "owed"}` : ""} | from ${esc(partner)}, ${r.at.slice(0, 10)}</p>
       <p>${esc(r.email)} | ${esc(r.website)}</p><p>Revenue: ${esc(r.revenue)} | Average deal: ${esc(r.dealSize)}</p><p>Why: ${esc(r.why)}</p>${r.flags?.length ? `<p>Not ticked on the checklist: ${esc(r.flags.join(", "))}</p>` : ""}
       ${c ? `<p><a href="${esc(contactUrl(c))}">Open in GoHighLevel</a></p>` : ""}
-      ${c && r.stages.approved && !r.stages.paid && !r.stages.declined ? `<p>Their $10,000 + GST payment link, to send with the agreement:<br><b>https://authorityengine.com.au/lock-in?c=${esc(c)}</b></p>` : ""}${buttons}</section>`;
+      ${c && r.stages.approved && !r.stages.paid && !r.stages.declined ? `<p>Their $10,000 + GST payment link:<br><b>${esc(payLink(c))}</b></p>` : ""}${buttons}</section>`;
   }).join("");
 
   const links = PARTNERS.map((p) => `<p><b>${esc(p.name)}</b>${p.test ? " (test)" : ""}<br>${esc(p.email || "No email on file")}<br>${esc(hubLink(p.slug))}</p><form method="POST"><input type="hidden" name="slug" value="${esc(p.slug)}"><button name="associate" value="${p.test ? "live" : "test"}">${p.test ? "Test is done, make it real" : "Make this a test"}</button></form>`).join("");

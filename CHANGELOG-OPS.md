@@ -380,3 +380,8 @@ lives at "Margot - Call breakdown" under Extra pages.
 - What: /partnerday shows the seven outputs, + GST, all costs covered, and how soon to book. /lock-in charges a partner day contact $11,000 (was $10,000). Associates page matches. /brandday and the $5,000 price are unchanged.
 - Rollback: git revert this commit on main (price goes back to $10,000 flat).
 - Why: Sean, 26 Dec ("it's 10,000 + gst", "all costs include everything").
+
+## 2026-12-27 - Associates' founders get their own path
+- What: /partnerday books the fit call on the page (new function partnerday-apply), never /builder. Approve on partner-admin now emails the founder their payment page, /partnerday/pay (Strategy Day, seven outputs, $10,000 + GST, no $5,000 fallback button, charges nothing unless GoHighLevel confirms the partner day). /lock-in sends a partner-day contact there. No refund line on this path, because the fit call decides it before payment. Associates page: no "sign", invoice step, form before the group intro. /brandday, /strategyday, /builder and /lock-in are unchanged for direct founders.
+- Rollback: git revert this commit and push, or one click rollback in Netlify Deploys.
+- Why: Sean, 27 Dec: "we need a specific funnel that's explicitly for founders going through the associates path", "fix all the contradictions", "just simple".

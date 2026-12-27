@@ -1,8 +1,8 @@
 import { connectLambda, getStore } from "@netlify/blobs";
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
-import { PARTNERS, PARTNER_PAYOUT_CENTS, loadPartners, type Partner } from "./_partners";
+import { PARTNERS, PARTNER_DAY_TAG, PARTNER_PAYOUT_CENTS, loadPartners, partnerTag, type Partner } from "./_partners";
 import { sendEmail } from "./_gmail";
-import { GHL_API, GHL_VERSION } from "./_ghl";
+import { GHL_API, GHL_VERSION, addTags, contactUrl, findOrCreateByEmail, getContact } from "./_ghl";
 
 /*
   The Partner Hub's records (Sean, 25 Dec 2026: "Give each partner one private
@@ -15,6 +15,7 @@ import { GHL_API, GHL_VERSION } from "./_ghl";
     p/<partner>                the partner: name, email, line, test
     c/<GHL contact id>         which submission a booking or payment belongs to
     o/<partner>/<id>           the GHL opportunity id
+    h/<partner>/<id>           held for Sean, so no fit call link goes out
 
   One key per stage, never one record edited in place: blob reads can be a
   minute old, so two quick updates to one record could lose one of them.
@@ -76,7 +77,7 @@ export function stageEmail(stage: Stage, f: Founder, partner: Partner): { subjec
   const hi = `Hi ${first(partner.name)},`;
   const end = [`You can see where everything is up to here:\n${hubLink(partner.slug)}`, "Sean"];
   const mail = (subject: string, line: string) => markTest(partner, { subject, body: [hi, line, ...end].join("\n\n") });
-  if (stage === "approved") return mail(`Fit confirmed with ${f.name}`, `After the fit call, ${f.name} is confirmed for the Strategy Day. I'm sending them the agreement and payment link now.`);
+  if (stage === "approved") return mail(`Fit confirmed with ${f.name}`, `After the fit call, ${f.name} is confirmed for the Strategy Day. I'm sending them the payment link now.`);
   if (stage === "declined") return mail(`${f.name}: an update`, `After the fit call, we agreed the Strategy Day is not the right next step for ${f.name} right now. Thank you for the introduction.`);
   if (stage === "delivered") return mail(`${f.company}'s Strategy Day is done`, `We delivered ${f.name}'s Strategy Day. Thank you for the introduction.`);
   if (stage === "commission-paid") return mail(`Your $5,000 for ${f.company} is paid`, `Your $5,000 commission for introducing ${f.name} has been paid. Thank you.`);
@@ -211,13 +212,18 @@ const first = (name: string) => name.trim().split(/\s+/)[0];
 
 /* Opens the fit call calendar with the founder filled in and the partner as a
    guest. utm_content is how calendly-booked.ts finds the submission again. */
-export function fitCallLink(f: Founder, partner: Partner, contactId: string): string {
-  const q = new URLSearchParams({ name: f.name, email: f.email, utm_source: "partner", utm_content: contactId });
-  if (partner.email) q.set("guests", partner.email);
-  return `https://calendly.com/sean-authorityengine/fit-call?${q}`;
+export function fitCallLink(f: Founder, partner: Partner, contactId: string | null, self = false): string {
+  const q = new URLSearchParams({ name: f.name, email: f.email, utm_source: "partner", a1: `${f.company}, ${f.website}` });
+  /* On the founder's own form anybody could read this link, so it carries no
+     contact id and no associate email. calendly-booked.ts then finds them by the
+     email they typed, and the associate is emailed the time and the link to join. */
+  if (contactId && !self) q.set("utm_content", contactId);
+  if (partner.email && !self) q.set("guests", partner.email);
+  /* %20, never +: the calendar on the page would show "Sam+Lee". */
+  return `https://calendly.com/sean-authorityengine/fit-call?${q.toString().replace(/\+/g, "%20")}`;
 }
 
-export const founderIntro = (f: Founder, partner: Partner, link: string) => markTest(partner, {
+export const founderIntro = (f: Founder, partner: Partner, link: string, self = false) => markTest(partner, {
   subject: `${first(partner.name)} suggested we talk`,
   body: [
     `Hi ${first(f.name)},`,
@@ -225,16 +231,29 @@ export const founderIntro = (f: Founder, partner: Partner, link: string) => mark
     "I'm Sean from The Authority Engine. We run a Strategy Day where we identify and attack the exact constraint stopping viewers turning into buyers.",
     `So you know, ${first(partner.name)} is paid a $5,000 referral fee if you go ahead with the Strategy Day.`,
     `The next step is a short fit call with you, me and ${first(partner.name)}. We'll decide together whether it makes sense, and either side may decline.`,
-    `Pick a time here:\n${link}`,
+    `${self ? "If you haven't picked a time yet, do it here" : "Pick a time here"}:\n${link}`,
     "Sean",
   ].join("\n\n"),
 });
 
-export const partnerReceipt = (f: Founder, partner: Partner, introSent: boolean) => markTest(partner, {
+/* Sean approved them. The only email that carries the associate payment page. */
+export const payLink = (contactId: string) => `https://authorityengine.com.au/partnerday/pay?c=${encodeURIComponent(contactId)}`;
+export const founderApproved = (f: Founder, partner: Partner, contactId: string) => markTest(partner, {
+  subject: "Your Strategy Day",
+  body: [
+    `Hi ${first(f.name)},`,
+    `After our fit call, ${f.company} is confirmed for the Strategy Day.`,
+    "It is $10,000 + GST, so $11,000 in total. We pay all costs, including travel, venue and filming.",
+    `Pay here, and you choose your date straight after:\n${payLink(contactId)}`,
+    "Sean",
+  ].join("\n\n"),
+});
+
+export const partnerReceipt = (f: Founder, partner: Partner, introSent: boolean, self = false) => markTest(partner, {
   subject: `We have ${f.name} from ${f.company}`,
   body: [
     `Hi ${first(partner.name)},`,
-    `${f.name} from ${f.company} is submitted and awaiting fit review.`,
+    self ? `${f.name} from ${f.company} came through your link, so you don't need to submit them.` : `${f.name} from ${f.company} is submitted and awaiting fit review.`,
     introSent
       ? `I've emailed ${first(f.name)} to introduce myself, with a link to book the fit call. You'll hear from us when it's booked.`
       : "I'll look at it and come back to you before anything goes to them.",
@@ -304,6 +323,7 @@ export async function hubPaid(event: unknown, contactId: string): Promise<string
       [
         `Hi ${first(partner.name)},`,
         `${founder.name} from ${founder.company} has paid for their Strategy Day. Your $5,000 commission is approved for payment.`,
+        "Reply to this email with your invoice and I'll pay it.",
         `You can see it on your page:\n${hubLink(partner.slug)}`,
         "Sean",
       ].join("\n\n"),
@@ -313,4 +333,93 @@ export async function hubPaid(event: unknown, contactId: string): Promise<string
     console.error("partner hub: paid not recorded", contactId, err);
     return "The Partner Hub did NOT record this payment. Mark it paid there by hand.";
   }
+}
+
+/* ---------- what a new founder sets off ---------- */
+
+const ACTIVE = /^(applied|invited|declined|concierge|brand-day-|install-|intensive-|founding-paid|founder-partner$|step-)/;
+
+const slackSafe = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+type Earlier = { partner: string; id: string; at: string } | null;
+
+/*
+  Runs once a founder is saved, however they arrived: the associate's form, or
+  the founder filling in the associate's page themselves (self). Returns the fit
+  call link, or null when Sean has to look at it first.
+*/
+export async function announceFounder(event: unknown, store: Store, partner: Partner, founder: Founder, earlier: Earlier, self = false): Promise<string | null> {
+  const f = founder;
+  /* Saved. Nothing below may turn this into an error for the partner: what
+     fails is named in the Slack line instead. */
+  const notes: string[] = [];
+  let contactId: string | null = null;
+  let hold = earlier ? `*${earlier.partner}* submitted this same email first, on ${earlier.at.slice(0, 10)}` : "";
+  const token = process.env.GHL_TOKEN;
+  const location = process.env.GHL_LOCATION_ID;
+  try {
+    if (token && location) {
+      const [firstName, ...rest] = f.name.split(/\s+/);
+      contactId = await findOrCreateByEmail(token, location, f.email, { firstName, lastName: rest.join(" ") });
+      const contact = contactId ? await getContact(token, contactId) : null;
+      if (contactId && !contact) hold = hold || "their GoHighLevel record could not be read, so I could not check whether you already know them";
+      const tags: string[] = contact?.tags || [];
+      /* The associate sends the founder page before filling in the form, so a
+         founder may already have applied from it. That application is this same
+         introduction, not an earlier conversation with us. */
+      const fromTheirPage = tags.includes(PARTNER_DAY_TAG) && tags.includes(partnerTag(partner.slug));
+      const active = tags.filter((t) => ACTIVE.test(t) && !(fromTheirPage && /^applied(-after-|$)/.test(t)));
+      if (fromTheirPage) notes.push(`They already applied from ${partner.name}'s page, so there is an application from them too. They will be charged $10,000 + GST.`);
+      const other = PARTNERS.find((p) => p.slug !== partner.slug && tags.includes(partnerTag(p.slug)));
+      if (!hold && other) hold = `they are already tagged to ${other.name}`;
+      if (!hold && active.length) hold = `they are already in GoHighLevel (${active.join(", ")})`;
+      if (contactId && !hold) {
+        await store.setJSON(`c/${contactId}`, { partner: partner.slug, id: founder.id });
+        const [tagged, opp] = await Promise.all([
+          addTags(token, contactId, ["partner-referral", partnerTag(partner.slug)]),
+          createOpportunity(store, founder, partner.name, contactId, partner.test),
+        ]);
+        if (!tagged) notes.push("GoHighLevel refused the partner tag.");
+        if (!opp) notes.push("The GoHighLevel opportunity was NOT created. Add it by hand.");
+      }
+    }
+    if (!contactId) notes.push("GoHighLevel did NOT save this founder, so no intro email went. Press Approve later to try again, and introduce yourself by hand.");
+  } catch (err) {
+    console.error("partner-hub: GHL", err);
+    notes.push("GoHighLevel failed part way. Check their record.");
+  }
+
+  if (hold) await store.set(`h/${partner.slug}/${founder.id}`, "1");
+
+  let introSent = false;
+  if (contactId && !hold) {
+    const m = founderIntro(founder, partner, fitCallLink(founder, partner, contactId, self), self);
+    introSent = await sendEmail(event, founder.email, m.subject, m.body);
+    if (!introSent) notes.push("The intro email to the founder did NOT send. Email them the fit call link.");
+  }
+  if (partner.email) {
+    const m = partnerReceipt(founder, partner, introSent, self);
+    if (!(await sendEmail(event, partner.email, m.subject, m.body))) notes.push(`The confirmation to ${partner.name} did NOT send.`);
+  }
+
+  const url = process.env.SLACK_WEBHOOK_URL;
+  const admin = `https://authorityengine.com.au/.netlify/functions/partner-admin?k=${encodeURIComponent(process.env.DECIDE_SECRET || "")}`;
+  if (url) {
+    const text = [
+      `:handshake: ${partner.test ? "*TEST* " : ""}*${self ? `${slackSafe(f.name)}, ${slackSafe(f.company)} came through ${partner.name}'s page` : `${partner.name} submitted a founder: ${slackSafe(f.name)}, ${slackSafe(f.company)}`}*`,
+      `${slackSafe(f.email)} | ${slackSafe(f.website)}`,
+      `*Monthly revenue:* ${slackSafe(f.revenue)}   *Average sale:* ${slackSafe(f.dealSize)}`,
+      f.content || f.publishing ? `*Content support:* ${slackSafe(f.content || "not given")}   *Publishing:* ${slackSafe(f.publishing || "not given")}` : "",
+      f.introMethod ? `*Introducing them by:* ${slackSafe(f.introMethod)}` : "",
+      `*Why they may be a fit:* ${slackSafe(f.why)}`,
+      f.flags.length ? `*Not ticked on the checklist:* ${slackSafe(f.flags.join(", "))}` : "",
+      hold ? `:warning: *Intro email held:* ${hold}. Decide whether this one counts for ${partner.name}.` : introSent ? "Intro email sent with the fit call link." : "",
+      ...notes.map((n) => `:rotating_light: ${n}`),
+      `<${admin}|Open partner submissions>${contactId ? ` | <${contactUrl(contactId)}|Open in GoHighLevel>` : ""}`,
+    ].filter(Boolean).join("\n");
+    await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) })
+      .then((r) => { if (!r.ok) console.error("partner-hub: Slack refused", r.status); })
+      .catch((err) => console.error("partner-hub: Slack failed", err));
+  }
+  return hold ? null : fitCallLink(founder, partner, contactId, self);
 }

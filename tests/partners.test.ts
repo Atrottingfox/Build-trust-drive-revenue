@@ -64,8 +64,8 @@ describe("/lock-in checkout price", () => {
     vi.unstubAllGlobals();
   });
 
-  const run = async () => {
-    const res: any = await checkout({ httpMethod: "POST", body: JSON.stringify({ contactId: "c1" }) } as any, {} as any);
+  const run = async (more = {}) => {
+    const res: any = await checkout({ httpMethod: "POST", body: JSON.stringify({ contactId: "c1", ...more }) } as any, {} as any);
     return JSON.parse(res.body);
   };
 
@@ -88,6 +88,15 @@ describe("/lock-in checkout price", () => {
     expect(out.amountCents).toBe(PARTNER_SEAT_CENTS);
     expect(out.partner).toBeNull();
     expect(new URLSearchParams(sent[0]).get("metadata[partner_day]")).toBe("1");
+  });
+
+  it("the associate payment page charges nothing unless GoHighLevel confirms the partner day", async () => {
+    tags = ["applied"];
+    expect(await run({ offer: "partnerday" })).toEqual({ configured: false, notPartnerDay: true });
+    expect(sent).toEqual([]);
+    tags = ["partner-day", "partner-jane-citizen"];
+    expect((await run({ offer: "partnerday" })).amountCents).toBe(1100000);
+    expect(new URLSearchParams(sent[0]).get("return_url")).toContain("/partnerday/pay?paid=1");
   });
 
   it("leaves everybody else on the $5,000 catalogue price", async () => {

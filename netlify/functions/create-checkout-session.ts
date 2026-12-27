@@ -171,6 +171,11 @@ const handler: Handler = async (event) => {
        $10,000 ("Founder pays you $10k"), and Sean pays the partner $5,000. */
     const pd = intensive ? { partnerDay: false, partner: null } : await contactPartnerDay(contactId, event);
     const partner = pd.partner;
+    /* The associate payment page (/partnerday/pay) must never charge the direct
+       price. If GoHighLevel did not confirm the partner day, charge nothing. */
+    if (offer === "partnerday" && !pd.partnerDay) {
+      return { statusCode: 200, headers, body: JSON.stringify({ configured: false, notPartnerDay: true }) };
+    }
     const amountCents = isTest
       ? priceCents("CHECKOUT_AMOUNT_CENTS", true)
       : intensive
@@ -183,7 +188,7 @@ const handler: Handler = async (event) => {
       "ui_mode": "embedded",
       "mode": "payment",
       "line_items[0][quantity]": "1",
-      "return_url": returnUrl(contactId ? String(contactId) : undefined, intensive ? "lock-in-intensive" : "lock-in"),
+      "return_url": returnUrl(contactId ? String(contactId) : undefined, intensive ? "lock-in-intensive" : pd.partnerDay ? "partnerday/pay" : "lock-in"),
       /*
         The two lines that make the 90 Day Install chargeable later without
         asking for the card again. off_session saves the payment method for

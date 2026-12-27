@@ -14,6 +14,7 @@ vi.mock("@netlify/blobs", () => ({
 import { PARTNERS } from "../netlify/functions/_partners";
 import { hubFitBooked, hubKey, hubPaid } from "../netlify/functions/_partnerHub";
 import { handler as hub } from "../netlify/functions/partner-hub";
+import { handler as apply } from "../netlify/functions/partnerday-apply";
 import { handler as admin } from "../netlify/functions/partner-admin";
 
 /* The Partner Hub (Sean, 25 Dec 2026), submission to commission paid. */
@@ -140,7 +141,7 @@ describe("through to commission", () => {
     await press("fit-done");
     const page = await press("approved");
     expect(tags).toContain("partner-day");
-    expect(page.body).toContain("/lock-in?c=c1");
+    expect(page.body).toContain("/partnerday/pay?c=c1");
     calls = [];
     expect(await hubPaid({}, "c1")).toContain("has been emailed");
     expect(await hubPaid({}, "c1")).toBeNull();
@@ -185,8 +186,11 @@ describe("Associates additions (Sean, 25 Dec)", () => {
     await post();
     calls = [];
     expect((await press("approved")).body).toContain("Jane Citizen has been emailed");
-    expect(mails()[0].body).toContain("confirmed for the Strategy Day");
-    expect(mails()[0].body).toContain("/associates/jane-citizen/");
+    expect(mails().map((m) => m.to)).toEqual(["sam@lee.co", "jane@x.com"]);
+    expect(mails()[0].body).toContain("/partnerday/pay?c=c1");
+    expect(mails()[0].body).toContain("$11,000 in total");
+    expect(mails()[1].body).toContain("confirmed for the Strategy Day");
+    expect(mails()[1].body).toContain("/associates/jane-citizen/");
     calls = [];
     await hubPaid({}, "c1");
     await press("delivered");
@@ -232,5 +236,47 @@ describe("associates Sean adds himself", () => {
     const r: any = await admin({ httpMethod: "POST", queryStringParameters: { k: "wrong" }, body: "associate=add&name=X+Y&email=x%40y.com" } as any, {} as any);
     expect(r.statusCode).toBe(403);
     expect([...mem.keys()].some((k) => k.includes("|p/"))).toBe(false);
+  });
+});
+
+describe("the founder's own form on the associate's page (Sean, 27 Dec)", () => {
+  const go = async (f: Record<string, unknown> = {}, partner = "jane-citizen") => {
+    const { why: _w, permission: _p, flags: _f, ...rest } = founder;
+    const r: any = await apply({ httpMethod: "POST", body: JSON.stringify({ partner, founder: { ...rest, ...f } }) } as any, {} as any);
+    return { status: r.statusCode, ...JSON.parse(r.body) };
+  };
+  it("lands on the associate's page and hands back the calendar", async () => {
+    const d = await go();
+    expect(d.link).toContain("calendly.com/sean-authorityengine/fit-call?name=Sam%20Lee&");
+    expect((await view()).founders[0]).toMatchObject({ name: "Sam Lee", status: "Awaiting fit review" });
+    expect(tags).toEqual(["partner-referral", "partner-jane-citizen"]);
+    expect(mails().map((m) => m.to)).toEqual(["sam@lee.co", "jane@x.com"]);
+    expect(mails()[0].body).toContain("$5,000 referral fee");
+    expect(mails()[1].body).toContain("came through your link");
+    expect(slack()[0]).toContain("came through Jane Citizen's page");
+  });
+  it("never hands a stranger the contact id or the associate's email", async () => {
+    const d = await go();
+    expect(d.link).not.toContain("c1");
+    expect(d.link).not.toContain("jane%40x.com");
+  });
+  it("does not email anybody twice when the associate sent them in first", async () => {
+    await post(); calls = [];
+    expect((await go()).link).toContain("fit-call");
+    expect(mails()).toEqual([]);
+    expect((await view()).totals.submitted).toBe(1);
+  });
+  it("leaves it to Sean when we already know them, however often they try", async () => {
+    tags = ["applied"];
+    expect((await go()).link).toBeNull();
+    expect((await go()).link).toBeNull();
+    expect(mails().map((m) => m.to)).toEqual(["jane@x.com"]);
+  });
+  it("needs a real associate, every field, and a person", async () => {
+    expect((await go({}, "nobody")).status).toBe(400);
+    expect((await go({ revenue: "" })).status).toBe(400);
+    expect((await go({ email: "nope" })).status).toBe(400);
+    expect((await go({ extra: "spam" })).link).toBeNull();
+    expect((await view()).founders).toEqual([]);
   });
 });

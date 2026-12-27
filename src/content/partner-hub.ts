@@ -54,7 +54,7 @@ I think it could be relevant to what you're working on. Want me to see if he'd b
   {
     id: 'group-intro',
     title: 'The group introduction',
-    when: 'Once they say yes.',
+    when: 'Only if you want to introduce us yourself as well. Submit them first, then send this. Sean is on sean@authorityengine.com.au.',
     text: `Sean, meet (name).
 
 We were talking about (specific work you've done together) and how content is currently being used to create demand. They're already doing (specific strength), but want to improve (specific gap).
@@ -108,6 +108,7 @@ export const OFFER: { title: string; lines: string[]; numbered?: boolean; after?
     title: 'When you get paid',
     lines: [
       'You are paid when an approved founder purchases and pays for the Strategy Day.',
+      'We email you the moment their payment clears. Reply with your invoice and we pay it.',
       'Payment is not for submitting a lead or booking a fit call.',
       'The referral is attributed to the person who makes the first direct introduction.',
       'Founders already in an active conversation with The Authority Engine do not qualify unless agreed in writing beforehand.',
@@ -136,7 +137,7 @@ export const HEADLINE = ['Bring us a qualified founder.', 'Make $5,000.'];
    $10,000 purchase, the associate sees what they are paid. */
 export const OPENING_HEAD = 'Profit from your position';
 export const OPENING = 'With no additional work or delivery burden on your end, you can give your clients access to a trusted solution for a current growth constraint, strengthen the relationship, and be properly compensated for making the introduction.';
-export const SELECTIVE = 'We do not work with everyone. We only accept founders where we believe the Strategy Day can create real value. If we decide it is a fit, you introduce us, we handle the strategy and delivery, and you receive $5,000 when the founder becomes a paying client.';
+export const SELECTIVE = 'We do not work with everyone. We only accept founders where we believe the Strategy Day can create real value. You introduce us. If we decide it is a fit, we handle the strategy and delivery, and you receive $5,000 when the founder becomes a paying client.';
 
 /* The letter. Sean wrote this himself, 26 Dec 2026. Do not edit his wording or his line breaks.
    Only change: "I see revenue is the fuel" is "as the fuel". A line of his own about the
@@ -187,8 +188,8 @@ export const PROCESS = [
   { step: 'You introduce them.', line: 'Have the conversation. Once they say yes, fill in the form.' },
   { step: 'We reach out.', line: 'One short email from Sean with a link to book the fit call.' },
   { step: 'The fit call.', line: 'You, Sean and them. We work out together whether the day is right.' },
-  { step: "If it's right,", line: 'they sign and pay us directly.' },
-  { step: "You're paid.", line: '$5,000 as soon as their payment clears.' },
+  { step: "If it's right,", line: 'they pay us directly, then choose their date.' },
+  { step: "You're paid.", line: '$5,000 as soon as their payment clears. Send us your invoice and we pay it.' },
   { step: 'We deliver the Strategy Day.', line: '' },
 ];
 
@@ -225,12 +226,13 @@ export const WHAT_NEXT_VIDEO = '';
 export const FAQ = [
   { q: 'What happens during the day?', a: 'We identify the primary acquisition constraint and build the plan around it: positioning, the beliefs required to buy, the path from stranger to buyer, content pillars and formats, the content operations blueprint, and a first 30 day acquisition plan.' },
   /* CHECK */ { q: 'Who needs to attend?', a: 'The founder, and ideally whoever runs their content, whether that is an agency, a freelancer or an internal creative lead.' },
-  /* CHECK */ { q: 'What do we need beforehand?', a: 'A short intake before the day, so the time together goes into decisions, not background.' },
+  /* CHECK */ { q: 'What do we need beforehand?', a: 'A short prep doc and a twenty minute prep call, so the day goes into decisions, not background.' },
   { q: 'Is this done for you content?', a: 'No. It is strategy. Their existing content resource implements it.' },
   { q: 'Is revenue guaranteed?', a: 'No. The day diagnoses the core constraint and produces a clear plan and measurable next steps.' },
   /* CHECK */ { q: 'What happens after the day?', a: 'They leave with the plan and their first 30 days mapped out. If they want support implementing it, we talk about that then.' },
   /* CHECK */ { q: 'Why does it cost $10,000 + GST?', a: 'It compresses six months of trial and error into six hours, for founders already doing $250k a month, where the constraint is costing far more than the day.' },
   { q: 'Do they pay for anything else?', a: 'No. We pay all costs, including travel, venue and filming.' },
+  { q: 'When do they pay?', a: "After the fit call. If it's right, we email them the link to pay." },
   { q: 'How soon can they book their day?', a: dayFrom('They') },
   { q: 'Who handles implementation?', a: 'Their existing content resource: an agency, freelancer, or internal creative lead.' },
 ];

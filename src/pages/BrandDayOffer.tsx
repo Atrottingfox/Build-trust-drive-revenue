@@ -59,7 +59,7 @@ const CTA = 'Apply for your Strategy Day'; /* his /strategyday wording, 11 Dec *
 export type Offer = { applyLink: string; price: string; tag: string; founding: boolean; path: string };
 /* Straight to /builder, as /strategyday does (/apply redirects there). */
 const DIRECT: Offer = { applyLink: '/builder?src=brandday', price: '$5,000 AUD', tag: 'brandday', founding: true, path: '/brandday' };
-export const PARTNER_DAY: Offer = { applyLink: '/builder?src=partnerday', price: '$10,000 AUD + GST', tag: 'partnerday', founding: false, path: '/partnerday' };
+export const PARTNER_DAY: Offer = { applyLink: '#fit-call', price: '$10,000 AUD + GST', tag: 'partnerday', founding: false, path: '/partnerday' };
 const OfferCtx = React.createContext<Offer>(DIRECT);
 
 
@@ -87,7 +87,7 @@ const Book = ({ location, className = '' }: { location: string; className?: stri
     onClick={() => trackCta(location.replace('brandday', offer.tag))}
     className={`btn-shine inline-flex items-center justify-center gap-2 rounded-full bg-[#3B7DFF] hover:bg-[#2f6be6] text-white px-8 py-4 text-[16px] font-semibold transition-colors shadow-[0_18px_40px_-16px_rgba(59,125,255,0.7)] ${className}`}
   >
-    {CTA}
+    {offer.founding ? CTA : 'Book your fit call'}
   </a>
   );
 };
@@ -150,8 +150,13 @@ const questions = (offer: Offer): [string, string][] => [
     ['Do I pay for anything else?', 'No. We pay all costs, including travel, venue and filming.'],
     ['How soon can I book my day?', dayFrom('You')],
   ] as [string, string][])),
-  ['Do I pay when I apply?', "No. Apply first. If it looks like a fit, we email you the link to pay."],
-  ["What if it's not a fit?", "If, on the prep call, either of us decides it's not a fit, you'll be fully refunded."],
+  ...((offer.founding ? [
+    ['Do I pay when I apply?', "No. Apply first. If it looks like a fit, we email you the link to pay."],
+    ["What if it's not a fit?", "If, on the prep call, either of us decides it's not a fit, you'll be fully refunded."],
+  ] : [
+    ['When do I pay?', "After the fit call. If it's right, we email you the link to pay."],
+    ["What if it's not a fit?", 'We decide that together on the fit call, before you pay anything. Either side may decline.'],
+  ]) as [string, string][]),
   ['Do you make the content for us?', 'No. The day is strategy. Your existing team, agency or freelancer makes the content from it.'],
   ['Why not just hire an agency?', 'An agency makes the content, and has one core goal - take as much as they can, for as little as possible. This gives you the strategy, so whoever makes your content knows exactly what to make and why.'],
   ['Do we need more reach first?', 'A high ticket buyer needs the right attention, paired with authority. Nobody buys a high ticket service from attention alone.'],
@@ -192,7 +197,6 @@ const FACES = [
 /* Direct address only (his rule): "you", never "founders who". */
 /* His /founding fit lists, plus the Strategy Day lines from the old /brandday. */
 const FOR = [
-  'You already do $200K/month or more',
   'You have a proven offer and real expertise',
   'You already create some content',
   'You want content to create qualified sales opportunities',
@@ -207,6 +211,14 @@ const NOT_FOR = [
 
 const PROCESS = [
   ['Apply', 'Apply for your Strategy Day.'],
+  ['Prep call', "Once we've had our prep call, I pull out the pages that are going to be most relevant."],
+  ['The day', 'We inject them into the day, and then we just go and smash it out.'],
+];
+
+/* The associates path (Sean, 27 Dec): the fit call decides it, before anybody pays. */
+const PARTNER_PROCESS = [
+  ['Fit call', 'We decide together whether it makes sense.'],
+  ['Pay and choose your date', "If it's right, we email you the link to pay. You choose your date straight after."],
   ['Prep call', "Once we've had our prep call, I pull out the pages that are going to be most relevant."],
   ['The day', 'We inject them into the day, and then we just go and smash it out.'],
 ];
@@ -237,7 +249,7 @@ function StickyBook() {
   );
 }
 
-export default function BrandDayOffer({ offer = DIRECT }: { offer?: Offer }) {
+export default function BrandDayOffer({ offer = DIRECT, apply }: { offer?: Offer; apply?: React.ReactNode }) {
   const left = useRemaining(offer.founding);
   return (
     <OfferCtx.Provider value={offer}>
@@ -457,7 +469,7 @@ export default function BrandDayOffer({ offer = DIRECT }: { offer?: Offer }) {
           <Section className="grid md:grid-cols-2 gap-5 mt-10">
             <div className="rounded-2xl bg-white border border-zinc-200 p-6 md:p-8">
               <p className="font-display text-xl font-extrabold">This is for you if...</p>
-              <ul className="mt-5 space-y-3">{FOR.map((t) => <Tick key={t}>{t}</Tick>)}</ul>
+              <ul className="mt-5 space-y-3">{[`You already do ${offer.founding ? '$200K' : '$250K'}/month or more`, ...FOR].map((t) => <Tick key={t}>{t}</Tick>)}</ul>
             </div>
             <div className="rounded-2xl bg-white border border-zinc-200 p-6 md:p-8">
               <p className="font-display text-xl font-extrabold">This isn't for you if...</p>
@@ -481,7 +493,7 @@ export default function BrandDayOffer({ offer = DIRECT }: { offer?: Offer }) {
               {left !== null ? <>There are {left} Strategy Days remaining at the founding price. </> : null}Once those are filled, the price increases to $10,000 AUD.
             </p>}
             <p className="text-zinc-600 text-[16px] leading-relaxed mt-4">The Strategy Day stands alone. You leave with the strategy and can implement it with your existing team or partners.</p>
-            <p className="text-zinc-600 text-[16px] leading-relaxed mt-4">If, on the prep call, either of us decides it's not a fit, you'll be fully refunded.</p>
+            {offer.founding && <p className="text-zinc-600 text-[16px] leading-relaxed mt-4">If, on the prep call, either of us decides it's not a fit, you'll be fully refunded.</p>}
             <div className="mt-8"><Book location="brandday-price" /></div>
           </Section>
 
@@ -489,7 +501,7 @@ export default function BrandDayOffer({ offer = DIRECT }: { offer?: Offer }) {
           <Section className="mt-10">
             <p className="text-center text-[#3B7DFF] text-[13px] font-semibold uppercase tracking-[0.18em]">What happens next</p>
             <ol className="mt-5 space-y-3">
-              {PROCESS.map(([t, b], i) => (
+              {(offer.founding ? PROCESS : PARTNER_PROCESS).map(([t, b], i) => (
                 <li key={t} className="rounded-2xl bg-white border border-zinc-200 px-5 py-4 md:px-6 md:py-5">
                   <p className="text-[#3B7DFF] text-[12px] uppercase tracking-widest font-semibold">Step {i + 1}</p>
                   <p className="text-zinc-900 text-[17px] font-semibold mt-1">{t}</p>
@@ -500,6 +512,15 @@ export default function BrandDayOffer({ offer = DIRECT }: { offer?: Offer }) {
           </Section>
         </div>
       </section>
+
+      {/* The founder's own way in, on the associates path only */}
+      {apply && (
+        <section id="fit-call" className="scroll-mt-24 pb-16 md:pb-28">
+          <div className="mx-auto max-w-3xl px-5 lg:px-8">
+            <div className="relative rounded-3xl border border-zinc-200 bg-white p-6 md:p-12">{apply}</div>
+          </div>
+        </section>
+      )}
 
       {/* QUESTIONS */}
       <section id="questions" className="pb-16 md:pb-28">

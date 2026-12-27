@@ -5,7 +5,7 @@ import { isPartnersPath } from '../Opener';
 import { AnimatePresence, motion } from 'framer-motion';
 
 // Client plan pages are private references, not sales pages. No Apply CTA.
-const NO_CTA_PATHS = ['/thegeronimoplan', '/geronimo-theplan', '/geronimotheplan', '/margot', '/themargotplan', '/thecultivatedplan', '/cultivated-theplan', '/thechloeplan', '/advisoryoutline', '/founding-agreement', '/home-draft', '/'];
+const NO_CTA_PATHS = ['/thegeronimoplan', '/geronimo-theplan', '/geronimotheplan', '/margot', '/themargotplan', '/thecultivatedplan', '/cultivated-theplan', '/thechloeplan', '/advisoryoutline', '/founding-agreement', '/home-draft', '/partnerday/pay', '/'];
 
 export function Navigation() {
   const location = useLocation();
@@ -15,6 +15,8 @@ export function Navigation() {
   const founding = path.startsWith('/founding') || path === '/open';
   // Strategy Day page pays direct too (Sean, 10 Dec). Same top bar, its own label.
   const brandday = path === '/brandday' || path === '/brand-day' || path === '/strategyday';
+  // A founder an associate introduced books a fit call, never the application (Sean, 27 Dec).
+  const partnerday = path === '/partnerday';
   const [scrolled, setScrolled] = useState(false);
   const [showMobile, setShowMobile] = useState(false);
   const lastScrollY = useRef(0);
@@ -70,15 +72,15 @@ export function Navigation() {
                 {Date.now() < Date.parse('2026-12-01T00:00:00+10:00') ? 'Secure your January place' : 'Secure your February place'}
               </a>
             )}
-            {!hideCta && brandday && (
+            {!hideCta && (brandday || partnerday) && (
               <a
-                href="#price"
+                href={partnerday ? '#fit-call' : '#price'}
                 className="hidden sm:flex items-center px-5 py-2 text-sm font-semibold bg-white text-black rounded-full hover:bg-zinc-200 transition-all"
               >
-                Book your Strategy Day
+                {partnerday ? 'Book your fit call' : 'Book your Strategy Day'}
               </a>
             )}
-            {!hideCta && !founding && !brandday && (
+            {!hideCta && !founding && !brandday && !partnerday && (
               <a
                 href="/apply"
                 className="hidden sm:flex items-center px-5 py-2 text-sm font-medium text-white border border-zinc-800 rounded-full hover:border-zinc-600 hover:bg-elevated transition-all"
@@ -91,7 +93,7 @@ export function Navigation() {
       </nav>
 
       <AnimatePresence>
-        {showMobile && !hideCta && !founding && !brandday && (
+        {showMobile && !hideCta && !founding && !brandday && !partnerday && (
           <motion.div
             className="fixed bottom-6 left-0 right-0 sm:hidden z-50 px-5 pointer-events-none"
             initial={{ y: 60, opacity: 0 }}

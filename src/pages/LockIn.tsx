@@ -3,6 +3,8 @@ import { motion } from 'framer-motion';
 import { Container } from '../components/ui/Container';
 import { Check } from 'lucide-react';
 import Footer from '../components/Footer';
+import SEO from '../components/SEO';
+import { DAY_GETS } from '../content/day-gets';
 
 /*
   /lock-in - the only link that goes to an accepted applicant.
@@ -23,6 +25,11 @@ import Footer from '../components/Footer';
   with the calendar unlocked. The contact id does not survive the round trip in
   the query string, so it is stashed in localStorage on arrival and read back
   after.
+
+  /partnerday/pay is this same page for a founder an associate introduced
+  (`associate`, Sean 27 Dec 2026: "not the same as the brand day pages i send
+  myself"). It says Strategy Day, lists his seven outputs, and has no $5,000 buy
+  button to fall back on. A partner-day contact who lands on /lock-in is sent there.
 
   Calendly must have NO redirect on the VIP Day event, so the confirmation shows
   on this page.
@@ -118,7 +125,8 @@ const LEAVE_WITH_DETAIL = [
   },
 ];
 
-function Walkthrough() {
+function Walkthrough({ associate }: { associate: boolean }) {
+  const leaveWith = associate ? DAY_GETS.map(([name, body]) => ({ name, body: `${body[0].toUpperCase()}${body.slice(1)}.` })) : LEAVE_WITH_DETAIL;
   return (
     <div className="space-y-12">
       <section>
@@ -158,7 +166,7 @@ function Walkthrough() {
       <section>
         <h2 className="font-display text-xl text-white mb-5">You leave with</h2>
         <ul className="space-y-6">
-          {LEAVE_WITH_DETAIL.map((item) => (
+          {leaveWith.map((item) => (
             <li key={item.name} className="flex gap-3.5">
               <Check className="text-zinc-600 shrink-0 mt-1" size={16} />
               <div>
@@ -210,7 +218,16 @@ function contactIdFrom(search: string, path: string): string | null {
   return looksLikeId(idFromPath) ? idFromPath : null;
 }
 
-export default function LockIn() {
+/* An associate's founder on the wrong page: same address, their own page. */
+const toPartnerPay = (id: string | null) => {
+  const q = new URLSearchParams(window.location.search);
+  if (id) q.set('c', id);
+  window.location.replace(`/partnerday/pay?${q}`);
+};
+
+export default function LockIn({ associate = false }: { associate?: boolean }) {
+  const dayName = associate ? 'Strategy Day' : 'Brand Day';
+  const [payFailed, setPayFailed] = useState(false);
   const [contactId, setContactId] = useState<string | null>(null);
   const [paid, setPaid] = useState(false);
   const [portalUrl, setPortalUrl] = useState<string | null>(null);
@@ -379,11 +396,12 @@ export default function LockIn() {
       fetch('/.netlify/functions/track-hub', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contactId: id, page: 'lock-in', preview }),
+        body: JSON.stringify({ contactId: id, page: associate ? 'partnerday-pay' : 'lock-in', preview }),
       })
         .then((r) => r.json())
         .then((d) => {
           if (!d?.ok) return;
+          if (d.partnerDay && !associate) return toPartnerPay(id);
           if (d.brandDayPaid) setPaid(true);
           else if (!justPaid) setPaid(false);
 
@@ -440,7 +458,7 @@ export default function LockIn() {
         // They have paid. Nothing here may interrupt the flow.
       });
     }
-  }, []);
+  }, [associate]);
 
   /*
     Calendly's inline embed talks to the parent page through postMessage, and
@@ -508,6 +526,8 @@ export default function LockIn() {
     // Payment comes first now, so the checkout mounts on arrival rather than
     // waiting for a date to be held.
     if (paid) return;
+    /* No contact yet. The id is read from the link just after the first render. */
+    if (associate && !contactId) return;
     let checkout: any = null;
     let cancelled = false;
 
@@ -540,10 +560,12 @@ export default function LockIn() {
           body: JSON.stringify({
             contactId: contactId,
             brandDayDate: bookedAt || store.get(key('booked_at')) || '',
+            ...(associate && { offer: 'partnerday' }),
           }),
         });
         const data = await res.json();
         if (cancelled) return;
+        if (data?.partnerDay && !associate) return toPartnerPay(contactId);
         if (!data?.configured || !data.clientSecret) throw new Error('not configured');
         setAmountCents(typeof data.amountCents === 'number' && data.amountCents >= 10000 ? data.amountCents : 500000);
         setPlusGst(data.partnerDay === true && data.test !== true);
@@ -560,6 +582,11 @@ export default function LockIn() {
         checkout.mount('#stripe-checkout');
         setEmbedded(true);
       } catch {
+        /* The buy button is the $5,000 link, so an associate's founder never gets it. */
+        if (associate) {
+          if (!cancelled) setPayFailed(true);
+          return;
+        }
         // Buy button it is. That is the $5,000 link.
         if (!cancelled) setAmountCents(500000);
         loadScript('https://js.stripe.com/v3/buy-button.js', 'data-stripe-buy').catch(() => {});
@@ -574,7 +601,7 @@ export default function LockIn() {
         // Already gone.
       }
     };
-  }, [paid, booked, contactId, bookedAt]);
+  }, [paid, booked, contactId, bookedAt, associate]);
 
   /*
     Calendly loads straight away so the real availability is on the page from
@@ -642,7 +669,7 @@ export default function LockIn() {
               You're locked in
             </h1>
             <p className="text-zinc-300 text-lg leading-relaxed">
-              Your Brand Day is paid for and in both our calendars. Your receipt is in
+              Your {dayName} is paid for and in both our calendars. Your receipt is in
               your inbox.
             </p>
             {portalUrl && (
@@ -699,13 +726,14 @@ export default function LockIn() {
 
   return (
     <div className="min-h-screen bg-base overflow-x-hidden">
+      {associate && <SEO title="Secure your Strategy Day" description="Pay, then choose your date." path="/partnerday/pay" noIndex />}
       <div className="gradient-border-top" />
 
       <Container className="pt-32 pb-24">
         <div className="max-w-5xl mx-auto text-center mb-16">
           <div className="accent-line mx-auto mb-6" />
           <h1 className="font-display text-4xl sm:text-5xl tracking-tight text-white mb-5">
-            Secure your Brand Day
+            Secure your {dayName}
           </h1>
           <p className="text-zinc-300 text-lg leading-relaxed max-w-xl mx-auto">
             Pay below and your calendar opens straight after.
@@ -746,7 +774,7 @@ export default function LockIn() {
               <p className="text-zinc-500 text-xs tracking-[0.16em] uppercase mb-8">
                 What we are doing on the Day
               </p>
-              <Walkthrough />
+              <Walkthrough associate={associate} />
             </section>
           )}
 
@@ -771,7 +799,7 @@ export default function LockIn() {
               </div>
             ) : (
               <>
-                <p className="text-white font-medium mb-1">Secure your Brand Day</p>
+                <p className="text-white font-medium mb-1">Secure your {dayName}</p>
                 <p className="text-zinc-400 text-sm min-h-[1.25rem]">{amountCents !== null && (plusGst ? `Investment: $${(amountCents / 110).toLocaleString('en-AU')} + GST ($${(amountCents / 100).toLocaleString('en-AU')} AUD total)` : `Investment: $${(amountCents / 100).toLocaleString('en-AU')} AUD`)}</p>
                 <p className="text-zinc-500 text-sm mt-1 mb-6">
                   Your calendar opens as soon as payment clears and you'll choose your Day
@@ -793,7 +821,12 @@ export default function LockIn() {
                 */}
                 <div id="stripe-checkout" className="-mx-6 w-[calc(100%+3rem)] sm:mx-0 sm:w-full" />
 
-                {!embedded && (
+                {associate && (payFailed || !contactId) && (
+                  <p role="alert" className="text-zinc-300 text-[15px] leading-relaxed">
+                    {contactId ? 'The payment form did not load. Refresh the page, or reply to my email and I will sort it.' : 'This link is missing your personal code. Use the full link from my email.'}
+                  </p>
+                )}
+                {!embedded && !associate && (
                   <div className="flex justify-center">
                     <stripe-buy-button
                       buy-button-id={STRIPE_BUY_BUTTON_ID}
@@ -819,8 +852,9 @@ export default function LockIn() {
                     without your go ahead.
                   </p>
                   <p className="text-zinc-500 text-[13px] leading-relaxed">
-                    If, on the prep call, either of us decides it's not a fit, you'll be fully
-                    refunded.
+                    {associate
+                      ? 'We pay all costs, including travel, venue and filming.'
+                      : "If, on the prep call, either of us decides it's not a fit, you'll be fully refunded."}
                   </p>
                   <p className="text-zinc-300 text-[13.5px] leading-relaxed">
                     All I ask is wholehearted implementation and honest feedback.
@@ -841,7 +875,7 @@ export default function LockIn() {
                 </div>
               )}
               <h2 className="font-display text-xl text-white">
-                {booked ? 'Your date is held' : 'Choose your Brand Day'}
+                {booked ? 'Your date is held' : `Choose your ${dayName}`}
               </h2>
             </div>
 
