@@ -10,7 +10,7 @@ import type { Context } from "https://edge.netlify.com";
 const SITE = "https://authorityengine.com.au";
 const ASSOCIATES = {
   name: "Associates - Authority Engine",
-  title: "Bring us a qualified founder. Make $5,000.",
+  title: "A private invitation",
   desc: "You do not need to sell, pitch, persuade, or manage the sales process. Your role is simply to make a trusted introduction.",
   image: `${SITE}/og-associates.jpg`,
   alt: "Sean at the blackboard on a Strategy Day",
