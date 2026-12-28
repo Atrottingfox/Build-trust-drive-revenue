@@ -109,11 +109,23 @@ export const OFFER: { title: string; lines: string[]; numbered?: boolean; after?
     title: 'When you get paid',
     lines: [
       'You are paid when an approved founder purchases and pays for the Strategy Day.',
-      'We email you the moment their payment clears. Reply with your invoice and we pay it.',
+      'We email you the moment their payment clears. If you chose the $5,000, reply with your invoice and we pay it.',
       'Payment is not for submitting a lead or booking a fit call.',
       'The referral is attributed to the person who makes the first direct introduction.',
       'Founders already in an active conversation with The Authority Engine do not qualify unless agreed in writing beforehand.',
-      'The founder is told you are paid $5,000 if they go ahead.',
+      'The founder is told you receive $5,000, or credit towards your own Strategy Day, if they go ahead.',
+    ],
+  },
+  {
+    title: 'Earning your own Strategy Day',
+    lines: [
+      'Two qualified founders who pay earn you one private, in person Strategy Day for your own business.',
+      'You choose $5,000 or a credit for each founder, before they pay. Once they pay, it is locked.',
+      'A credit cannot be swapped for cash, and cannot be given to someone else.',
+      'It is the standard Strategy Day. Custom consulting, production and extra delivery are not included.',
+      'Your business needs to qualify, and the date depends on calendar availability.',
+      'Use it within 12 months of earning it.',
+      'Travel is agreed with us before you book.',
     ],
   },
   {
@@ -163,6 +175,19 @@ Until then - I'll keep pushing the limit.`,
   ],
 };
 
+/* Sean, 29 Dec: "Two qualified, paid founders should earn one private in-person Strategy Day."
+   Never called free. The rules are in OFFER, "Earning your own Strategy Day". */
+export const REWARD = {
+  head: 'Choose how you get paid',
+  options: [
+    ['$5,000 cash', 'For every qualified founder who becomes a paying client.'],
+    ['Your own Strategy Day', 'Bank a credit instead. Two qualified founders who pay earn you one private, in person Strategy Day for your own business.'],
+  ],
+  note: 'You choose for each founder, before they pay.',
+};
+export type RewardChoice = 'cash' | 'day';
+export const REWARD_LABEL: Record<RewardChoice, string> = { cash: '$5,000 cash', day: 'A credit towards my own Strategy Day' };
+
 /* The hub under the note: one line on what is behind each tab. */
 export const SECTIONS = [
   { tab: 'offer', title: 'The offer', line: 'What the founder gets, how we work, and the terms.' },
@@ -190,7 +215,7 @@ export const PROCESS = [
   { step: 'We reach out.', line: 'One short email from Sean with a link to book the fit call.' },
   { step: 'The fit call.', line: 'You, Sean and them. We work out together whether the day is right.' },
   { step: "If it's right,", line: 'they pay us directly, then choose their date.' },
-  { step: "You're paid.", line: '$5,000 as soon as their payment clears. Send us your invoice and we pay it.' },
+  { step: "You're paid.", line: '$5,000 as soon as their payment clears, or a credit towards your own Strategy Day. For the $5,000, send us your invoice and we pay it.' },
   { step: 'We deliver the Strategy Day.', line: '' },
 ];
 
@@ -210,7 +235,7 @@ export const SUMMARY = [
   { k: 'The problem', v: 'They already have expertise, results, and a killer product. What they typically lack is a clear method for turning that expertise into content that actually creates the right demand.' },
   { k: 'Client investment', v: '$10,000 + GST' },
   { k: 'Delivery', v: 'Authority Engine delivers and manages the Strategy Day.' },
-  { k: 'Your compensation', v: 'You receive $5,000 when the founder pays.' },
+  { k: 'Your compensation', v: 'You receive $5,000 when the founder pays, or bank a credit towards your own Strategy Day.' },
   { k: 'Excluded', v: 'Fixing broken offers, weak fulfilment, building sales processes, and done for you content production.' },
   { k: 'No revenue guarantee', v: 'The day diagnoses the core constraint and produces a clear plan and measurable next steps. It does not guarantee revenue.' },
   { k: 'Costs', v: 'We pay all costs, including travel, venue and filming.' },

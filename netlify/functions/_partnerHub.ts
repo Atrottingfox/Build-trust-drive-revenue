@@ -16,6 +16,13 @@ import { GHL_API, GHL_VERSION, addTags, contactUrl, findOrCreateByEmail, getCont
     c/<GHL contact id>         which submission a booking or payment belongs to
     o/<partner>/<id>           the GHL opportunity id
     h/<partner>/<id>           held for Sean, so no fit call link goes out
+    r/<partner>/<id>           { reward } what the associate chose for this founder
+
+  Sean, 29 Dec: for each founder who pays, the associate takes $5,000 cash or
+  banks one credit. Two credits earn one private Strategy Day for their own
+  business. They choose before the founder pays, then it is locked, so nobody is
+  paid the cash and counts the same founder again. No choice means cash. On a
+  credit, the "commission-paid" stage means the credit has been used.
 
   One key per stage, never one record edited in place: blob reads can be a
   minute old, so two quick updates to one record could lose one of them.
@@ -46,7 +53,10 @@ export type Founder = {
   /* Checklist lines they did not tick. Never blocks a submission. */
   flags: string[];
 };
-export type Row = Founder & { stages: Partial<Record<Stage, string>> };
+export type Reward = "cash" | "day";
+export const CREDITS_FOR_A_DAY = 2;
+export const asReward = (v: unknown): Reward | null => (v === "cash" || v === "day" ? v : null);
+export type Row = Founder & { stages: Partial<Record<Stage, string>>; reward: Reward };
 
 export function hubKey(slug: string): string | null {
   const secret = process.env.INSTALL_EXIT_SECRET;
@@ -73,14 +83,15 @@ export const markTest = <M extends { subject: string; body: string }>(partner: P
 /* The status emails Sean's buttons send the partner (25 Dec: "Automated status updates ...
    This protects trust and removes follow-up work"). Submitted, fit booked and paid
    send from their own events; these four go when Sean presses the button. */
-export function stageEmail(stage: Stage, f: Founder, partner: Partner): { subject: string; body: string } | null {
+export function stageEmail(stage: Stage, f: Founder & { reward?: Reward }, partner: Partner): { subject: string; body: string } | null {
   const hi = `Hi ${first(partner.name)},`;
   const end = [`You can see where everything is up to here:\n${hubLink(partner.slug)}`, "Sean"];
   const mail = (subject: string, line: string) => markTest(partner, { subject, body: [hi, line, ...end].join("\n\n") });
   if (stage === "approved") return mail(`Fit confirmed with ${f.name}`, `After the fit call, ${f.name} is confirmed for the Strategy Day. I'm sending them the payment link now.`);
   if (stage === "declined") return mail(`${f.name}: an update`, `After the fit call, we agreed the Strategy Day is not the right next step for ${f.name} right now. Thank you for the introduction.`);
   if (stage === "delivered") return mail(`${f.company}'s Strategy Day is done`, `We delivered ${f.name}'s Strategy Day. Thank you for the introduction.`);
-  if (stage === "commission-paid") return mail(`Your $5,000 for ${f.company} is paid`, `Your $5,000 commission for introducing ${f.name} has been paid. Thank you.`);
+  /* A used credit is their own Strategy Day, which Sean arranges with them himself. */
+  if (stage === "commission-paid" && f.reward !== "day") return mail(`Your $5,000 for ${f.company} is paid`, `Your $5,000 commission for introducing ${f.name} has been paid. Thank you.`);
   return null;
 }
 
@@ -106,12 +117,14 @@ export async function addFounder(store: Store, data: Omit<Founder, "id" | "at">)
 /* Every submission, newest first. One partner's, or everyone's. */
 export async function listFounders(store: Store, slug?: string): Promise<Row[]> {
   const under = slug ? `${slug}/` : "";
-  const [f, s] = await Promise.all([store.list({ prefix: `f/${under}` }), store.list({ prefix: `s/${under}` })]);
-  const [founders, stages] = await Promise.all([
+  const [f, s, r] = await Promise.all([store.list({ prefix: `f/${under}` }), store.list({ prefix: `s/${under}` }), store.list({ prefix: `r/${under}` })]);
+  const [founders, stages, rewards] = await Promise.all([
     Promise.all(f.blobs.map((b) => store.get(b.key, { type: "json" }) as Promise<Founder | null>)),
     Promise.all(s.blobs.map(async (b) => ({ key: b.key, at: ((await store.get(b.key, { type: "json" })) as any)?.at || "" }))),
+    Promise.all(r.blobs.map(async (b) => [b.key, asReward(((await store.get(b.key, { type: "json" })) as any)?.reward)] as const)),
   ]);
-  const rows = founders.filter((x): x is Founder => !!x).map((x) => ({ ...x, stages: {} }) as Row);
+  const rows = founders.filter((x): x is Founder => !!x)
+    .map((x) => ({ ...x, stages: {}, reward: rewards.find(([k]) => k === `r/${x.partner}/${x.id}`)?.[1] || "cash" }) as Row);
   for (const { key, at } of stages) {
     const [, partner, id, stage] = key.split("/");
     const row = rows.find((r) => r.partner === partner && r.id === id);
@@ -132,19 +145,39 @@ export function statusOf(s: Row["stages"]): string {
 }
 
 export function totals(rows: Row[]) {
-  const n = (f: (s: Row["stages"]) => unknown) => rows.filter((r) => f(r.stages)).length;
+  const n = (f: (s: Row["stages"], cash: boolean) => unknown) => rows.filter((r) => f(r.stages, r.reward === "cash")).length;
   return {
     submitted: rows.length,
     fitCalls: n((s) => s["fit-done"]),
     approved: n((s) => s.approved && !s.declined),
     paid: n((s) => s.paid),
-    owedCents: n((s) => s.paid && !s["commission-paid"]) * PARTNER_PAYOUT_CENTS,
-    commissionPaidCents: n((s) => s["commission-paid"]) * PARTNER_PAYOUT_CENTS,
+    owedCents: n((s, cash) => cash && s.paid && !s["commission-paid"]) * PARTNER_PAYOUT_CENTS,
+    commissionPaidCents: n((s, cash) => cash && s["commission-paid"]) * PARTNER_PAYOUT_CENTS,
+    credits: n((s, cash) => !cash && s.paid && !s["commission-paid"]),
   };
 }
 
 export const setStage = (store: Store, partner: string, id: string, stage: Stage) =>
   store.setJSON(`s/${partner}/${id}/${stage}`, { at: new Date().toISOString() });
+
+export const setReward = (store: Store, partner: string, id: string, reward: Reward) =>
+  store.setJSON(`r/${partner}/${id}`, { reward, at: new Date().toISOString() });
+
+const rewardOf = async (store: Store, partner: string, id: string): Promise<Reward> =>
+  asReward(((await store.get(`r/${partner}/${id}`, { type: "json" })) as any)?.reward) || "cash";
+
+/* For the payment alert: whether this sale owes money or a credit. Any doubt is
+   cash, so a debt is never hidden. */
+export async function hubReward(event: unknown, contactId: string): Promise<Reward> {
+  try {
+    const store = openStore(event);
+    const ref = contactId ? ((await store.get(`c/${contactId}`, { type: "json" })) as { partner: string; id: string } | null) : null;
+    return ref ? await rewardOf(store, ref.partner, ref.id) : "cash";
+  } catch (err) {
+    console.error("partner hub: reward not read", contactId, err);
+    return "cash";
+  }
+}
 
 /* ---------- GoHighLevel opportunity ---------- */
 
@@ -229,7 +262,7 @@ export const founderIntro = (f: Founder, partner: Partner, link: string, self = 
     `Hi ${first(f.name)},`,
     `${partner.name} thinks we may be able to help ${f.company}, so I wanted to introduce myself.`,
     "I'm Sean from The Authority Engine. We run a Strategy Day where we identify and attack the exact constraint stopping viewers turning into buyers.",
-    `So you know, ${first(partner.name)} is paid a $5,000 referral fee if you go ahead with the Strategy Day.`,
+    `So you know, ${first(partner.name)} receives a $5,000 referral fee, or credit towards a Strategy Day of their own, if you go ahead.`,
     `The next step is a short fit call with you, me and ${first(partner.name)}. We'll decide together whether it makes sense, and either side may decline.`,
     `${self ? "If you haven't picked a time yet, do it here" : "Pick a time here"}:\n${link}`,
     "Sean",
@@ -316,19 +349,28 @@ export async function hubPaid(event: unknown, contactId: string): Promise<string
     const partner = PARTNERS.find((p) => p.slug === ref.partner);
     const founder = (await store.get(`f/${ref.partner}/${ref.id}`, { type: "json" })) as Founder | null;
     if (!partner?.email || !founder) return "Marked paid in the Partner Hub. No partner email on file, so tell them yourself.";
+    const reward = await rewardOf(store, ref.partner, ref.id);
+    /* This one counts even if the list is a moment behind. */
+    const credits = reward === "day" ? 1 + (await listFounders(store, ref.partner)).filter((r) => r.id !== ref.id && r.reward === "day" && r.stages.paid && !r.stages["commission-paid"]).length : 0;
+    const earned = credits > 0 && credits % CREDITS_FOR_A_DAY === 0;
     const sent = await sendPartner(
       event,
       partner,
       `${founder.company} has paid for their Strategy Day`,
       [
         `Hi ${first(partner.name)},`,
-        `${founder.name} from ${founder.company} has paid for their Strategy Day. Your $5,000 commission is approved for payment.`,
-        "Reply to this email with your invoice and I'll pay it.",
+        `${founder.name} from ${founder.company} has paid for their Strategy Day.${reward === "cash" ? " Your $5,000 commission is approved for payment." : ""}`,
+        reward === "cash"
+          ? "Reply to this email with your invoice and I'll pay it."
+          : earned
+            ? "That's two credits, so you've earned one private, in person Strategy Day for your own business. Reply to this email and we'll find a date."
+            : "That's one credit towards your own Strategy Day. One more founder who pays, and you've earned it.",
         `You can see it on your page:\n${hubLink(partner.slug)}`,
         "Sean",
       ].join("\n\n"),
     );
-    return sent ? `Marked paid in the Partner Hub and ${partner.name} has been emailed.` : `Marked paid in the Partner Hub. The email to ${partner.name} FAILED, tell them yourself.`;
+    const owed = reward === "day" ? ` They banked a credit${earned ? ", and have now EARNED their own Strategy Day" : ""}.` : "";
+    return sent ? `Marked paid in the Partner Hub and ${partner.name} has been emailed.${owed}` : `Marked paid in the Partner Hub. The email to ${partner.name} FAILED, tell them yourself.${owed}`;
   } catch (err) {
     console.error("partner hub: paid not recorded", contactId, err);
     return "The Partner Hub did NOT record this payment. Mark it paid there by hand.";
@@ -402,6 +444,7 @@ export async function announceFounder(event: unknown, store: Store, partner: Par
     if (!(await sendEmail(event, partner.email, m.subject, m.body))) notes.push(`The confirmation to ${partner.name} did NOT send.`);
   }
 
+  const reward = await rewardOf(store, partner.slug, f.id);
   const url = process.env.SLACK_WEBHOOK_URL;
   const admin = `https://authorityengine.com.au/.netlify/functions/partner-admin?k=${encodeURIComponent(process.env.DECIDE_SECRET || "")}`;
   if (url) {
@@ -413,6 +456,7 @@ export async function announceFounder(event: unknown, store: Store, partner: Par
       f.introMethod ? `*Introducing them by:* ${slackSafe(f.introMethod)}` : "",
       `*Why they may be a fit:* ${slackSafe(f.why)}`,
       f.flags.length ? `*Not ticked on the checklist:* ${slackSafe(f.flags.join(", "))}` : "",
+      reward === "day" ? "*Reward:* a credit towards their own Strategy Day, not $5,000. They can change it until the founder pays." : "",
       hold ? `:warning: *Intro email held:* ${hold}. Decide whether this one counts for ${partner.name}.` : introSent ? "Intro email sent with the fit call link." : "",
       ...notes.map((n) => `:rotating_light: ${n}`),
       `<${admin}|Open partner submissions>${contactId ? ` | <${contactUrl(contactId)}|Open in GoHighLevel>` : ""}`,

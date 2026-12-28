@@ -7,7 +7,7 @@ import LoopVideo from '../components/LoopVideo';
 import { Mark, ROOM, VIDEO_TONE, usePartnersIntro } from '../components/Opener';
 import { ArrowRight, Check as Tick, ChevronDown } from 'lucide-react';
 import { Logo } from '../components/ui/Logo';
-import { CHECKS, CONVERSATION, CONVERSATION_RULES, DAY, FAQ, FOLLOWUP, HANDOFF, HEADLINE, INTRO_METHODS, MEMO, NOTE, OFFER, OPENING, OPENING_HEAD, PROCESS, PROTECT, REPUTATION, ROLE, SECTIONS, SELECTIVE, SUMMARY, WHAT_NEXT_VIDEO } from '../content/partner-hub';
+import { CHECKS, CONVERSATION, CONVERSATION_RULES, DAY, FAQ, FOLLOWUP, HANDOFF, HEADLINE, INTRO_METHODS, MEMO, NOTE, OFFER, OPENING, OPENING_HEAD, PROCESS, PROTECT, REPUTATION, REWARD, REWARD_LABEL, ROLE, type RewardChoice, SECTIONS, SELECTIVE, SUMMARY, WHAT_NEXT_VIDEO } from '../content/partner-hub';
 import { trackCta } from '../lib/track';
 
 /*
@@ -44,22 +44,22 @@ const LINE = 'rgba(63,63,70,0.6)';
 const API = '/.netlify/functions/partner-hub';
 const ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white';
 
-type FounderRow = { id: string; name: string; company: string; at: string; status: string; commission: 'owed' | 'paid' | null };
+type FounderRow = { id: string; name: string; company: string; at: string; status: string; commission: 'owed' | 'paid' | null; reward?: RewardChoice };
 type Hub = {
   name: string;
   line?: string;
   test?: boolean;
-  totals: { submitted: number; fitCalls: number; approved: number; paid: number; owedCents: number; commissionPaidCents: number };
+  totals: { submitted: number; fitCalls: number; approved: number; paid: number; owedCents: number; commissionPaidCents: number; credits?: number };
   founders: FounderRow[];
 };
 
 const DEMO: Hub = {
   name: 'Example Associate',
   line: '',
-  totals: { submitted: 3, fitCalls: 2, approved: 2, paid: 1, owedCents: 500000, commissionPaidCents: 0 },
+  totals: { submitted: 3, fitCalls: 2, approved: 2, paid: 1, owedCents: 500000, commissionPaidCents: 0, credits: 0 },
   founders: [
     { id: '3', name: 'Example Founder C', company: 'Company C', at: '2026-12-22', status: 'Awaiting fit review', commission: null },
-    { id: '2', name: 'Example Founder B', company: 'Company B', at: '2026-12-15', status: 'Approved', commission: null },
+    { id: '2', name: 'Example Founder B', company: 'Company B', at: '2026-12-15', status: 'Approved', commission: null, reward: 'day' },
     { id: '1', name: 'Example Founder A', company: 'Company A', at: '2026-12-08', status: 'Paid', commission: 'owed' },
   ],
 };
@@ -110,6 +110,20 @@ function RoomPicture({ phone, enter, clear }: { phone?: boolean; enter: boolean;
       <div className={box} style={at}><img {...pic} alt="Sean at the blackboard on a Strategy Day, with two founders in the room" className={`${img} room-photo`} /></div>
       <div className={box} style={at} aria-hidden="true"><img {...pic} alt="" className={`${img} room-line`} /></div>
     </>
+  );
+}
+
+/* Full width rows: the name large on the left, what it is on the right. */
+function WideRows({ rows }: { rows: readonly (readonly string[])[] }) {
+  return (
+    <dl className="mt-6 md:mt-10">
+      {rows.map(([k, v]) => (
+        <div key={k} className="border-t border-zinc-700/70 py-6 md:py-7 lg:grid lg:grid-cols-[5fr_7fr] lg:items-baseline lg:gap-10">
+          <dt className="font-display text-[24px] font-bold leading-[1.15] tracking-[-0.03em] text-white [text-wrap:balance] md:text-[28px]">{k}</dt>
+          <dd className="mt-2 text-[17px] leading-[1.5] text-zinc-300 [text-wrap:pretty] first-letter:uppercase md:text-[18px] lg:mt-0">{v}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
@@ -279,7 +293,7 @@ const FIELDS = [
   { k: 'revenue', label: 'Estimated monthly revenue', type: 'text' },
   { k: 'dealSize', label: 'Price of their main product or service', type: 'text' },
 ] as const;
-const EMPTY = { name: '', company: '', website: '', email: '', revenue: '', dealSize: '', why: '', content: '', publishing: '', introMethod: '' };
+const EMPTY = { name: '', company: '', website: '', email: '', revenue: '', dealSize: '', why: '', content: '', publishing: '', introMethod: '', reward: '' as RewardChoice | '' };
 const OPTIONAL_FIELDS = [
   { k: 'content', label: 'Current content support (optional)' },
   { k: 'publishing', label: 'How often they publish (optional)' },
@@ -299,13 +313,15 @@ function SubmitFounder({ slug, hubKey, demo, onSent, yes, clearYes, toChecklist 
     setError('');
     const flags = CHECKS.filter((c) => !yes.includes(c));
     try {
+      let id = `new-${Date.now()}`;
       if (!demo) {
         const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug, key: hubKey, founder: { ...form, flags, permission } }) });
         const d = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(d.error || 'That did not go through. Try again.');
+        if (d.id) id = d.id;
       }
       trackCta('partner-hub-submitted');
-      onSent({ id: `new-${Date.now()}`, name: form.name, company: form.company, at: new Date().toISOString(), status: 'Awaiting fit review', commission: null });
+      onSent({ id, reward: form.reward || 'cash', name: form.name, company: form.company, at: new Date().toISOString(), status: 'Awaiting fit review', commission: null });
       setSent(form.name);
       setForm(EMPTY);
       clearYes();
@@ -363,6 +379,18 @@ function SubmitFounder({ slug, hubKey, demo, onSent, yes, clearYes, toChecklist 
             ))}
           </div>
         </fieldset>
+        <fieldset>
+          <legend className="text-[15px]" style={{ color: SOFT }}>If they go ahead, you would like</legend>
+          <div className="mt-3 flex flex-col">
+            {(['cash', 'day'] as const).map((r) => (
+              <label key={r} className="flex min-h-[48px] cursor-pointer items-center gap-3 text-[17px] font-normal">
+                <input type="radio" required name="reward" value={r} checked={form.reward === r} onChange={() => setForm((s) => ({ ...s, reward: r }))} className={`h-6 w-6 shrink-0 accent-white [color-scheme:dark] ${ring}`} />
+                {REWARD_LABEL[r]}
+              </label>
+            ))}
+          </div>
+          <p className="mt-2 text-[15px]" style={{ color: SOFT }}>You can change this until they pay.</p>
+        </fieldset>
         <label className="flex cursor-pointer items-start gap-4 py-2 text-[17px] font-normal leading-[1.5]">
           <Box required checked={permission} onChange={(e) => setPermission(e.target.checked)} />
           They have given permission for Authority Engine to contact them.
@@ -376,8 +404,30 @@ function SubmitFounder({ slug, hubKey, demo, onSent, yes, clearYes, toChecklist 
 
 /* ---------- status ---------- */
 
-function Status({ hub }: { hub: Hub }) {
+/* What they get for this founder, and the switch until the founder pays. */
+function RewardLine({ f, choose }: { f: FounderRow; choose: (id: string, choice: RewardChoice) => Promise<string> }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  if (f.status === 'Not a fit') return null;
+  const day = f.reward === 'day';
+  if (f.commission) return <p className="text-[15px]" style={{ color: SOFT }}>{day ? (f.commission === 'paid' ? 'Credit used' : 'Credit banked') : `$5,000 ${f.commission}`}</p>;
+  const swap = async () => {
+    setBusy(true);
+    setError(await choose(f.id, day ? 'cash' : 'day'));
+    setBusy(false);
+  };
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 text-[15px]" style={{ color: SOFT }}>
+      <span aria-live="polite">{day ? 'You chose a Strategy Day credit' : 'You chose $5,000 cash'}</span>
+      <button type="button" disabled={busy} onClick={swap} aria-label={`${f.name}: change to ${day ? '$5,000 cash' : 'a Strategy Day credit'}`} className={`inline-flex min-h-[44px] items-center text-white underline underline-offset-4 disabled:opacity-50 ${ring}`}>{busy ? 'Saving' : day ? 'Change to $5,000' : 'Change to a credit'}</button>
+      {error && <p role="alert" className="w-full text-[#FF9C8F]">{error}</p>}
+    </div>
+  );
+}
+
+function Status({ hub, choose }: { hub: Hub; choose: (id: string, choice: RewardChoice) => Promise<string> }) {
   const t = hub.totals;
+  const credits = t.credits || 0;
   const rows: [string, string][] = [
     ['Founders submitted', String(t.submitted)],
     ['Fit calls completed', String(t.fitCalls)],
@@ -385,6 +435,8 @@ function Status({ hub }: { hub: Hub }) {
     ['Paid clients', String(t.paid)],
     ['Commission owed', money(t.owedCents)],
     ['Commission paid', money(t.commissionPaidCents)],
+    ['Credits towards your own Strategy Day', `${credits % 2} of 2`],
+    ...(credits >= 2 ? [['Strategy Days you have earned', String(Math.floor(credits / 2))] as [string, string]] : []),
   ];
   return (
     <div data-clarity-mask="true">
@@ -397,8 +449,9 @@ function Status({ hub }: { hub: Hub }) {
               <div className="min-w-0">
                 <p className="break-words text-[19px] font-semibold md:text-[21px]">{f.name}</p>
                 <p className="break-words text-[15px]" style={{ color: SOFT }}>{f.company}, submitted {day(f.at)}</p>
+                <RewardLine f={f} choose={choose} />
               </div>
-              <p className="shrink-0 text-[17px]">{f.status}{f.commission && <span style={{ color: SOFT }}>, $5,000 {f.commission}</span>}</p>
+              <p className="shrink-0 text-[17px]">{f.status}</p>
             </li>
           ))}
         </ul>
@@ -407,7 +460,7 @@ function Status({ hub }: { hub: Hub }) {
         {rows.map(([k, v]) => (
           <div key={k} className="flex items-baseline justify-between gap-6 py-2.5 text-[17px] font-normal md:text-[19px]">
             <dt style={{ color: SOFT }}>{k}</dt>
-            <dd className="tabular-nums">{v}</dd>
+            <dd className="whitespace-nowrap tabular-nums">{v}</dd>
           </div>
         ))}
       </dl>
@@ -512,6 +565,20 @@ export default function PartnerHub() {
   /* Shown straight away. The server's own list can be a minute behind. */
   const added = (row: FounderRow) =>
     setHub((h) => h && { ...h, founders: [row, ...h.founders], totals: { ...h.totals, submitted: h.totals.submitted + 1 } });
+
+  /* Cash or a credit for one founder. Returns what went wrong, or ''. */
+  const choose = async (id: string, choice: RewardChoice) => {
+    try {
+      if (!demo) {
+        const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug, key, reward: { id, choice } }) });
+        if (!r.ok) return (await r.json().catch(() => ({}))).error || 'That did not save. Try again.';
+      }
+    } catch {
+      return 'That did not save. Check your connection and try again.';
+    }
+    setHub((h) => h && { ...h, founders: h.founders.map((x) => (x.id === id ? { ...x, reward: choice } : x)) });
+    return '';
+  };
 
   const go = (t: Tab) => {
     setTab(t);
@@ -625,14 +692,15 @@ export default function PartnerHub() {
               </div>
               <div className="mx-auto mt-20 max-w-[1248px] md:mt-28">
                 <h3 className={`pb-3 font-display text-[44px] font-extrabold leading-[0.98] tracking-[-0.045em] md:text-7xl ${FADE}`}>They leave with</h3>
-                <dl className="mt-6 md:mt-10">
-                  {DAY.gets.map(([k, v]) => (
-                    <div key={k} className="border-t border-zinc-700/70 py-6 md:py-7 lg:grid lg:grid-cols-[5fr_7fr] lg:items-baseline lg:gap-10">
-                      <dt className="font-display text-[24px] font-bold leading-[1.15] tracking-[-0.03em] text-white [text-wrap:balance] md:text-[28px]">{k}</dt>
-                      <dd className="mt-2 text-[17px] leading-[1.5] text-zinc-300 [text-wrap:pretty] first-letter:uppercase md:text-[18px] lg:mt-0">{v}</dd>
-                    </div>
-                  ))}
-                </dl>
+                <WideRows rows={DAY.gets} />
+              </div>
+            </section>
+
+            <section className="border-t border-zinc-800/60 px-6 py-16 md:py-24 lg:px-8" aria-labelledby="reward">
+              <div className="mx-auto max-w-[1248px]">
+                <h2 id="reward" className={`pb-3 font-display text-[44px] font-extrabold leading-[0.98] tracking-[-0.045em] [text-wrap:balance] md:text-7xl ${FADE}`}>{REWARD.head}</h2>
+                <WideRows rows={REWARD.options} />
+                <p className="border-t border-zinc-700/70 pt-6 text-[17px] font-semibold leading-[1.5] text-white md:pt-7 md:text-[18px]">{REWARD.note}</p>
               </div>
             </section>
 
@@ -841,7 +909,7 @@ export default function PartnerHub() {
         {tab === 'introductions' && (
           <Block id="introductions" first>
             <H2>Your introductions</H2>
-            <Status hub={hub} />
+            <Status hub={hub} choose={choose} />
             <Next onClick={() => go('submit')}>Submit a founder</Next>
           </Block>
         )}

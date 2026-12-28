@@ -139,7 +139,7 @@ export default function PartnerDayApply({ partner, by }: { partner: string; by: 
             {error && <p role="alert" className="text-[16px] text-red-700 md:col-span-2">{error}</p>}
             <div className="text-center md:col-span-2">
               <button type="submit" disabled={busy} className="btn-shine inline-flex min-h-[56px] w-full items-center justify-center rounded-full bg-[#3B7DFF] px-8 text-[16px] font-semibold text-white transition-colors hover:bg-[#2f6be6] disabled:opacity-60 sm:w-auto">{busy ? 'Sending' : 'See available times'}</button>
-              <p className="mt-5 text-[14px] leading-relaxed text-zinc-600">So you know, {by || who.replace(/^T/, 't')} is paid a $5,000 referral fee if you go ahead with the Strategy Day.</p>
+              <p className="mt-5 text-[14px] leading-relaxed text-zinc-600">So you know, {by || who.replace(/^T/, 't')} receives a $5,000 referral fee, or credit towards a Strategy Day of their own, if you go ahead.</p>
             </div>
           </form>
         </>

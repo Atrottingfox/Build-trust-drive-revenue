@@ -12,7 +12,7 @@ vi.mock("@netlify/blobs", () => ({
 }));
 
 import { PARTNERS } from "../netlify/functions/_partners";
-import { hubFitBooked, hubKey, hubPaid } from "../netlify/functions/_partnerHub";
+import { hubFitBooked, hubKey, hubPaid, hubReward } from "../netlify/functions/_partnerHub";
 import { handler as hub } from "../netlify/functions/partner-hub";
 import { handler as apply } from "../netlify/functions/partnerday-apply";
 import { handler as admin } from "../netlify/functions/partner-admin";
@@ -236,6 +236,48 @@ describe("associates Sean adds himself", () => {
     const r: any = await admin({ httpMethod: "POST", queryStringParameters: { k: "wrong" }, body: "associate=add&name=X+Y&email=x%40y.com" } as any, {} as any);
     expect(r.statusCode).toBe(403);
     expect([...mem.keys()].some((k) => k.includes("|p/"))).toBe(false);
+  });
+});
+
+describe("cash or a credit (Sean, 29 Dec)", () => {
+  const choose = async (id: string, choice: string, slug = "jane-citizen") => {
+    const r: any = await hub({ httpMethod: "POST", body: JSON.stringify({ slug, key: hubKey(slug), reward: { id, choice } }) } as any, {} as any);
+    return r.statusCode;
+  };
+  it("is cash unless they say otherwise", async () => {
+    await post();
+    expect((await view()).founders[0].reward).toBe("cash");
+    expect(await hubReward({}, "c1")).toBe("cash");
+    expect(await hubReward({}, "nobody")).toBe("cash");
+  });
+  it("can change until the founder pays, then it is locked", async () => {
+    const { id } = await post();
+    expect(await choose(id, "day", "bob-b")).toBe(400);
+    expect(await choose(id, "both")).toBe(400);
+    expect(await choose(id, "day")).toBe(200);
+    expect(await choose(id, "cash")).toBe(200);
+    await press("approved"); await hubPaid({}, "c1");
+    expect(await choose(id, "day")).toBe(409);
+    expect((await view()).totals).toMatchObject({ owedCents: 500000, credits: 0 });
+  });
+  it("banks a credit with no cash owed, and two earn the day", async () => {
+    await post({ ...founder, reward: "day" });
+    expect(slack()[0]).toContain("credit towards their own Strategy Day");
+    await press("approved"); calls = [];
+    expect(await hubPaid({}, "c1")).toContain("banked a credit");
+    expect(mails()[0].body).toContain("One more founder who pays");
+    expect(mails()[0].body).not.toContain("$5,000");
+    expect((await view()).totals).toMatchObject({ paid: 1, owedCents: 0, commissionPaidCents: 0, credits: 1 });
+    const second = await post({ ...founder, email: "b@lee.co", reward: "day" });
+    mem.set("partner-hub|c/c2", JSON.stringify({ partner: "jane-citizen", id: second.id }));
+    calls = [];
+    expect(await hubPaid({}, "c2")).toContain("EARNED");
+    expect(mails()[0].body).toContain("you've earned one private, in person Strategy Day");
+    expect((await view()).totals.credits).toBe(2);
+    calls = [];
+    expect((await press("commission-paid")).body).toContain("Credit used on their Strategy Day");
+    expect(mails()).toEqual([]);
+    expect((await view()).totals).toMatchObject({ credits: 1, commissionPaidCents: 0 });
   });
 });
 

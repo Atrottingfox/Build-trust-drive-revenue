@@ -1,11 +1,12 @@
 import type { Handler } from "@netlify/functions";
 import { loadPartners } from "./_partners";
-import { addFounder, announceFounder, hubPartner, listFounders, openStore, statusOf, totals } from "./_partnerHub";
+import { addFounder, announceFounder, asReward, hubPartner, listFounders, openStore, setReward, statusOf, totals } from "./_partnerHub";
 
 /*
   The Partner Hub page's data (src/pages/PartnerHub.tsx).
     GET  ?slug&key             that partner's founders and commission
     POST { slug, key, founder }  submit a founder
+    POST { slug, key, reward: { id, choice } }  cash or a credit, until that founder pays
 
   What a submission sets off (Sean, 25 Dec): saved to the Hub, the founder in
   GoHighLevel tagged to the partner, an opportunity, an intro email to the
@@ -50,6 +51,7 @@ const handler: Handler = async (event) => {
           company: r.company,
           at: r.at,
           status: statusOf(r.stages),
+          reward: r.reward,
           commission: r.stages["commission-paid"] ? "paid" : r.stages.paid ? "owed" : null,
         })),
       });
@@ -59,6 +61,16 @@ const handler: Handler = async (event) => {
     const b = JSON.parse(event.body || "{}");
     const partner = hubPartner(b.slug, b.key);
     if (!partner) return json({ error: "This link is not active." }, 403);
+
+    if (b.reward) {
+      const store = openStore(event);
+      const choice = asReward(b.reward.choice);
+      const row = (await listFounders(store, partner.slug)).find((r) => r.id === String(b.reward.id));
+      if (!choice || !row) return json({ error: "That did not save. Load the page again." }, 400);
+      if (row.stages.paid || row.stages.declined) return json({ error: "This one is locked now." }, 409);
+      await setReward(store, partner.slug, row.id, choice);
+      return json({ ok: true });
+    }
 
     const f = {} as Record<keyof typeof FIELDS, string>;
     for (const [k, max] of Object.entries(FIELDS)) f[k as keyof typeof FIELDS] = String(b.founder?.[k] ?? "").trim().slice(0, max);
@@ -73,8 +85,9 @@ const handler: Handler = async (event) => {
     const { founder, earlier } = await addFounder(store, { ...f, ...extra, flags, partner: partner.slug });
     if (!founder) return json({ error: "This founder is already on your page. See Your introductions." }, 409);
 
+    if (asReward(b.founder?.reward) === "day") await setReward(store, partner.slug, founder.id, "day");
     await announceFounder(event, store, partner, founder, earlier);
-    return json({ ok: true });
+    return json({ ok: true, id: founder.id });
   } catch (err) {
     console.error("partner-hub:", err);
     return json({ error: "That did not go through. Try again." }, 500);

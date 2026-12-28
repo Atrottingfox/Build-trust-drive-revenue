@@ -27,6 +27,9 @@ const LABEL: Record<Stage, string> = {
   "commission-paid": "Commission paid",
 };
 
+/* Two credits earn the associate their own Strategy Day (Sean, 29 Dec). */
+const labelFor = (s: Stage, r: Row) => (s === "commission-paid" && r.reward === "day" ? "Credit used on their Strategy Day" : LABEL[s]);
+
 /* The buttons that make sense from here. */
 export function nextStages(s: Row["stages"]): Stage[] {
   if (s.paid) return (["delivered", "commission-paid"] as Stage[]).filter((x) => !s[x]);
@@ -73,7 +76,7 @@ const handler: Handler = async (event) => {
       if (!msg) {
         /* Shown straight away: a fresh list can be up to a minute behind. */
         row.stages[stage] = new Date().toISOString();
-        msg = `${row.name}: ${LABEL[stage]}. Saved.`;
+        msg = `${row.name}: ${labelFor(stage, row)}. Saved.`;
         const partner = PARTNERS.find((p) => p.slug === row.partner);
         const m = partner ? stageEmail(stage, row, partner) : null;
         if (stage === "approved") {
@@ -97,8 +100,8 @@ const handler: Handler = async (event) => {
     const c = contacts.get(`${r.partner}/${r.id}`);
     const partner = PARTNERS.find((p) => p.slug === r.partner)?.name || r.partner;
     const buttons = nextStages(r.stages).map((s) =>
-      `<form method="POST"><input type="hidden" name="partner" value="${esc(r.partner)}"><input type="hidden" name="id" value="${esc(r.id)}"><button class="${s === "approved" ? "go" : ""}" name="stage" value="${s}">${LABEL[s]}</button></form>`).join("");
-    return `<section><h2>${esc(r.name)}, ${esc(r.company)}</h2><p><b>${statusOf(r.stages)}</b>${r.stages.paid ? ` | Commission ${r.stages["commission-paid"] ? "paid" : "owed"}` : ""} | from ${esc(partner)}, ${r.at.slice(0, 10)}</p>
+      `<form method="POST"><input type="hidden" name="partner" value="${esc(r.partner)}"><input type="hidden" name="id" value="${esc(r.id)}"><button class="${s === "approved" ? "go" : ""}" name="stage" value="${s}">${labelFor(s, r)}</button></form>`).join("");
+    return `<section><h2>${esc(r.name)}, ${esc(r.company)}</h2><p><b>${statusOf(r.stages)}</b>${r.reward === "day" ? ` | ${r.stages["commission-paid"] ? "Credit used" : r.stages.paid ? "Credit banked, no cash owed" : "Wants a credit, not cash"}` : r.stages.paid ? ` | Commission ${r.stages["commission-paid"] ? "paid" : "owed"}` : ""} | from ${esc(partner)}, ${r.at.slice(0, 10)}</p>
       <p>${esc(r.email)} | ${esc(r.website)}</p><p>Revenue: ${esc(r.revenue)} | Average deal: ${esc(r.dealSize)}</p><p>Why: ${esc(r.why)}</p>${r.flags?.length ? `<p>Not ticked on the checklist: ${esc(r.flags.join(", "))}</p>` : ""}
       ${c ? `<p><a href="${esc(contactUrl(c))}">Open in GoHighLevel</a></p>` : ""}
       ${c && r.stages.approved && !r.stages.paid && !r.stages.declined ? `<p>Their $10,000 + GST payment link:<br><b>${esc(payLink(c))}</b></p>` : ""}${buttons}</section>`;

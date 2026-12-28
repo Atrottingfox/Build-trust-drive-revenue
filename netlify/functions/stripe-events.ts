@@ -1,7 +1,7 @@
 import type { Handler } from "@netlify/functions";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { GHL_API, GHL_VERSION, getContact, addTags, contactUrl } from "./_ghl";
-import { hubPaid } from "./_partnerHub";
+import { hubPaid, hubReward } from "./_partnerHub";
 
 /*
   What Stripe tells us when no browser is involved.
@@ -242,12 +242,16 @@ const handler: Handler = async (event) => {
         const partnerName = String(obj?.metadata?.partner_name || obj?.metadata?.partner || "").slice(0, 80);
         if (obj?.metadata?.partner_day || obj?.metadata?.partner) {
           const payout = money(Number(obj?.metadata?.partner_payout_cents) || 500000, obj?.currency);
-          await tag(contactId, ["partner-payout-due"]);
+          /* A banked credit owes no cash (Sean, 29 Dec). */
+          const credit = (await hubReward(event, contactId)) === "day";
+          if (!credit) await tag(contactId, ["partner-payout-due"]);
           const hub = obj?.payment_status === "paid" ? await hubPaid(event, contactId) : null;
           await slack(
             [
               `:handshake: *Partner day sale: ${who} paid ${money(obj?.amount_total ?? 0, obj?.currency)}${partnerName ? ` through ${partnerName}` : ""}.*`,
-              partnerName
+              credit
+                ? `${partnerName || "The associate"} chose a Strategy Day credit for this one, so no ${payout} is owed.${link}`
+                : partnerName
                 ? `You owe ${partnerName} ${payout} now the payment has cleared. Tagged partner-payout-due.${link}`
                 : `No partner was named on their application. Find out who sent them: that partner is owed ${payout} now the payment has cleared. Tagged partner-payout-due.${link}`,
               ...(hub ? [hub] : []),
