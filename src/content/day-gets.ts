@@ -12,7 +12,6 @@ export const DAY_GETS: [string, string][] = [
   ['First 30 Day Acquisition Plan', 'with assets, owners, publishing cadence and success metrics'],
 ];
 
-/* Sean, 26 Dec: "founder can book day from 4th jan - one week in future". The date
-   drops off by itself once it has passed. */
-export const dayFrom = (who: 'You' | 'They', now = Date.now()) =>
-  `${now < Date.UTC(2027, 0, 4) ? 'From 4 January, and at least one week ahead.' : 'At least one week ahead.'} ${who} choose the date right after paying.`;
+/* Sean, 29 Dec: "this should just be talking about they get access to the next
+   available slot". No dates on the page. Notice and blocked dates live in Calendly. */
+export const nextSlot = (who: 'You' | 'They') => `${who} get access to the next available slot right after paying.`;

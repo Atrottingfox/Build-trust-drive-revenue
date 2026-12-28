@@ -1,4 +1,4 @@
-import { DAY_GETS, dayFrom } from './day-gets';
+import { DAY_GETS, nextSlot } from './day-gets';
 
 /*
   Every word a partner copies or relies on in the Partner Hub.
@@ -234,6 +234,6 @@ export const FAQ = [
   /* CHECK */ { q: 'Why does it cost $10,000 + GST?', a: 'It compresses six months of trial and error into six hours, for founders already doing $250k a month, where the constraint is costing far more than the day.' },
   { q: 'Do they pay for anything else?', a: 'No. We pay all costs, including travel, venue and filming.' },
   { q: 'When do they pay?', a: "After the fit call. If it's right, we email them the link to pay." },
-  { q: 'How soon can they book their day?', a: dayFrom('They') },
+  { q: 'How soon can they book their day?', a: nextSlot('They') },
   { q: 'Who handles implementation?', a: 'Their existing content resource: an agency, freelancer, or internal creative lead.' },
 ];

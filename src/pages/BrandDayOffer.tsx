@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useState } from 'react';
-import { DAY_GETS, dayFrom } from '../content/day-gets';
+import { DAY_GETS, nextSlot } from '../content/day-gets';
 import LoopVideo from '../components/LoopVideo';
 import { Check, Plus, X } from 'lucide-react';
 import Footer from '../components/Footer';
@@ -149,7 +149,7 @@ const questions = (offer: Offer): [string, string][] => [
   ...(offer.founding ? [] : ([
     ['Is GST included?', 'No. It is $10,000 plus GST, so $11,000 in total.'],
     ['Do I pay for anything else?', 'No. We pay all costs, including travel, venue and filming.'],
-    ['How soon can I book my day?', dayFrom('You')],
+    ['How soon can I book my day?', nextSlot('You')],
   ] as [string, string][])),
   ...((offer.founding ? [
     ['Do I pay when I apply?', "No. Apply first. If it looks like a fit, we email you the link to pay."],
