@@ -222,8 +222,8 @@ const Next = ({ onClick, children }: { onClick: () => void; children: React.Reac
   <button type="button" onClick={onClick} className={`${solid} mt-14 w-full sm:w-auto`}>{children}<ArrowRight aria-hidden="true" className="h-4 w-4" /></button>
 );
 
-/* Sean's own list of who we have helped, same faces and order as the home page. */
-const FACES = [['01', 'Alpha Tradie'], ['06', 'Million Dollar Coach'], ['02', 'Seven Figure Creators'], ['09', 'Laura Higgins'], ['03', 'Remote Sales Institute'], ['11', 'UpScale'], ['05', 'Geronimo'], ['12', 'Undeniable'], ['10', 'CFS Health'], ['07', 'Ecommerce Equation']];
+/* Sean's own list of who we have helped, in the home page order. 29 Dec: Brandon Willington (Where U) in, Morgan Nelson (Dream Out Loud) back in. */
+const FACES = [['01', 'Alpha Tradie'], ['06', 'Million Dollar Coach'], ['02', 'Seven Figure Creators'], ['09', 'Laura Higgins'], ['03', 'Remote Sales Institute'], ['11', 'UpScale'], ['08', 'Dream Out Loud'], ['05', 'Geronimo'], ['13', 'Where U'], ['12', 'Undeniable'], ['10', 'CFS Health'], ['07', 'Ecommerce Equation']];
 const FaceRow = ({ hidden = false }: { hidden?: boolean }) => (
   <ul className="flex shrink-0 items-start" aria-hidden={hidden || undefined}>
     {FACES.map(([f, brand]) => (
