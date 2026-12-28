@@ -94,8 +94,9 @@ export const CHECKS = [
 /* Sean's words, 26 Dec 2026. He wrote it to the founder ("your expertise", "your content").
    The associate reads this page, so those two are "their". */
 export const DAY = {
-  head: 'Compress six months into six focused hours.',
-  line: 'Find the constraint blocking their next $100K in profit from content.',
+  /* Sean, 29 Dec: the outcome is the bold line, the time sits under it. */
+  head: 'Find the constraint blocking their next $100K in profit from content.',
+  line: 'Compress six months into six focused hours.',
   gets: DAY_GETS.map(([k, v]) => [k, v.replace('your content', 'their content')]),
 };
 

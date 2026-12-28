@@ -619,7 +619,7 @@ export default function PartnerHub() {
                 <LoopVideo src="/associates/day-reel.mp4" alt="Sean running Strategy Days with founders and their teams" className="block aspect-video w-full rounded-2xl object-cover object-[50%_30%] lg:aspect-[2.39/1]" />
                 <div>
                   <h2 id="the-day" className={`pb-2 font-display text-[38px] font-extrabold leading-[1.02] tracking-[-0.04em] [text-wrap:balance] md:text-[48px] ${FADE}`}>What you're introducing them to</h2>
-                  <p className="mt-6 text-[20px] font-semibold leading-[1.4] text-white md:text-[24px]">{DAY.head}</p>
+                  <p className="mt-6 text-[20px] font-semibold leading-[1.4] text-white [text-wrap:balance] md:text-[24px]">{DAY.head}</p>
                   <P className="mt-3">{DAY.line}</P>
                 </div>
               </div>
@@ -679,7 +679,7 @@ export default function PartnerHub() {
               <div>
             <Block id="offer" first side>
               <H2>The Strategy Day</H2>
-              <p className="mt-6 text-[20px] font-semibold leading-[1.4] text-white md:text-[24px]">{DAY.head}</p>
+              <p className="mt-6 text-[20px] font-semibold leading-[1.4] text-white [text-wrap:balance] md:text-[24px]">{DAY.head}</p>
               <P className="mt-3">{DAY.line}</P>
               <dl className="mt-10" style={{ borderBottom: `1px solid ${LINE}` }}>
                 {SUMMARY.map((r) => (
