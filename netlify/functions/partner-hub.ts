@@ -1,12 +1,13 @@
 import type { Handler } from "@netlify/functions";
 import { loadPartners } from "./_partners";
-import { addFounder, announceFounder, asReward, hubPartner, listFounders, openStore, setReward, statusOf, totals } from "./_partnerHub";
+import { addFounder, announceFounder, asReward, hubPartner, isVisit, listFounders, openStore, recordVisit, setReward, statusOf, totals } from "./_partnerHub";
 
 /*
   The Partner Hub page's data (src/pages/PartnerHub.tsx).
     GET  ?slug&key             that partner's founders and commission
     POST { slug, key, founder }  submit a founder
     POST { slug, key, reward: { id, choice } }  cash or a credit, until that founder pays
+    POST { slug, key, seen: { visit, what } }  they opened the page, a tab, or copied something
 
   What a submission sets off (Sean, 25 Dec): saved to the Hub, the founder in
   GoHighLevel tagged to the partner, an opportunity, an intro email to the
@@ -61,6 +62,12 @@ const handler: Handler = async (event) => {
     const b = JSON.parse(event.body || "{}");
     const partner = hubPartner(b.slug, b.key);
     if (!partner) return json({ error: "This link is not active." }, 403);
+
+    if (b.seen) {
+      if (!isVisit(b.seen.visit, b.seen.what)) return json({ error: "Not recorded." }, 400);
+      await recordVisit(openStore(event), partner, String(b.seen.visit), String(b.seen.what));
+      return json({ ok: true });
+    }
 
     if (b.reward) {
       const store = openStore(event);

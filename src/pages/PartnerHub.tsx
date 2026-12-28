@@ -44,6 +44,24 @@ const LINE = 'rgba(63,63,70,0.6)';
 const API = '/.netlify/functions/partner-hub';
 const ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white';
 
+/* Tells Sean when an associate opens their page, and what they copy (29 Dec).
+   One visit per browser tab, each thing once. Never gets in the page's way.
+   ?preview on the link leaves his own looks out of the count. */
+let seenBy: { slug: string; key: string } | null = null;
+function seen(what: string) {
+  if (!seenBy) return;
+  try {
+    const visit = sessionStorage.getItem('associates-visit') || Array.from(crypto.getRandomValues(new Uint8Array(8)), (n) => n.toString(16).padStart(2, '0')).join('');
+    sessionStorage.setItem('associates-visit', visit);
+    const mark = `associates-seen-${seenBy.slug}-${what}`;
+    if (sessionStorage.getItem(mark)) return;
+    sessionStorage.setItem(mark, '1');
+    fetch(API, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...seenBy, seen: { visit, what } }) }).catch(() => {});
+  } catch {
+    /* ignore */
+  }
+}
+
 type FounderRow = { id: string; name: string; company: string; at: string; status: string; commission: 'owed' | 'paid' | null; reward?: RewardChoice };
 type Hub = {
   name: string;
@@ -262,6 +280,7 @@ function Copy({ text, label, name }: { text: string; label: string; name: string
   const [state, setState] = useState<'idle' | 'done' | 'failed'>('idle');
   const copy = async () => {
     trackCta(`partner-hub-copy-${name}`);
+    seen(`copy-${name}`);
     try {
       await navigator.clipboard.writeText(text);
       setState('done');
@@ -522,6 +541,12 @@ export default function PartnerHub() {
       .catch(() => setState('failed'));
   }, [demo, slug, key]);
   useEffect(load, [load]);
+  useEffect(() => {
+    if (demo || state !== 'ready') return;
+    seenBy = new URLSearchParams(window.location.search).has('preview') ? null : { slug, key };
+    seen('open');
+    seen(tab);
+  }, [demo, state, slug, key, tab]);
 
   /* The phone menu. Six tabs do not fit a phone, and nobody scrolls sideways. */
   const [menu, setMenu] = useState(false);

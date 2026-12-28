@@ -17,6 +17,7 @@ import { GHL_API, GHL_VERSION, addTags, contactUrl, findOrCreateByEmail, getCont
     o/<partner>/<id>           the GHL opportunity id
     h/<partner>/<id>           held for Sean, so no fit call link goes out
     r/<partner>/<id>           { reward } what the associate chose for this founder
+    v/<partner>/<visit>/<what> the associate's page visits: open, a tab, a copy
 
   Sean, 29 Dec: for each founder who pays, the associate takes $5,000 cash or
   banks one credit. Two credits earn one private Strategy Day for their own
@@ -177,6 +178,61 @@ export async function hubReward(event: unknown, contactId: string): Promise<Rewa
     console.error("partner hub: reward not read", contactId, err);
     return "cash";
   }
+}
+
+/* ---------- visits ---------- */
+
+/* Sean, 29 Dec: "can i track that and get a notification when they go on". He is
+   told when an associate opens their page, and when they copy a script or the
+   founder link. The tabs they looked at are on the admin page. */
+const TAB_NAMES: Record<string, string> = { start: "Start here", offer: "The offer", qualify: "Qualification", scripts: "Scripts", submit: "Submit a founder", introductions: "Your introductions" };
+const COPY_NAMES: Record<string, string> = {
+  "copy-message-1": "Message 1", "copy-message-2": "Message 2", "copy-message-3": "Message 3", "copy-message-3b": "the other Message 3",
+  "copy-group-intro": "the group introduction", "copy-founder-page": "the founder page link", "copy-handoff": "the handoff", "copy-followup": "the follow up",
+};
+export const isVisit = (visit: unknown, what: unknown): boolean =>
+  /^[a-z0-9]{8,24}$/.test(String(visit)) && (what === "open" || Object.hasOwn(TAB_NAMES, String(what)) || Object.hasOwn(COPY_NAMES, String(what)));
+
+/* Once per thing per visit, so a refresh is never a second message. */
+export async function recordVisit(store: Store, partner: Partner, visit: string, what: string): Promise<void> {
+  const key = `v/${partner.slug}/${visit}/${what}`;
+  if (await store.get(key)) return;
+  await store.setJSON(key, { at: new Date().toISOString() });
+  if (what !== "open" && !(what in COPY_NAMES)) return;
+  let text = `:pushpin: ${partner.test ? "*TEST* " : ""}*${partner.name} copied ${COPY_NAMES[what]}*`;
+  if (what === "open") {
+    const { blobs } = await store.list({ prefix: `v/${partner.slug}/` });
+    const n = new Set([visit, ...blobs.map((b) => b.key.split("/")[2])]).size;
+    text = `:eyes: ${partner.test ? "*TEST* " : ""}*${partner.name} ${n === 1 ? "opened their associates page for the first time" : "is back on their associates page"}*${n === 1 ? "" : `\nVisit ${n}.`}`;
+  }
+  const url = process.env.SLACK_WEBHOOK_URL;
+  if (!url) return;
+  await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) })
+    .then((r) => { if (!r.ok) console.error("partner hub: Slack refused a visit", r.status); })
+    .catch((err) => console.error("partner hub: Slack failed on a visit", err));
+}
+
+/* For the admin page: how often, when last, and what they looked at or copied. */
+export async function visitSummary(store: Store): Promise<Map<string, string>> {
+  const { blobs } = await store.list({ prefix: "v/" });
+  const by = new Map<string, { visits: Set<string>; whats: Set<string>; opens: string[] }>();
+  for (const { key } of blobs) {
+    const [, slug, visit, what] = key.split("/");
+    const x = by.get(slug) || { visits: new Set<string>(), whats: new Set<string>(), opens: [] };
+    x.visits.add(visit); x.whats.add(what);
+    if (what === "open") x.opens.push(key);
+    by.set(slug, x);
+  }
+  const out = new Map<string, string>();
+  await Promise.all([...by].map(async ([slug, x]) => {
+    const ats = await Promise.all(x.opens.map(async (k) => ((await store.get(k, { type: "json" })) as any)?.at || ""));
+    const last = ats.sort().pop();
+    const when = last ? new Date(last).toLocaleString("en-AU", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Australia/Brisbane" }) : "";
+    const named = (names: Record<string, string>) => Object.keys(names).filter((k) => x.whats.has(k)).map((k) => names[k]).join(", ");
+    const copied = named(COPY_NAMES);
+    out.set(slug, `Opened ${x.visits.size} ${x.visits.size === 1 ? "time" : "times"}${when ? `, last ${when} Brisbane time` : ""}. Looked at: ${named(TAB_NAMES) || "nothing yet"}.${copied ? ` Copied: ${copied}.` : ""}`);
+  }));
+  return out;
 }
 
 /* ---------- GoHighLevel opportunity ---------- */

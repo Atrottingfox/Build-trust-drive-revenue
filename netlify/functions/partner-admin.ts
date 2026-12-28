@@ -2,7 +2,7 @@ import type { Handler } from "@netlify/functions";
 import { timingSafeEqual } from "node:crypto";
 import { addTags, contactUrl, findOrCreateByEmail, getTags, removeTags } from "./_ghl";
 import { PARTNERS, PARTNER_DAY_TAG, loadPartners, partnerTag, putPartner, type Partner } from "./_partners";
-import { STAGES, hubLink, listFounders, founderApproved, moveOpportunity, openStore, payLink, setStage, stageEmail, statusOf, type Row, type Stage } from "./_partnerHub";
+import { STAGES, hubLink, listFounders, founderApproved, moveOpportunity, openStore, payLink, setStage, stageEmail, statusOf, visitSummary, type Row, type Stage } from "./_partnerHub";
 import { sendEmail } from "./_gmail";
 
 /*
@@ -107,7 +107,8 @@ const handler: Handler = async (event) => {
       ${c && r.stages.approved && !r.stages.paid && !r.stages.declined ? `<p>Their $10,000 + GST payment link:<br><b>${esc(payLink(c))}</b></p>` : ""}${buttons}</section>`;
   }).join("");
 
-  const links = PARTNERS.map((p) => `<p><b>${esc(p.name)}</b>${p.test ? " (test)" : ""}<br>${esc(p.email || "No email on file")}<br>${esc(hubLink(p.slug))}</p><form method="POST"><input type="hidden" name="slug" value="${esc(p.slug)}"><button name="associate" value="${p.test ? "live" : "test"}">${p.test ? "Test is done, make it real" : "Make this a test"}</button></form>`).join("");
+  const seen = await visitSummary(store).catch(() => new Map<string, string>());
+  const links = PARTNERS.map((p) => `<p><b>${esc(p.name)}</b>${p.test ? " (test)" : ""}<br>${esc(p.email || "No email on file")}<br>${esc(hubLink(p.slug))}</p><p>${esc(seen.get(p.slug) || "Not opened yet.")}</p><form method="POST"><input type="hidden" name="slug" value="${esc(p.slug)}"><button name="associate" value="${p.test ? "live" : "test"}">${p.test ? "Test is done, make it real" : "Make this a test"}</button></form>`).join("");
   const add = `<section><h2>Add an associate</h2><p>This makes their private link. It does not email them, so send them the link and the password: Chosen.</p><form method="POST" class="add"><label>Full name<input name="name" required maxlength="80"></label><label>Email<input name="email" type="email" required maxlength="200"></label><label>A personal line for their letter (optional)<input name="line" maxlength="300"></label><label class="tick"><input type="checkbox" name="test" value="1"> This is a test</label><button class="go" name="associate" value="add">Add them</button></form></section>`;
   return html(`<h1>Partner submissions</h1>${msg ? `<p class="msg" role="status">${esc(msg)}</p>` : ""}${list || "<section><p>No founders submitted yet.</p></section>"}<section><h2>Partner links</h2>${links || "<p>No partners added yet.</p>"}</section>${add}`);
 };

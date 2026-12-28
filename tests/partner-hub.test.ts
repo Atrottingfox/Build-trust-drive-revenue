@@ -239,6 +239,32 @@ describe("associates Sean adds himself", () => {
   });
 });
 
+describe("visits (Sean, 29 Dec)", () => {
+  const see = async (what: string, visit = "aaaaaaaa1", key = hubKey("jane-citizen")) => {
+    const r: any = await hub({ httpMethod: "POST", body: JSON.stringify({ slug: "jane-citizen", key, seen: { visit, what } }) } as any, {} as any);
+    return r.statusCode;
+  };
+  it("tells Sean once per visit, and when a script is copied, not every tab", async () => {
+    await see("open"); await see("open"); await see("scripts"); await see("copy-message-1");
+    expect(slack()).toHaveLength(2);
+    expect(slack()[0]).toContain("Jane Citizen opened their associates page for the first time");
+    expect(slack()[1]).toContain("copied Message 1");
+    await see("open", "bbbbbbbb2");
+    expect(slack()[2]).toContain("Visit 2.");
+    const r: any = await admin({ httpMethod: "GET", queryStringParameters: { k: "s3cret" } } as any, {} as any);
+    expect(r.body).toContain("Opened 2 times");
+    expect(r.body).toContain("Looked at: Scripts. Copied: Message 1.");
+    expect(r.body).toContain("Not opened yet.");
+  });
+  it("ignores anybody without the key, and anything it does not know", async () => {
+    expect(await see("open", "aaaaaaaa1", "wrong")).toBe(403);
+    expect(await see("copy-<b>")).toBe(400);
+    expect(await see("toString")).toBe(400);
+    expect(await see("open", "../x")).toBe(400);
+    expect(slack()).toEqual([]);
+  });
+});
+
 describe("cash or a credit (Sean, 29 Dec)", () => {
   const choose = async (id: string, choice: string, slug = "jane-citizen") => {
     const r: any = await hub({ httpMethod: "POST", body: JSON.stringify({ slug, key: hubKey(slug), reward: { id, choice } }) } as any, {} as any);
