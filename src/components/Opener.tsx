@@ -247,6 +247,8 @@ export function SiteOpener() {
 const PARTNERS_KEY = 'ae_opener_partners';
 export const isPartnersPath = (pathname: string) => /^\/(partners|associates)(\/|$)/i.test(pathname);
 
+export const ROOM = { wide: '/associates/room.jpg?v=3', phone: '/associates/room-phone.jpg?v=3' };
+
 /* Whether it is covering the page, so the page can hold its own opening until it lifts. */
 let partnersIntro = false;
 export const usePartnersIntro = () => useSyncExternalStore(subscribe, () => partnersIntro);
@@ -265,6 +267,9 @@ export function PartnersOpener() {
       }
     };
     partnersIntro = play();
+    /* The opening photo starts downloading now, behind the password and the
+       opener, so it is there when the page is. */
+    if (isPartnersPath(pathname)) new Image().src = window.matchMedia('(min-width: 1024px)').matches ? ROOM.wide : ROOM.phone;
     return partnersIntro;
   });
 

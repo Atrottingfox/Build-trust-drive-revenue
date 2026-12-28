@@ -4,7 +4,7 @@ import { useParams } from 'react-router-dom';
 import SEO from '../components/SEO';
 import ScrollLetter from '../components/ScrollLetter';
 import LoopVideo from '../components/LoopVideo';
-import { Mark, VIDEO_TONE, usePartnersIntro } from '../components/Opener';
+import { Mark, ROOM, VIDEO_TONE, usePartnersIntro } from '../components/Opener';
 import { ArrowRight, Check as Tick, ChevronDown } from 'lucide-react';
 import { Logo } from '../components/ui/Logo';
 import { CHECKS, CONVERSATION, CONVERSATION_RULES, DAY, FAQ, FOLLOWUP, HANDOFF, HEADLINE, INTRO_METHODS, MEMO, NOTE, OFFER, OPENING, OPENING_HEAD, PROCESS, PROTECT, REPUTATION, ROLE, SECTIONS, SELECTIVE, SUMMARY, WHAT_NEXT_VIDEO } from '../content/partner-hub';
@@ -89,19 +89,21 @@ function Block({ children, id, first, side }: { children: React.ReactNode; id?: 
    twice: once cut to the line, once to everything right of it. They overlap a
    little, and "lighten" makes the overlap invisible. Waits for the file, so a
    slow connection still sees it. Movement is in index.css. */
-function RoomPicture({ phone, enter }: { phone?: boolean; enter: boolean }) {
+function RoomPicture({ phone, enter, clear }: { phone?: boolean; enter: boolean; clear: boolean }) {
   const [here, setHere] = useState(false);
+  /* Arrived after the opener had gone: nothing left to wait for. */
+  const [late, setLate] = useState(false);
   const pic = {
-    src: phone ? '/associates/room-phone.jpg?v=3' : '/associates/room.jpg?v=3',
+    src: phone ? ROOM.phone : ROOM.wide,
     width: phone ? 1600 : 3200,
     height: phone ? 1222 : 2000,
-    onLoad: () => setHere(true),
+    onLoad: () => { if (!here) setLate(clear); setHere(true); },
     onError: () => setHere(true),
   };
   const at = phone ? { left: '12%', translate: '-12% 0' } : { right: 0 };
   /* The blend sits on the outside and the movement on the inside. Both on one
      element left a bright streak down the photo while it faded in. */
-  const box = `absolute top-0 h-full mix-blend-lighten ${phone ? 'room-phone aspect-[1600/1222]' : 'room-wide aspect-[1.6]'}`;
+  const box = `absolute top-0 h-full mix-blend-lighten ${late ? '[--hold:0ms]' : ''} ${phone ? 'room-phone aspect-[1600/1222]' : 'room-wide aspect-[1.6]'}`;
   const img = `block h-full w-full ${enter ? (here ? 'is-in' : 'opacity-0') : ''}`;
   return (
     <>
@@ -446,6 +448,12 @@ export default function PartnerHub() {
   /* If the logo opener is over the page, wait for it, then for its blur to clear. */
   const intro = usePartnersIntro();
   const [held] = useState(intro);
+  const [clear, setClear] = useState(!intro);
+  useEffect(() => {
+    if (intro) return;
+    const t = setTimeout(() => setClear(true), 800);
+    return () => clearTimeout(t);
+  }, [intro]);
   const [yes, setYes] = useState<string[]>([]);
 
   const load = useCallback(() => {
@@ -563,10 +571,10 @@ export default function PartnerHub() {
             {/* The picture is black where there is no room, so "lighten" lets the page colour through. */}
             <section className={`relative overflow-hidden lg:h-[min(calc(100svh-72px),64vw)] lg:min-h-[600px] ${intro ? 'hero-wait' : ''} ${held ? '[--hold:800ms]' : ''}`}>
               <div className="relative aspect-[4/5] max-h-[72svh] w-full overflow-hidden lg:hidden">
-                <RoomPicture phone enter={enter} />
+                <RoomPicture phone enter={enter} clear={clear} />
                 <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent via-55% to-[#09090b]" />
               </div>
-              <div className="absolute inset-0 hidden lg:block"><RoomPicture enter={enter} /></div>
+              <div className="absolute inset-0 hidden lg:block"><RoomPicture enter={enter} clear={clear} /></div>
               <div className="relative mx-auto flex h-full max-w-[1312px] -mt-24 flex-col justify-center px-6 pb-16 lg:mt-0 lg:px-8 lg:pb-[13vh] lg:pt-0">
                 <h1 className={`${enter ? 'hero-text' : ''} font-display text-[11.4vw] font-extrabold leading-[1] tracking-[-0.045em] sm:text-[60px] lg:text-[clamp(42px,4.3vw,72px)]`}>
                   {HEADLINE.map((l) => <span key={l} className="-mb-[0.12em] block max-w-[9.5em] pb-[0.12em] text-white [text-wrap:balance]">{l}</span>)}
