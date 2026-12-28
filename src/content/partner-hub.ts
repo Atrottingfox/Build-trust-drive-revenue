@@ -95,7 +95,7 @@ export const CHECKS = [
    The associate reads this page, so those two are "their". */
 export const DAY = {
   head: 'Compress six months into six focused hours.',
-  line: 'In one day, we identify and attack the exact constraint stopping their expertise from turning viewers into presold buyers.',
+  line: 'Find the constraint blocking their next $100K in profit from content.',
   gets: DAY_GETS.map(([k, v]) => [k, v.replace('your content', 'their content')]),
 };
 

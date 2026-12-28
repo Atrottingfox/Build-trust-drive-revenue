@@ -56,10 +56,11 @@ const CTA = 'Apply for your Strategy Day'; /* his /strategyday wording, 11 Dec *
   with Scale". Its own address, application source and price ($10,000, partner
   sells at $10k), no founding count. /brandday renders exactly as before.
 */
-export type Offer = { applyLink: string; price: string; tag: string; founding: boolean; path: string };
+export type Offer = { applyLink: string; price: string; tag: string; founding: boolean; path: string; line: string };
 /* Straight to /builder, as /strategyday does (/apply redirects there). */
-const DIRECT: Offer = { applyLink: '/builder?src=brandday', price: '$5,000 AUD', tag: 'brandday', founding: true, path: '/brandday' };
-export const PARTNER_DAY: Offer = { applyLink: '#fit-call', price: '$10,000 AUD + GST', tag: 'partnerday', founding: false, path: '/partnerday' };
+const DIRECT: Offer = { applyLink: '/builder?src=brandday', price: '$5,000 AUD', tag: 'brandday', founding: true, path: '/brandday', line: 'In one day, we identify and attack the exact constraint stopping viewers turning into buyers.' };
+/* Sean, 29 Dec: his subhead, on the associates path only for now. */
+export const PARTNER_DAY: Offer = { applyLink: '#fit-call', price: '$10,000 AUD + GST', tag: 'partnerday', founding: false, path: '/partnerday', line: 'Find the constraint blocking your next $100K in profit from content.' };
 const OfferCtx = React.createContext<Offer>(DIRECT);
 
 
@@ -256,7 +257,7 @@ export default function BrandDayOffer({ offer = DIRECT, apply }: { offer?: Offer
     <div className="min-h-screen bg-[#F7F6F3] text-zinc-900">
       <SEO
         title="Strategy Day"
-        description={`Compress six months into six hours. In one day, we identify and attack the exact constraint stopping viewers turning into buyers. ${offer.price}.`}
+        description={`Compress six months into six hours. ${offer.line} ${offer.price}.`}
         path={offer.path}
         noIndex
       />
@@ -269,7 +270,7 @@ export default function BrandDayOffer({ offer = DIRECT, apply }: { offer?: Offer
             {/* Sean, 11 Dec: "just say compress six months into six hours". */}
             <h1 className="font-display text-[38px] md:text-6xl font-extrabold tracking-[-0.04em] leading-[1.04] text-zinc-900 max-w-4xl mx-auto mt-4 [text-wrap:balance]">Compress six months into six hours.</h1>
             {/* Sean, 11 Dec, his line. */}
-            <p className="text-zinc-600 text-lg md:text-xl leading-relaxed mt-6 max-w-2xl mx-auto">In one day, we identify and attack the exact constraint stopping viewers turning into buyers.</p>
+            <p className="text-zinc-600 text-lg md:text-xl leading-relaxed mt-6 max-w-2xl mx-auto [text-wrap:balance]">{offer.line}</p>
             <div className="mt-10 text-left">
               <VslPlayer
                 src="/strategy-day/walkthrough.mp4"
