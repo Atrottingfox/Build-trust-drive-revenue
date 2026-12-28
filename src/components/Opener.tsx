@@ -247,18 +247,33 @@ export function SiteOpener() {
 const PARTNERS_KEY = 'ae_opener_partners';
 export const isPartnersPath = (pathname: string) => /^\/(partners|associates)(\/|$)/i.test(pathname);
 
+/* Whether it is covering the page, so the page can hold its own opening until it lifts. */
+let partnersIntro = false;
+export const usePartnersIntro = () => useSyncExternalStore(subscribe, () => partnersIntro);
+
 export function PartnersOpener() {
   const { pathname, search } = useLocation();
   const reduce = useReducedMotion();
   const [show, setShow] = useState(() => {
-    if (reduce || !isPartnersPath(pathname)) return false;
-    if (new URLSearchParams(search).has('intro')) return true;
-    try {
-      return localStorage.getItem(PARTNERS_KEY) !== '1';
-    } catch {
-      return false;
-    }
+    const play = () => {
+      if (reduce || !isPartnersPath(pathname)) return false;
+      if (new URLSearchParams(search).has('intro')) return true;
+      try {
+        return localStorage.getItem(PARTNERS_KEY) !== '1';
+      } catch {
+        return false;
+      }
+    };
+    partnersIntro = play();
+    return partnersIntro;
   });
+
+  useEffect(() => {
+    if (partnersIntro !== show) {
+      partnersIntro = show;
+      emit();
+    }
+  }, [show]);
 
   useEffect(() => {
     if (!show) return;

@@ -159,3 +159,19 @@
 }
 /* The stamp's perforated edge. */
 .stamp { mask: conic-gradient(#000 0 0) content-box, radial-gradient(circle at center, #000 3px, transparent 3.4px) 0 0 / 9px 9px round; -webkit-mask: conic-gradient(#000 0 0) content-box, radial-gradient(circle at center, #000 3px, transparent 3.4px) 0 0 / 9px 9px round; filter: drop-shadow(0 1px 2px rgba(0,0,0,.25)); }
+
+/* The opening of /associates (Sean, 29 Dec): the line slices in, then the photo
+   and the words float in on their own. The corners below follow the line in each
+   picture, so a new picture needs new corners. */
+.room-wide { --t1: 50.4%; --t2: 51.4%; --b1: 28.9%; --b2: 31.9%; }
+.room-phone { --t1: 17.6%; --t2: 20%; --b1: -8.6%; --b2: -5.4%; }
+.room-line { clip-path: polygon(var(--t1) 0, var(--t2) 0, var(--b2) 100%, var(--b1) 100%); }
+.room-photo { clip-path: polygon(calc(var(--t2) - 0.3%) 0, 100% 0, 100% 100%, calc(var(--b2) - 0.3%) 100%); }
+@keyframes room-slice { from { clip-path: polygon(var(--t1) 0, var(--t2) 0, var(--t2) 0, var(--t1) 0); } }
+@keyframes room-float { from { opacity: 0; transform: translate3d(18px, 0, 0); } }
+@keyframes hero-float { from { opacity: 0; transform: translate3d(0, 12px, 0); } }
+.room-line.is-in { animation: room-slice 0.9s cubic-bezier(0.65, 0, 0.2, 1) var(--hold, 0s) backwards; }
+.room-photo.is-in { animation: room-float 1.5s cubic-bezier(0.22, 1, 0.36, 1) calc(0.5s + var(--hold, 0s)) backwards; }
+.hero-text { animation: hero-float 1.2s cubic-bezier(0.22, 1, 0.36, 1) calc(0.8s + var(--hold, 0s) + var(--late, 0s)) backwards; }
+.hero-wait .room-line, .hero-wait .room-photo, .hero-wait .hero-text { animation: none !important; opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .room-line.is-in, .room-photo.is-in, .hero-text { animation: none; } }

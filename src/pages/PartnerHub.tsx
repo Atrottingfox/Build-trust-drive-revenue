@@ -4,7 +4,7 @@ import { useParams } from 'react-router-dom';
 import SEO from '../components/SEO';
 import ScrollLetter from '../components/ScrollLetter';
 import LoopVideo from '../components/LoopVideo';
-import { Mark, VIDEO_TONE } from '../components/Opener';
+import { Mark, VIDEO_TONE, usePartnersIntro } from '../components/Opener';
 import { ArrowRight, Check as Tick, ChevronDown } from 'lucide-react';
 import { Logo } from '../components/ui/Logo';
 import { CHECKS, CONVERSATION, CONVERSATION_RULES, DAY, FAQ, FOLLOWUP, HANDOFF, HEADLINE, INTRO_METHODS, MEMO, NOTE, OFFER, OPENING, OPENING_HEAD, PROCESS, PROTECT, REPUTATION, ROLE, SECTIONS, SELECTIVE, SUMMARY, WHAT_NEXT_VIDEO } from '../content/partner-hub';
@@ -81,6 +81,33 @@ function Block({ children, id, first, side }: { children: React.ReactNode; id?: 
         {children}
       </motion.div>
     </section>
+  );
+}
+
+/* The opening picture (Sean, 29 Dec: "the line down the middle slice in, with the
+   photo and text float in separately but make it super subtle"). One file shown
+   twice: once cut to the line, once to everything right of it. They overlap a
+   little, and "lighten" makes the overlap invisible. Waits for the file, so a
+   slow connection still sees it. Movement is in index.css. */
+function RoomPicture({ phone, enter }: { phone?: boolean; enter: boolean }) {
+  const [here, setHere] = useState(false);
+  const pic = {
+    src: phone ? '/associates/room-phone.jpg?v=3' : '/associates/room.jpg?v=3',
+    width: phone ? 1600 : 3200,
+    height: phone ? 1222 : 2000,
+    onLoad: () => setHere(true),
+    onError: () => setHere(true),
+  };
+  const at = phone ? { left: '12%', translate: '-12% 0' } : { right: 0 };
+  /* The blend sits on the outside and the movement on the inside. Both on one
+     element left a bright streak down the photo while it faded in. */
+  const box = `absolute top-0 h-full mix-blend-lighten ${phone ? 'room-phone aspect-[1600/1222]' : 'room-wide aspect-[1.6]'}`;
+  const img = `block h-full w-full ${enter ? (here ? 'is-in' : 'opacity-0') : ''}`;
+  return (
+    <>
+      <div className={box} style={at}><img {...pic} alt="Sean at the blackboard on a Strategy Day, with two founders in the room" className={`${img} room-photo`} /></div>
+      <div className={box} style={at} aria-hidden="true"><img {...pic} alt="" className={`${img} room-line`} /></div>
+    </>
   );
 }
 
@@ -414,6 +441,11 @@ export default function PartnerHub() {
     const h = typeof window !== 'undefined' ? window.location.hash.slice(1) : '';
     return (TABS.find(([t]) => t === h)?.[0] as Tab) || 'start';
   });
+  /* The opening moves once a visit, not every time they come back to Start here. */
+  const [enter, setEnter] = useState(true);
+  /* If the logo opener is over the page, wait for it, then for its blur to clear. */
+  const intro = usePartnersIntro();
+  const [held] = useState(intro);
   const [yes, setYes] = useState<string[]>([]);
 
   const load = useCallback(() => {
@@ -475,6 +507,7 @@ export default function PartnerHub() {
 
   const go = (t: Tab) => {
     setTab(t);
+    if (t !== 'start') setEnter(false);
     setMenu(false);
     window.history.replaceState(null, '', `#${t}`);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -528,16 +561,20 @@ export default function PartnerHub() {
         {tab === 'start' && (
           <>
             {/* The picture is black where there is no room, so "lighten" lets the page colour through. */}
-            <section className="relative overflow-hidden lg:h-[min(calc(100svh-72px),64vw)] lg:min-h-[600px]">
-              <img src="/associates/room-phone.jpg?v=3" alt="Sean at the blackboard on a Strategy Day, with two founders in the room" width={1600} height={1222} className="block aspect-[4/5] max-h-[72svh] w-full object-cover object-[12%_50%] mix-blend-lighten lg:hidden" />
-              <div aria-hidden="true" className="absolute inset-x-0 top-0 aspect-[4/5] max-h-[72svh] bg-gradient-to-b from-transparent via-transparent via-55% to-[#09090b] lg:hidden" />
-              <img src="/associates/room.jpg?v=3" alt="Sean at the blackboard on a Strategy Day, with two founders in the room" width={3200} height={2000} className="absolute right-0 top-0 hidden h-full w-auto max-w-none mix-blend-lighten lg:block" />
+            <section className={`relative overflow-hidden lg:h-[min(calc(100svh-72px),64vw)] lg:min-h-[600px] ${intro ? 'hero-wait' : ''} ${held ? '[--hold:800ms]' : ''}`}>
+              <div className="relative aspect-[4/5] max-h-[72svh] w-full overflow-hidden lg:hidden">
+                <RoomPicture phone enter={enter} />
+                <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent via-55% to-[#09090b]" />
+              </div>
+              <div className="absolute inset-0 hidden lg:block"><RoomPicture enter={enter} /></div>
               <div className="relative mx-auto flex h-full max-w-[1312px] -mt-24 flex-col justify-center px-6 pb-16 lg:mt-0 lg:px-8 lg:pb-[13vh] lg:pt-0">
-                <h1 className="font-display text-[11.4vw] font-extrabold leading-[1] tracking-[-0.045em] sm:text-[60px] lg:text-[clamp(42px,4.3vw,72px)]">
+                <h1 className={`${enter ? 'hero-text' : ''} font-display text-[11.4vw] font-extrabold leading-[1] tracking-[-0.045em] sm:text-[60px] lg:text-[clamp(42px,4.3vw,72px)]`}>
                   {HEADLINE.map((l) => <span key={l} className="-mb-[0.12em] block max-w-[9.5em] pb-[0.12em] text-white [text-wrap:balance]">{l}</span>)}
                 </h1>
-                <P className="mt-5 hidden max-w-[380px] lg:block">{ROLE}</P>
-                <button type="button" onClick={() => go('qualify')} className={`${solid} mt-7 w-full sm:w-auto sm:self-start lg:mt-9`}>I have a founder in mind<ArrowRight aria-hidden="true" className="h-4 w-4" /></button>
+                <P className={`${enter ? 'hero-text [--late:120ms]' : ''} mt-5 hidden max-w-[380px] lg:block`}>{ROLE}</P>
+                <div className={`${enter ? 'hero-text [--late:240ms]' : ''} mt-7 lg:mt-9`}>
+                  <button type="button" onClick={() => go('qualify')} className={`${solid} w-full sm:w-auto`}>I have a founder in mind<ArrowRight aria-hidden="true" className="h-4 w-4" /></button>
+                </div>
               </div>
             </section>
 
@@ -578,9 +615,16 @@ export default function PartnerHub() {
                   <P className="mt-3">{DAY.line}</P>
                 </div>
               </div>
-              <div className="mx-auto mt-14 grid max-w-[1248px] gap-6 md:mt-20 lg:grid-cols-[4fr_8fr] lg:gap-16">
-                <h3 className="font-display text-[30px] font-extrabold leading-[1.05] tracking-[-0.04em] md:text-[40px] lg:sticky lg:top-[112px] lg:self-start">They leave with</h3>
-                <DayGets />
+              <div className="mx-auto mt-20 max-w-[1248px] md:mt-28">
+                <h3 className={`pb-3 font-display text-[44px] font-extrabold leading-[0.98] tracking-[-0.045em] md:text-7xl ${FADE}`}>They leave with</h3>
+                <dl className="mt-6 md:mt-10">
+                  {DAY.gets.map(([k, v]) => (
+                    <div key={k} className="border-t border-zinc-700/70 py-6 md:py-7 lg:grid lg:grid-cols-[5fr_7fr] lg:items-baseline lg:gap-10">
+                      <dt className="font-display text-[24px] font-bold leading-[1.15] tracking-[-0.03em] text-white [text-wrap:balance] md:text-[28px]">{k}</dt>
+                      <dd className="mt-2 text-[17px] leading-[1.5] text-zinc-300 [text-wrap:pretty] first-letter:uppercase md:text-[18px] lg:mt-0">{v}</dd>
+                    </div>
+                  ))}
+                </dl>
               </div>
             </section>
 
