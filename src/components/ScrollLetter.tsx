@@ -98,8 +98,11 @@ export default function ScrollLetter({ name, children }: { name: string; childre
   if (reduce) return <div className="mx-auto max-w-[760px] px-5 py-16 md:py-24">{letter}</div>;
 
   const place = { top: 'var(--m)', height: 'var(--h)', y: drop, x: '-50%' };
+  /* The envelope sits low on the screen so the flap has room to open. --gap is the space
+     above it: the section is pulled up over the one before, so there is no empty screen
+     (Sean, 29 Dec). It lets clicks and hovers through to what is under it. */
   return (
-    <div ref={wrap} className="scroll-letter relative" style={{ ['--w' as string]: 'min(760px, 92vw, 74vh)', ['--h' as string]: 'calc(var(--w) * 0.625)', ['--m' as string]: 'calc(60vh - var(--h) / 2)' }}>
+    <div ref={wrap} className="scroll-letter pointer-events-none relative [--gap:64px] md:[--gap:96px]" style={{ marginTop: 'calc(var(--gap) - var(--m))', ['--w' as string]: 'min(760px, 92vw, 74vh)', ['--h' as string]: 'calc(var(--w) * 0.625)', ['--m' as string]: 'calc(60vh - var(--h) / 2)' }}>
       <div aria-hidden="true" className="pointer-events-none sticky top-0 z-0 h-screen overflow-hidden">
         <motion.div className="absolute left-1/2 w-[var(--w)]" style={{ ...place, opacity: insideOn }}>
           <div className="absolute inset-0 rounded-[5px] bg-gradient-to-b from-[#26262b] to-[#111114]" />
@@ -139,7 +142,7 @@ export default function ScrollLetter({ name, children }: { name: string; childre
         </motion.div>
       </div>
 
-      <motion.div className="relative z-10 mx-auto w-[calc(var(--w)*0.94)] pb-16 md:pb-24" style={{ marginTop: 'calc(-100vh + var(--m) + 74vh)', opacity: insideOn }}>{letter}</motion.div>
+      <motion.div className="pointer-events-auto relative z-10 mx-auto w-[calc(var(--w)*0.94)] pb-16 md:pb-24" style={{ marginTop: 'calc(-100vh + var(--m) + 74vh)', opacity: insideOn }}>{letter}</motion.div>
     </div>
   );
 }

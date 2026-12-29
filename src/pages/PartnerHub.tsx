@@ -691,8 +691,6 @@ export default function PartnerHub() {
               <div className="trusted-marquee mt-8 md:mt-10 overflow-hidden py-4">
                 <div className="trusted-track faces-track flex w-max"><FaceRow /><FaceRow hidden /></div>
               </div>
-              {/* Sean, 29 Dec: his home page line, back in under the faces. */}
-              <p className="mx-auto mt-8 max-w-3xl px-6 text-center font-display text-[24px] font-extrabold leading-[1.15] tracking-[-0.02em] text-zinc-400 [text-wrap:balance] md:mt-12 md:text-4xl">Built from experience behind companies representing <span className="text-white">$100M+</span> in combined revenue per year.</p>
             </section>
 
             <section id="note" className="border-t border-zinc-800/60" aria-label="A note from Sean">
@@ -717,6 +715,8 @@ export default function PartnerHub() {
                   <P className="mt-3">{DAY.line}</P>
                 </div>
               </div>
+              {/* Sean, 29 Dec: his home page line, under the video and what they are being introduced to. */}
+              <p className="mx-auto mt-16 max-w-3xl text-center font-display text-[24px] font-extrabold leading-[1.15] tracking-[-0.02em] text-zinc-400 [text-wrap:balance] md:mt-24 md:text-4xl">Built from experience behind companies representing <span className="text-white">$100M+</span> in combined revenue per year.</p>
               <div className="mx-auto mt-20 max-w-[1248px] md:mt-28">
                 <h3 className={`pb-3 font-display text-[44px] font-extrabold leading-[0.98] tracking-[-0.045em] md:text-7xl ${FADE}`}>They leave with</h3>
                 <WideRows rows={DAY.gets} />
