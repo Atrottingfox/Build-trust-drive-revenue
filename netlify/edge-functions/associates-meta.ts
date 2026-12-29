@@ -12,7 +12,7 @@ const ASSOCIATES = {
   name: "Associates - Authority Engine",
   title: "A private invitation",
   desc: "You do not need to sell, pitch, persuade, or manage the sales process. Your role is simply to make a trusted introduction.",
-  image: `${SITE}/og-associates-3.jpg`,
+  image: `${SITE}/og-associates-4.jpg`,
   alt: "Profit from your position. Sean at the blackboard on a Strategy Day",
 };
 const FOUNDER = {
