@@ -5,15 +5,23 @@ import SEO from '../components/SEO';
 import { Mark, VIDEO_TONE } from '../components/Opener';
 
 /*
-  /privatetraining - unlisted. Sean, 2 Jan 2027: "a simple page that opens with
+  /privatetraining-lochie - unlisted, for Lochie. Sean, 2 Jan 2027: "a simple page that opens with
   what he needs". Pay, get into the portal, watch the one training, turn up to the first call.
   Plan and call lines are from his own message. Payment: functions/private-training.ts.
 */
 
 const LOGIN = 'https://contentengine.live/login';
-/* Their own one time set up link rides in on the email as #portal=<code>, so it
-   is never in this page's code. Kept on their device, because Stripe sends them
-   back without it, and taken out of the address bar. */
+/* Get access opens once Stripe says they have paid (functions/private-training.ts).
+   The payment is remembered on their device, so the plain page link keeps
+   working. A #portal=<code> link, as first sent, still works too. */
+const PAID_KEY = 'private-training-paid';
+function paidSession(fromUrl: string | null): string | null {
+  try {
+    return fromUrl || localStorage.getItem(PAID_KEY);
+  } catch {
+    return fromUrl;
+  }
+}
 const ACCESS_KEY = 'private-training-portal';
 function portalLink(): string | null {
   const from = /^#portal=([A-Za-z0-9_-]{16,80})$/.exec(window.location.hash)?.[1];
@@ -76,15 +84,26 @@ function Step({ n, done, title, children, action }: { n: number; done?: boolean;
 
 export default function PrivateTraining() {
   const [params] = useSearchParams();
-  const [access] = useState(portalLink);
-  const sessionId = params.get('session_id');
+  const [access, setAccess] = useState(portalLink);
+  const [sessionId] = useState(() => paidSession(params.get('session_id')));
   const [paid, setPaid] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     if (!sessionId) return;
-    post({ action: 'confirm', sessionId }).then((r) => setPaid(!!r.paid)).catch(() => {});
+    post({ action: 'confirm', sessionId })
+      .then((r) => {
+        if (!r.paid) return;
+        setPaid(true);
+        if (r.access) setAccess(r.access);
+        try {
+          localStorage.setItem(PAID_KEY, sessionId);
+        } catch {
+          /* private browsing: the link Stripe sent them back on still works */
+        }
+      })
+      .catch(() => {});
   }, [sessionId]);
 
   const pay = async () => {
@@ -102,7 +121,7 @@ export default function PrivateTraining() {
 
   return (
     <main className="fixed inset-0 z-[100] overflow-y-auto antialiased" style={{ background: VIDEO_TONE.dark.bg, color: VIDEO_TONE.dark.fg }}>
-      <SEO title="Private training" description="Private training with Sean Fox." path="/privatetraining" noIndex />
+      <SEO title="Private training" description="Private training with Sean Fox." path="/privatetraining-lochie" noIndex />
       <div className="mx-auto max-w-4xl px-6 pb-24 pt-10 md:pb-32 md:pt-14">
         <div className="flex items-center gap-3">
           <Mark color={VIDEO_TONE.dark.fg} draw={false} size={18} />
@@ -110,7 +129,7 @@ export default function PrivateTraining() {
         </div>
 
         <h1 className="mt-16 font-display text-5xl font-extrabold leading-[1] tracking-[-0.04em] text-white md:mt-24 md:text-7xl">Private training</h1>
-        <p className="mt-5 text-lg text-zinc-400 md:text-xl">Four steps to get started.</p>
+        <p className="mt-5 text-lg text-zinc-400 md:text-xl">Lochie, four steps to get started.</p>
 
         <ol className="mt-12 border-b border-zinc-800 md:mt-16">
           <Step
@@ -125,9 +144,9 @@ export default function PrivateTraining() {
           <Step
             n={2}
             title="Get access to your portal"
-            action={<a href={access || LOGIN} target="_blank" rel="noreferrer" className={button}>Get access<ArrowRight className="h-4 w-4" /></a>}
+            action={(access || paid) && <a href={access || LOGIN} target="_blank" rel="noreferrer" className={button}>Get access<ArrowRight className="h-4 w-4" /></a>}
           >
-            {access ? 'Set your password and you\'re in.' : 'Log in, or open this page from the link in your email to set your password.'}
+            {access || paid ? "Set your password and you're in." : <>Opens as soon as month one is locked in. Already set your password? <a href={LOGIN} target="_blank" rel="noreferrer" className="text-zinc-200 underline underline-offset-4">Log in</a></>}
           </Step>
           <Step
             n={3}

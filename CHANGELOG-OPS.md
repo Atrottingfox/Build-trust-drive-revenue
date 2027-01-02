@@ -390,3 +390,8 @@ lives at "Margot - Call breakdown" under Extra pages.
 - What: new unlisted page behind the password Private (any letter case). Slow logo opening, pay $4,000 + GST once (new function private-training, two Stripe lines, mode payment, no subscription and no saved card), portal access, Fundamentals, first call. stripe-events now posts one Slack line for these sales.
 - Rollback: git revert this commit and push, or one click rollback in Netlify Deploys.
 - Why: Sean, 2 Jan 2027, for Lochie: "simple page that opens with what he needs".
+
+## 2027-01-02 - Private training moves to /privatetraining-lochie
+- What: the page is Lochie's own address, /privatetraining forwards to it. Get access opens once Stripe confirms the payment and keeps working on the plain link (asks contentengine's training-access with the shared key).
+- Rollback: git revert this commit and push, or one click rollback in Netlify Deploys.
+- Why: Sean, 2 Jan: "it should actually be specific to lochie", "the link should work more than once".

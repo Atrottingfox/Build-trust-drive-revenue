@@ -247,7 +247,7 @@ export function SiteOpener() {
    Coming back from the payment page skips it. Slow, on solid black (Sean:
    "there needs to be the slow logo opening"). */
 const PRIVATE_KEY = 'ae_opener_private';
-const isPrivatePath = (pathname: string) => /^\/privatetraining\/?$/i.test(pathname);
+const isPrivatePath = (pathname: string) => /^\/privatetraining(-lochie)?\/?$/i.test(pathname);
 
 export function PrivateOpener() {
   const { pathname, search } = useLocation();

@@ -128,6 +128,11 @@ function RouteFallback() {
   return <LoadingMark bg="#09090b" fg="#ECE8E0" cover={false} />;
 }
 
+function ToLochie() {
+  const { search, hash } = useLocation();
+  return <Navigate to={{ pathname: '/privatetraining-lochie', search, hash }} replace />;
+}
+
 export default function App() {
   return (
     <Router>
@@ -261,7 +266,9 @@ export default function App() {
           <Route path="/founding-v5" element={<Navigate to="/founding" replace />} />
           <Route path="/operations" element={<Operations />} />
           <Route path="/brand" element={<Brand />} />
-          <Route path="/privatetraining" element={<PasswordGate password="Private" ignoreCase storageKey="private-training-unlocked"><PrivateTraining /></PasswordGate>} />
+          <Route path="/privatetraining-lochie" element={<PasswordGate password="Private" ignoreCase storageKey="private-training-unlocked"><PrivateTraining /></PasswordGate>} />
+          {/* First address, 2 Jan 2027. Keeps the query and the # part. */}
+          <Route path="/privatetraining" element={<ToLochie />} />
           <Route path="/lock-in" element={<LockIn />} />
           <Route path="/lock-in/:contactId" element={<LockIn />} />
           <Route path="/lock-in-intensive" element={<LockInIntensive />} />
