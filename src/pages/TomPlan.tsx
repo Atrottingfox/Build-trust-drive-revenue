@@ -250,8 +250,85 @@ const TABS = [
   { id: 'steps', label: 'Steps' },
   { id: 'frameworks', label: 'Frameworks' },
   { id: 'vsl', label: 'VSL' },
+  { id: 'trojan-horse', label: 'Trojan Horse VSL' },
   { id: 'positioning', label: 'Positioning' },
   { id: 'prompts', label: 'Prompts' },
+];
+
+/* ---------------- The Trojan Horse video. Sean's outline, kept word for word (2 Jan 2027).
+   A nested list is the lines that sit under the line before it. ---------------- */
+
+type Line = string | string[];
+const TROJAN: { n?: string; title: string; lines: Line[] }[] = [
+  {
+    n: '1',
+    title: 'Intro',
+    lines: [
+      "Who you're talking to",
+      'Relatable credibility',
+      "What they'll know by the end",
+      "Who else you're about to show them",
+      "Hint that you'll give benchmarking data at the end",
+    ],
+  },
+  {
+    n: '2',
+    title: 'The enemy (quick)',
+    lines: ['What does everyone keep telling them to do?', 'Why is it wrong?', 'How do you take the blame off them?'],
+  },
+  {
+    n: '3',
+    title: 'The stages',
+    lines: [
+      'Name each stage, with an indicative band (revenue, ad spend per day, whatever fits)',
+      'How it feels at that stage',
+      'What everyone tells you to do there',
+      "What's actually true",
+      'Where you were at that stage',
+    ],
+  },
+  {
+    title: 'Midroll (30 sec, about 20% in)',
+    lines: ['Interrupt yourself', 'Mention the link once', 'Straight back to it'],
+  },
+  {
+    n: '4',
+    title: 'The core problems',
+    lines: ['Name the three problems', 'The order you fix them in', 'Why that order'],
+  },
+  {
+    n: '5',
+    title: 'For each problem',
+    lines: [
+      'What people think the problem is',
+      'What the problem actually is',
+      'Why it matters',
+      'A client who fixed it, and a detail about them the ICP relates to',
+      'The 2 to 3 things they did, framed as a lesson',
+      'Where they are now',
+      'Score yourself, three options:',
+      [
+        "Good (tick). I know my numbers and I'm getting as many X as I want.",
+        'Could be better (dash). I know it could be better.',
+        "No clue (?). I've never done this before / I've not got a clue.",
+      ],
+      'One line to sum it up',
+      'One line that leads into the next problem',
+      "Prep only, not said here: the benchmark you'll reveal at the end",
+    ],
+  },
+  {
+    n: '6',
+    title: 'Close (3 min)',
+    lines: [
+      'Count your ticks, dashes and no clues',
+      'Reveal the benchmarks',
+      'Reveal their constraint: the problem with the worst score, earliest in the order',
+      "The offer: what it is, who it's for, who it's not for",
+      "What they still get if it's a no",
+      'What to click, and what happens after',
+    ],
+  },
 ];
 
 /* ---------------- Prompts. Sean's pasted text, kept word for word (5 Dec). Add more to the list and each gets its own copy button. ---------------- */
@@ -721,8 +798,7 @@ export default function TomPlan() {
           {/* VSL */}
           <Wrap>
             <Kicker>VSL</Kicker>
-            <H2 className="mb-3">This is ripped straight from Jeremy Haynes video</H2>
-            <P className="mb-10 text-zinc-500">Aim for 2 to 3 minutes. Hook and CTA 10 to 30 seconds each, every other step 20 to 50 seconds.</P>
+            <H2 className="mb-10">Pre-purchase VSL</H2>
             <div className="space-y-8">
               {[
                   ["Hook", "Hook them straight away, or the retention graph falls off a cliff. Tax example: CPAs and bookkeepers aren't what you need to lower your tax, a tax strategist is."],
@@ -737,6 +813,46 @@ export default function TomPlan() {
                 <div key={t}>
                   <H3 n={String(i + 1).padStart(2, '0')}>{t}</H3>
                   <P>{d}</P>
+                </div>
+              ))}
+            </div>
+          </Wrap>
+
+        </>
+      )}
+      {tab === 'trojan-horse' && (
+        <>
+          {/* TROJAN HORSE VSL */}
+          <Wrap>
+            <Kicker>The Trojan Horse video</Kicker>
+            <H2 className="mb-3">Build your Trojan Horse video.</H2>
+            <P className="mb-10">
+              Reference.{' '}
+              <a
+                href="https://www.youtube.com/watch?v=LZadyJ0_N9g&t=54s"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-white underline underline-offset-4 decoration-zinc-600 hover:decoration-white"
+              >
+                If I Wanted to Make $1M as a Fitness Coach Again, I'd Do This
+              </a>{' '}
+              - Rhys Livingstone's Trojan Horse video.
+            </P>
+            <div className="space-y-10">
+              {TROJAN.map((s) => (
+                <div key={s.title}>
+                  <H3 n={s.n && s.n.padStart(2, '0')}>{s.title}</H3>
+                  <div className="space-y-2.5">
+                    {s.lines.map((l, i) =>
+                      Array.isArray(l) ? (
+                        <div key={i} className="pl-8">
+                          <List items={l} />
+                        </div>
+                      ) : (
+                        <List key={i} items={[l]} />
+                      ),
+                    )}
+                  </div>
                 </div>
               ))}
             </div>
