@@ -42,35 +42,36 @@ const SOFT = [0.25, 0.1, 0.25, 1] as const;
 export const OPENER_MS = 2000;
 
 /* The A mark in one colour, two tones so the two halves still read. */
-export function Mark({ color, draw, size }: { color: string; draw: boolean; size: number }) {
+export function Mark({ color, draw, size, pace = 1 }: { color: string; draw: boolean; size: number; pace?: number }) {
   return (
     <svg viewBox="0 0 32 36" width={size} height={(size * 36) / 32} fill="none" aria-hidden="true">
       {draw && (
         <>
           <motion.path d={OUTER} stroke={color} strokeWidth={0.35} strokeLinejoin="round"
             initial={{ pathLength: 0, opacity: 1 }} animate={{ pathLength: 1, opacity: [1, 1, 0] }}
-            transition={{ pathLength: { duration: 0.7, ease: DRAW }, opacity: { duration: 1.3, times: [0, 0.6, 1] } }} />
+            transition={{ pathLength: { duration: 0.7 * pace, ease: DRAW }, opacity: { duration: 1.3 * pace, times: [0, 0.6, 1] } }} />
           <motion.path d={INNER} stroke={color} strokeWidth={0.35} strokeLinejoin="round"
             initial={{ pathLength: 0, opacity: 1 }} animate={{ pathLength: 1, opacity: [1, 1, 0] }}
-            transition={{ pathLength: { duration: 0.5, delay: 0.2, ease: DRAW }, opacity: { duration: 1.3, times: [0, 0.6, 1] } }} />
+            transition={{ pathLength: { duration: 0.5 * pace, delay: 0.2 * pace, ease: DRAW }, opacity: { duration: 1.3 * pace, times: [0, 0.6, 1] } }} />
         </>
       )}
       <motion.path d={`${OUTER} ${INNER}`} fill={color} fillRule="evenodd"
         initial={{ opacity: draw ? 0 : 1 }} animate={{ opacity: 1 }}
-        transition={{ duration: 1, delay: draw ? 0.45 : 0, ease: SOFT }} />
+        transition={{ duration: 1 * pace, delay: draw ? 0.45 * pace : 0, ease: SOFT }} />
       <motion.path d={RIGHT} fill="#000" initial={{ opacity: draw ? 0 : 0.28 }} animate={{ opacity: 0.28 }}
-        transition={{ duration: 1, delay: draw ? 0.45 : 0, ease: SOFT }} />
+        transition={{ duration: 1 * pace, delay: draw ? 0.45 * pace : 0, ease: SOFT }} />
     </svg>
   );
 }
 
 /* Render inside <AnimatePresence> so the lift away plays. `rest` is how far
    the cover dissolves while the mark draws: 0 shows the page fully behind it. */
-export function Opener({ bg, fg, rest = 0, blur = false, onDone }: { bg: string; fg: string; rest?: number; blur?: boolean; onDone: () => void }) {
+/* pace stretches every part of it: 1 is the site's two seconds. */
+export function Opener({ bg, fg, rest = 0, blur = false, pace = 1, onDone }: { bg: string; fg: string; rest?: number; blur?: boolean; pace?: number; onDone: () => void }) {
   useEffect(() => {
-    const t = setTimeout(onDone, OPENER_MS);
+    const t = setTimeout(onDone, OPENER_MS * pace);
     return () => clearTimeout(t);
-  }, [onDone]);
+  }, [onDone, pace]);
   return (
     <motion.div
       className="fixed inset-0 z-[110] flex cursor-pointer items-center justify-center"
@@ -79,7 +80,7 @@ export function Opener({ bg, fg, rest = 0, blur = false, onDone }: { bg: string;
       /* The wrapper holds while its layers leave on their own. Fading the
          wrapper itself kills the blur in one frame (a backdrop filter cannot
          sit under a fading parent), which read as a pop (Sean, 10 Dec). */
-      exit={{ opacity: 1, transition: { duration: 1.25 } }}
+      exit={{ opacity: 1, transition: { duration: 1.25 * pace } }}
     >
       {/* blur: the page behind comes up as soft light, never readable words
           fighting the mark (the home headline sits right behind it). */}
@@ -99,19 +100,19 @@ export function Opener({ bg, fg, rest = 0, blur = false, onDone }: { bg: string;
         style={{ background: bg }}
         initial={{ opacity: 1 }}
         animate={{ opacity: rest }}
-        exit={{ opacity: 0, transition: { duration: 0.95, delay: 0.25, ease: SOFT } }}
+        exit={{ opacity: 0, transition: { duration: 0.95 * pace, delay: 0.25 * pace, ease: SOFT } }}
         transition={{ duration: 1.9, delay: 0.4, ease: SOFT }}
       />
       <motion.div
         className="relative flex flex-col items-center gap-8"
-        exit={{ opacity: 0, y: -12, filter: 'blur(6px)', transition: { duration: 0.45, ease: EASE } }}
+        exit={{ opacity: 0, y: -12, filter: 'blur(6px)', transition: { duration: 0.45 * pace, ease: EASE } }}
       >
-        <Mark color={fg} draw size={64} />
+        <Mark color={fg} draw size={64} pace={pace} />
         <motion.span
           className="text-[12px] font-medium uppercase md:text-[13px]"
           initial={{ opacity: 0, letterSpacing: '0.75em' }}
           animate={{ opacity: 1, letterSpacing: '0.42em' }}
-          transition={{ duration: 1.2, delay: 0.7, ease: SOFT }}
+          transition={{ duration: 1.2 * pace, delay: 0.7 * pace, ease: SOFT }}
         >
           The Authority Engine
         </motion.span>
@@ -228,7 +229,7 @@ export function LoadingMark({ bg, fg, cover }: { bg: string; fg: string; cover: 
 export function SiteOpener() {
   const { pathname } = useLocation();
   const reduce = useReducedMotion();
-  const [show, setShow] = useState(() => !reduce && !isVideoPath(pathname) && !isPartnersPath(pathname) && !seen());
+  const [show, setShow] = useState(() => !reduce && !isVideoPath(pathname) && !isPartnersPath(pathname) && !isPrivatePath(pathname) && !seen());
 
   useEffect(() => {
     if (show) markSeen();
@@ -237,6 +238,56 @@ export function SiteOpener() {
   return (
     <AnimatePresence>
       {show && <Opener key="site-opener" bg="#09090b" fg="#ECE8E0" rest={0.55} blur onDone={() => setShow(false)} />}
+    </AnimatePresence>
+  );
+}
+
+/* /privatetraining opens with the logo for everyone once, even if they have
+   seen it elsewhere on the site (Sean, 2 Jan 2027). ?intro plays it again.
+   Coming back from the payment page skips it. Slow, on solid black (Sean:
+   "there needs to be the slow logo opening"). */
+const PRIVATE_KEY = 'ae_opener_private';
+const isPrivatePath = (pathname: string) => /^\/privatetraining\/?$/i.test(pathname);
+
+export function PrivateOpener() {
+  const { pathname, search } = useLocation();
+  const reduce = useReducedMotion();
+  const [show, setShow] = useState(() => {
+    const q = new URLSearchParams(search);
+    if (reduce || !isPrivatePath(pathname) || q.has('session_id')) return false;
+    if (q.has('intro')) return true;
+    try {
+      return localStorage.getItem(PRIVATE_KEY) !== '1';
+    } catch {
+      return false;
+    }
+  });
+
+  /* A tab opened in the background waits, so it never plays unseen. */
+  const [inFront, setInFront] = useState(() => document.visibilityState === 'visible');
+  useEffect(() => {
+    const on = () => {
+      if (document.visibilityState === 'visible') setInFront(true);
+    };
+    document.addEventListener('visibilitychange', on);
+    return () => document.removeEventListener('visibilitychange', on);
+  }, []);
+  const [done] = useState(() => () => setShow(false));
+
+  useEffect(() => {
+    if (!show || !inFront) return;
+    markSeen();
+    try {
+      localStorage.setItem(PRIVATE_KEY, '1');
+    } catch {
+      /* ignore */
+    }
+  }, [show, inFront]);
+
+  return (
+    <AnimatePresence>
+      {show && !inFront && <div key="private-wait" className="fixed inset-0 z-[110]" style={{ background: VIDEO_TONE.dark.bg }} />}
+      {show && inFront && <Opener key="private-opener" bg={VIDEO_TONE.dark.bg} fg={VIDEO_TONE.dark.fg} rest={1} pace={2.2} onDone={done} />}
     </AnimatePresence>
   );
 }

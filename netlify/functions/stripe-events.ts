@@ -2,6 +2,7 @@ import type { Handler } from "@netlify/functions";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { GHL_API, GHL_VERSION, getContact, addTags, contactUrl } from "./_ghl";
 import { hubPaid, hubReward } from "./_partnerHub";
+import { handlePrivateSale, PRIVATE_KIND } from "./_privateTraining";
 
 /*
   What Stripe tells us when no browser is involved.
@@ -222,6 +223,12 @@ const handler: Handler = async (event) => {
             `Tagged intensive-paid. Send them their /lock-in-intensive link to book.${link}`,
           ].join("\n")
         );
+        break;
+      }
+
+      /* Private training (Sean, 2 Jan 2027): says so even if they closed the tab. */
+      if (kind === PRIVATE_KIND) {
+        await handlePrivateSale(obj);
         break;
       }
 

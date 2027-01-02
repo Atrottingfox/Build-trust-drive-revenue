@@ -101,10 +101,11 @@ const Morgan = React.lazy(() => import('./pages/Morgan'));
 const LearnFromThem = React.lazy(() => import('./pages/LearnFromThem'));
 const Operations = React.lazy(() => import('./pages/Operations'));
 const Brand = React.lazy(() => import('./pages/Brand'));
+const PrivateTraining = React.lazy(() => import('./pages/PrivateTraining'));
 
 
 import { Navigation } from './components/ui/Navigation';
-import { LoadingMark, PartnersOpener, SiteOpener, VideoOpener, videoTone } from './components/Opener';
+import { LoadingMark, PartnersOpener, PrivateOpener, SiteOpener, VideoOpener, videoTone } from './components/Opener';
 /* Sean, 25 Dec: the public Strategy Day pages are no longer public at $5,000, they sit behind the Scale password like /partnerday. */
 import PasswordGate from './components/PasswordGate';
 
@@ -137,6 +138,7 @@ export default function App() {
           the loading screen. */}
       <VideoOpener />
       <PartnersOpener />
+      <PrivateOpener />
       <Navigation />
       <Suspense fallback={<RouteFallback />}>
         <Routes>
@@ -259,6 +261,7 @@ export default function App() {
           <Route path="/founding-v5" element={<Navigate to="/founding" replace />} />
           <Route path="/operations" element={<Operations />} />
           <Route path="/brand" element={<Brand />} />
+          <Route path="/privatetraining" element={<PasswordGate password="Private" ignoreCase storageKey="private-training-unlocked"><PrivateTraining /></PasswordGate>} />
           <Route path="/lock-in" element={<LockIn />} />
           <Route path="/lock-in/:contactId" element={<LockIn />} />
           <Route path="/lock-in-intensive" element={<LockInIntensive />} />
